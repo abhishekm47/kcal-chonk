@@ -1,0 +1,31 @@
+{
+  "name": "chonk",
+  "owner": {
+    "name": "Chonk contributors"
+  },
+  "metadata": {
+    "description": "Chonk: Calorie & Macro Tracker, a nutrition tracking skill."
+  },
+  "plugins": [
+    {
+      "name": "chonk",
+      "source": "./",
+      "description": "Chonk: Calorie & Macro Tracker. Log meals by photo or chat, track calories, protein, supplements and weight, and get a weekly check-in on your targets.",
+      "version": "2.0.0",
+      "license": "MIT",
+      "keywords": [
+        "calorie tracker",
+        "macro tracker",
+        "calorie counter",
+        "food log",
+        "protein tracker",
+        "supplement tracker",
+        "nutrition tracker",
+        "food diary",
+        "meal logging",
+        "weight",
+        "widget"
+      ]
+    }
+  ]
+}

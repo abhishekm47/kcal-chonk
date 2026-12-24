@@ -1,0 +1,44 @@
+{
+  "timezone": "",
+  "dayStartHour": 0,
+  "units": {
+    "weight": "kg",
+    "height": "cm",
+    "energy": "kcal"
+  },
+  "gymDays": [],
+  "targets": {
+    "kcal": 0,
+    "p": 0,
+    "c": 0,
+    "f": 0
+  },
+  "person": {
+    "weightKg": 0,
+    "heightCm": 0,
+    "heightLabel": "",
+    "born": "",
+    "sex": "",
+    "goal": "",
+    "gainRatePct": 0,
+    "proteinPerKg": 2,
+    "activity": 1.375
+  },
+  "setup": {
+    "by": "",
+    "at": "",
+    "version": 1,
+    "gate": [],
+    "mode": "full"
+  },
+  "notes": "",
+  "slots": [],
+  "supplements": [],
+  "refs": {},
+  "theme": {
+    "appName": "chonk",
+    "petName": "Chonk",
+    "animal": "unicorn",
+    "palette": "grape"
+  }
+}

@@ -1,0 +1,11 @@
+*.zip
+.DS_Store
+*.png
+!assets/*.png
+node_modules/
+chonk-data/
+chonk*.html
+ledger*.json
+notes.md
+__pycache__/
+*.pyc

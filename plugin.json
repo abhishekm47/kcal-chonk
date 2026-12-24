@@ -1,0 +1,49 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "chonk",
+  "version": "2.0.0",
+  "description": "Chonk: Calorie & Macro Tracker. Log meals by photo or chat, track calories, protein, supplements and weight, and get a weekly check-in on your targets.",
+  "author": {
+    "name": "Chonk contributors",
+    "url": "https://github.com/abhishekm47/kcal-chonk"
+  },
+  "repository": "https://github.com/abhishekm47/kcal-chonk",
+  "license": "MIT",
+  "keywords": [
+    "calorie tracker",
+    "macro tracker",
+    "calorie counter",
+    "food log",
+    "protein tracker",
+    "supplement tracker",
+    "nutrition tracker",
+    "food diary",
+    "meal logging",
+    "weight",
+    "widget"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/chonk/SKILL.md",
+      "interface": {
+        "displayName": "Chonk",
+        "shortDescription": "Calorie and macro tracker you talk to",
+        "longDescription": "Chonk is a calorie and macro tracker you talk to. Send a photo or a description of anything you eat or drink and it logs the calories and macros. It tracks supplements and weigh-ins, sets targets from your body data and goal, and proposes updated targets once a week from what you ate and how your weight moved. Setup is a short interview. General nutrition information, not medical advice. For adults 18 and over.",
+        "developerName": "Chonk contributors",
+        "category": "Health",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Set up Chonk for me.",
+          "Log this: 2 eggs, toast and a coffee.",
+          "How much protein do I have left today?"
+        ],
+        "brandColor": "#6D4AE8",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

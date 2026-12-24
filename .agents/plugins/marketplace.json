@@ -1,0 +1,20 @@
+{
+  "name": "chonk",
+  "interface": {
+    "displayName": "Chonk"
+  },
+  "plugins": [
+    {
+      "name": "chonk",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Health"
+    }
+  ]
+}

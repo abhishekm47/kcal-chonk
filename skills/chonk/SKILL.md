@@ -3,7 +3,7 @@ name: chonk
 license: MIT
 description: Personal nutrition tracker. Logs meals from photos or descriptions, supplements, and weigh-ins; keeps calorie and macro targets; runs a weekly check-in; and sets a new user up. Use this whenever the user sends a food photo, describes something they ate or drank, says they took a supplement, reports a body weight, asks about calories, protein or macros for a day or week, asks what is left to eat today, corrects or removes something they logged, wants to change targets, units or their supplement list, asks for a meal or supplement reminder or the Home Screen widget, or says "set up Chonk". Trigger even if they do not say "Chonk", for example "had 2 eggs and toast", "a chicken sandwich and a coffee", "70.4 this morning", "that was 2, not 4", "log this", or a bare food photo.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Chonk
@@ -140,5 +140,6 @@ Some installs leave out a file type the host does not accept (the Gemini app cop
 | `references/how-it-helps.md` | How to write the "How It Helps" row for a supplement |
 | `references/safety-scripts.md` | What to say for a very high supplement amount, eating-disorder signs, medicines, allergies and diabetes |
 | `assets/app/index.html` | The app page: Fuel, Stack, Trends, Me |
+| `assets/app/thumb.png` | Optional picture for the app's card (1200 x 630). The page works without it |
 | `assets/config.template.json` | Empty settings |
 | `scripts/chonk.mjs`, `scripts/export.py` | File storage tool (Node.js) and snapshot builder (Python 3, no dependencies) |

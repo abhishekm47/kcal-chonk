@@ -27,8 +27,15 @@ scan_dir() {  # $1: label, $2: folder, files listed on stdin (relative to the fo
   done
 }
 # 1. the files that ship (tracked, and new files that are not ignored). This script holds the patterns, so it is skipped.
-files=$(git ls-files -co --exclude-standard | grep -v '^\.github/scan\.sh$')
-printf '%s\n' "$files" | scan_dir "tree" "$REPO"
+# Without git (a downloaded copy): every file, minus the kinds .gitignore keeps out and the folders that never ship.
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  files=$(git ls-files -co --exclude-standard | grep -v '^\.github/scan\.sh$' || true)
+else
+  echo "Not a git checkout: scanning every file in $REPO." >&2
+  files=$(find . -type f ! -path './.git/*' ! -path '*/node_modules/*' ! -name '.DS_Store' ! -name '*.zip' | sed 's#^\./##' | grep -v '^\.github/scan\.sh$' || true)
+fi
+if [[ -z "$files" ]]; then echo "Release scan: could not list any file to scan in $REPO. Nothing was checked." >&2; exit 1; fi
+scan_dir "tree" "$REPO" <<< "$files"     # not through a pipe: a pipe would run it in a subshell and lose what it found
 # a page with data inside, a ledger or a data folder must never be among them
 stray=$(printf '%s\n' "$files" | grep -E '(^|/)(chonk[^/]*\.html|ledger[^/]*\.json)$|(^|/)chonk-data/|__pycache__/' || true)
 if [[ -n "$stray" ]]; then found=1; printf '%s\n' "$stray" | sed 's#^#tree: must not ship: #'; fi
@@ -36,7 +43,7 @@ if [[ -n "$stray" ]]; then found=1; printf '%s\n' "$stray" | sed 's#^#tree: must
 for z in chonk-skill.zip chonk-plugin.zip chonk-gemini.zip; do
   [[ -f "$z" ]] || continue
   tmp=$(mktemp -d); unzip -q "$z" -d "$tmp"
-  (cd "$tmp" && find . -type f | sed 's#^\./##') | scan_dir "$z" "$tmp"
+  scan_dir "$z" "$tmp" < <(cd "$tmp" && find . -type f | sed 's#^\./##')
   zs=$(cd "$tmp" && find . -type f | grep -E '/(chonk[^/]*\.html|ledger[^/]*\.json)$|/chonk-data/|__pycache__/|\.pyc$' || true)
   if [[ -n "$zs" ]]; then found=1; printf '%s\n' "$zs" | sed "s#^#$z: must not ship: #"; fi
   rm -rf "$tmp"

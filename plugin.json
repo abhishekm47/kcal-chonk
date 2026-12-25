@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "chonk",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Chonk: Calorie & Macro Tracker. Log meals by photo or chat, track calories, protein, supplements and weight, and get a weekly check-in on your targets.",
   "author": {
     "name": "Chonk contributors",

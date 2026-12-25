@@ -2,6 +2,7 @@
 .DS_Store
 *.png
 !assets/*.png
+!skills/chonk/assets/app/thumb.png
 node_modules/
 chonk-data/
 chonk*.html

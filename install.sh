@@ -21,13 +21,15 @@ esac
 
 # The files that ship, relative to the repository root. In a git checkout: tracked files plus new files that are not
 # ignored (git ls-files), so a snapshot page, a data folder or a cache left in the skill folder is never packed or
-# copied. Without git (a downloaded copy): every file, minus the same kinds of files by name.
+# copied. Without git (a downloaded copy): every file, minus what .gitignore names (notes, pictures other than the
+# page's thumb.png and the plugin's assets/*.png, zips, snapshot pages, ledgers, data folders, caches).
 ship_files() {  # $1..: paths under the repository root
   if git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     (cd "$REPO" && git ls-files -co --exclude-standard -- "$@" | while IFS= read -r f; do [[ -f "$f" ]] && printf '%s\n' "$f"; done)
   else
     (cd "$REPO" && find "$@" -type f \
-      ! -name '.DS_Store' ! -name '*.pyc' ! -name '*.zip' ! -name 'chonk*.html' ! -name 'ledger*.json' \
+      ! -name '.DS_Store' ! -name '*.pyc' ! -name '*.zip' ! -name 'chonk*.html' ! -name 'ledger*.json' ! -name 'notes.md' \
+      ! \( -name '*.png' ! -path 'assets/*.png' ! -path 'skills/chonk/assets/app/thumb.png' \) \
       ! -path '*/__pycache__/*' ! -path '*/chonk-data/*' ! -path '*/node_modules/*' | sort)
   fi
 }

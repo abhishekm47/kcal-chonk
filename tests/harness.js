@@ -33,12 +33,14 @@
  *               looked at while its settings and this week's entries are in but the history is not
  *   getError    true: collection .get() fails (listeners still work)
  *   defaultLimit  a query without .limit() returns at most this many documents, as a real database does
+ *   carry       true: documents handed over with __fake.carryOver(docs) replace the starting ones after a reload,
+ *               so one scenario can make a second visit with what the first one left (kept in window.name)
  *
  * exposed on window
  *   __store     the live documents, {path: object}
  *   __writes    log of every write attempt: {op, path, data, ok, at}
  *   __fake      {mode, setMode(m), externalSet(path, data), externalDelete(path),
- *                useCalls, reads, failWrites(n), ymd(daysAgo), queries}
+ *                useCalls, reads, failWrites(n), ymd(daysAgo), queries, carryOver(docs)}
  *               queries: every collection read, {col, limit, kind: "get" | "listen"}
  *               externalSet/Delete change the store as if the assistant had written
  *               from chat: listeners fire, nothing is added to __writes.
@@ -135,6 +137,13 @@ function install(options) {
   if (opts.docs) Object.keys(opts.docs).forEach(function (k) {
     if (opts.docs[k] === null) delete store[k]; else store[k] = clone(opts.docs[k]);
   });
+
+  if (opts.carry && window.name) {
+    try {
+      var kept = JSON.parse(window.name);
+      if (kept && kept.__chonkCarry) { Object.keys(store).forEach(function (k) { delete store[k]; }); Object.keys(kept.docs).forEach(function (k) { store[k] = kept.docs[k]; }); }
+    } catch (_) {}
+  }
 
   /* ---- the fake database ---- */
   function meta(cached) { return { fromCache: !!cached, hasPendingWrites: false }; }
@@ -233,6 +242,7 @@ function install(options) {
     externalSet: function (p, d) { store[p] = clone(d); fire(); },
     externalDelete: function (p) { delete store[p]; fire(); },
     ymd: dayAgo,
+    carryOver: function (docs) { window.name = JSON.stringify({ __chonkCarry: true, docs: docs || store }); },
     queries: queries,
     setGetError: function (on) { state.getError = !!on; }
   };

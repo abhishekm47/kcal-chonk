@@ -17,7 +17,7 @@ The user's app may have been published by this skill (titled "Chonk"), or be the
    - None: ask "Do you already have a Chonk page? If so, paste its link." If they renamed it, the search cannot find it; suggest keeping "Chonk" in the title so the next session finds it without asking. If they have no page, do the first-time setup below.
 5. Keep the slug for the session.
 
-If the user says a page is their app and it answers that it has no database, look at it with `list_files`. A widget holds `widget.json` and `data.json`; the app is a single `index.html`. On the user's own app copy, declare the capabilities (step 2 below) and read again.
+If the user says a page is their app and it answers that it has no database, look at it with `list_files`. A widget holds `widget.json` and `data.json`; the app is `index.html`, alone or with its picture `thumb.png`. On the user's own app copy, declare the capabilities (step 2 below) and read again.
 
 ## First-time setup
 
@@ -29,6 +29,8 @@ Do this only when the user has no Chonk artifact of their own. If they set up on
 4. Give the user the artifact link and tell them it is their live app. Do not change its sharing; only the user can. If they ask about sharing, say that anyone they share their own copy with may be able to read their log.
 
 To update the page later, publish `assets/app/index.html` again over the same artifact. The data is kept.
+
+`assets/app/thumb.png` is the picture for the artifact's card (the page names it in `<link rel="artifact-thumbnail">`). It is optional: if your publish tool takes several files, send it beside the page as `thumb.png`; if not, publish `index.html` alone. The page works the same either way.
 
 ## Read and write
 

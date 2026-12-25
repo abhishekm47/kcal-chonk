@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chonk: Calorie &amp; Macro Tracker</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <!-- The public repository the skill is installed from, as owner/name. With a placeholder here (OWNER/name) the page gives install steps without an address. -->
 <meta name="chonk:repo" content="abhishekm47/kcal-chonk">
 <meta name="claude:search" content="Chonk: Calorie &amp; Macro Tracker. A calorie counter, macro tracker, protein tracker, food diary, supplement checklist and weight log laid out like a phone app. You tell Claude what you ate, by photo or description, and this page shows the day: calories and protein left, meals, supplements, and a round mascot that fills out as the calories come in. A first-run setup asks for units (kg or lb, cm or feet, kcal or kJ), height, weight, goal (gain muscle, lose fat or hold weight) and training days, then works out daily calorie, protein, carb and fat targets. Four screens: Fuel for today and the week strip, Stack for supplements, Trends for weekly, monthly and yearly charts, and Me for weigh-ins, targets and a weekly check-in. Light and dark appearance, four colour palettes, sample data to try before saving anything. Also called a nutrition diary, meal log, diet tracker, bulking or cutting tracker, TDEE and maintenance calculator.">
@@ -410,7 +411,9 @@ button.chk-row:hover{background:var(--fill)}
 .fx-note b{font-weight:600}
 .fx-note.strong{box-shadow:inset 0 0 0 2px var(--accent-text)}
 .fx-note p{margin:0}
-.fx-note p + p{margin-top:8px}
+.fx-note p + p,.fx-note ul + p{margin-top:8px}
+.fx-orgs{margin:8px 0 0;padding:0 0 0 20px;overflow-wrap:anywhere}
+.fx-orgs li + li{margin-top:4px}
 .fx-small{margin:0 4px;font-size:.8125rem;line-height:1.4;color:var(--label-2)}
 .fx-err{margin:0 4px;color:var(--over);font-size:.9375rem;font-weight:600;line-height:1.4}
 .fx-err:empty{display:none}
@@ -1649,7 +1652,7 @@ function ensureRecent(maxAge){
   }).then(function(docs){
     docs.forEach(function(doc){var v=doc.data()||{};if(dateOk(v.date))(mm[v.date]||(mm[v.date]=[])).push(cleanMeal(v,doc.id))});
     if(sampleOn||id!==bootId){RC.loading=false;return}
-    RC={days:dd,meals:mm,from:a,to:td,loading:false,at:Date.now(),failed:false};render();
+    RC={days:dd,meals:mm,from:a,to:td,loading:false,at:Date.now(),failed:false};sealPast();render();
   },function(){RC.loading=false;if(id!==bootId)return;var first=!RC.failed;RC.failed=true;if(first)render()});
 }
 /* where a day outside the week on screen is read from: the fresher of the recent days and the loaded year */
@@ -1675,7 +1678,7 @@ function ensureYear(){
       docs.forEach(function(doc){var v=doc.data()||{};if(dateOk(v.date))(mm[v.date]||(mm[v.date]=[])).push(cleanMeal(v,doc.id))});
     });
   })});
-  chain.then(function(){if(sampleOn){Y.loading=false;return}Y={year:y,days:dd,meals:mm,loading:false,at:Date.now()};render()},function(){Y.loading=false});
+  chain.then(function(){if(sampleOn){Y.loading=false;return}Y={year:y,days:dd,meals:mm,loading:false,at:Date.now()};sealPast();render()},function(){Y.loading=false});
 }
 function totalsAny(date){return inWeek(date)?dayTotals(date):totalsFor(dayAny(date),mealsAny(date))}
 
@@ -1972,11 +1975,54 @@ function renderExplain(){
 
 /* ---- supplement history stays as logged ----
    A day counts a supplement with the nutrition saved in the day ("nut"). A day that was written without it is completed
-   at the two moments it would otherwise change:
+   at the moments it would otherwise change:
    1. a supplement is edited or removed while this page is open: every loaded day that counts it gets the old values;
-   2. a day that had saved values comes back without them (rewritten as counts only): they are put back.
-   Nothing is written on a plain page load. */
-var nutMem={}, sealQ={}, sealBusy=false, sealOff=false;
+   2. a day that had saved values comes back without them (rewritten as counts only): they are put back;
+   3. a past day that counts a supplement and has no saved value for it (sealPast): the stack's values of this moment
+      are saved into it, so a later edit made while the page is closed cannot change it. Every day before today is
+      read once per page load for this (sealSweep), so a long history is completed on the first visit.
+   These are the only writes this page makes without a tap. Each one goes through sealRun, one day at a time: the day is
+   read again first, only a value that the stored day counts and does not hold is added, and what the day already holds
+   is sent back exactly as stored. So nothing saved in the meantime is overwritten, no day is written twice, and the
+   day ends the same whether the database merges the field or replaces it. Today's day is only written under 1 and 2.
+   Nothing is written in the sample preview, in a snapshot, before setup, on settings that came from a cache, for a
+   visitor whose writes were refused, or on a device where this database refused such a write before (sealNo). */
+var nutMem={}, sealQ={}, sealBusy=false, sealOff=false, cfgLive=false;
+var SW={days:{},state:0};          /* every day before today. state 0: not read, 1: reading, 2: read, 3: the read failed */
+var SEAL_NO="chonk-seal-refused";  /* per device: the setup time of a database that refused a write nobody tapped for */
+function sealKey(){var su=cfg&&cfg.setup;return su&&typeof su.at==="string"&&su.at?su.at:""}
+function sealNo(){var k=sealKey();return !!k&&lsGet(SEAL_NO)===k}
+function sealCopies(date){return [days[date],stored[date],RC.days[date],Y.days[date],SW.days[date]].filter(isObj)}
+function sealSweep(){
+  var id=bootId, dd={}; SW.state=1;
+  readRange("days","2000-01-01",addDays(today(),-1)).then(function(docs){
+    if(id!==bootId||sampleOn){SW.state=0;return}
+    docs.forEach(function(doc){var v=doc.data()||{}, date=v.date||doc.id;if(dateOk(date))dd[date]=keepNut(date,cleanDay(v))});
+    SW={days:dd,state:2}; sealPast();
+  },function(){if(id===bootId)SW.state=3});
+}
+function sealPast(){
+  if(sealOff||!live()||snapshotAt!==null||state!=="ready"||!cfgLive||visitor||minorNow||cfg===DEFAULTS||sealNo())return;
+  var td=today(), by={}, src=[], dates={}, list=suppList();
+  list.forEach(function(x){if(x&&x.id)by[x.id]=x});
+  if(daysLoaded&&list.length&&!SW.state)sealSweep();
+  if(daysLoaded)src.push(days,stored); if(RC.at)src.push(RC.days); if(Y.at)src.push(Y.days); if(SW.state===2)src.push(SW.days);   /* only what the server answered */
+  src.forEach(function(m){Object.keys(m).forEach(function(d){if(dateOk(d)&&d<td)dates[d]=1})});
+  Object.keys(dates).sort().reverse().forEach(function(date){
+    if(dirty[date]||saving[date])return;
+    var have={}, add=null;
+    src.forEach(function(m){var nu=m[date]&&m[date].nut;if(nu)Object.keys(nu).forEach(function(id){if(!have[id])have[id]=nu[id]})});
+    src.forEach(function(m){var day=m[date];if(!day)return;var s=day.supps||{};
+      Object.keys(s).forEach(function(id){
+        if(!(num(s[id])>0)||(day.nut&&day.nut[id]))return;
+        if(have[id])(day.nut||(day.nut={}))[id]=have[id];            /* another copy of the day holds it: fill this one, no write */
+        else if(by[id]){have[id]=(add||(add={}))[id]=perServing(by[id]);(day.nut||(day.nut={}))[id]=have[id]}
+      })});
+    if(!add)return;
+    Object.assign(nutMem[date]||(nutMem[date]={}),add);
+    sealPut(date,add);
+  });
+}
 function keepNut(date,day){
   var mem=nutMem[date]||(nutMem[date]={}), s=day.supps||{}, nu=day.nut||{}, miss=null;
   Object.keys(s).forEach(function(id){if(nu[id])mem[id]=nu[id];else if(mem[id]){nu[id]=mem[id];(miss||(miss={}))[id]=mem[id]}});
@@ -1985,27 +2031,52 @@ function keepNut(date,day){
   return day;
 }
 function sealOld(ch){
-  var dates={};[days,RC.days,Y.days].forEach(function(m){Object.keys(m).forEach(function(d){dates[d]=1})});
+  var dates={};[days,stored,RC.days,Y.days,SW.days].forEach(function(m){Object.keys(m).forEach(function(d){dates[d]=1})});
   Object.keys(dates).forEach(function(date){
-    var patch=null;
-    [days[date],RC.days[date],Y.days[date],stored[date]].forEach(function(day){
-      if(!day)return; var s=day.supps||{};
-      Object.keys(ch).forEach(function(id){if(num(s[id])>0&&!(day.nut&&day.nut[id])){(day.nut||(day.nut={}))[id]=ch[id];(nutMem[date]||(nutMem[date]={}))[id]=ch[id];(patch||(patch={}))[id]=ch[id]}});
+    var patch=null, mem=nutMem[date]||{};
+    sealCopies(date).forEach(function(day){
+      var s=day.supps||{};
+      Object.keys(ch).forEach(function(id){
+        if(!(num(s[id])>0)||(day.nut&&day.nut[id]))return;
+        if(mem[id]){(day.nut||(day.nut={}))[id]=mem[id];return}     /* known from another copy of the day: nothing to write */
+        (day.nut||(day.nut={}))[id]=ch[id];(patch||(patch={}))[id]=ch[id]});
     });
-    if(patch)sealPut(date,patch);
+    if(patch){Object.assign(nutMem[date]||(nutMem[date]={}),patch);sealPut(date,patch)}
   });
 }
 function sealPut(date,patch){
-  if(sealOff||!live()||snapshotAt!==null||state!=="ready")return;
+  if(sealOff||!live()||snapshotAt!==null||state!=="ready"||visitor||sealNo())return;
   sealQ[date]=Object.assign(sealQ[date]||{},patch); sealRun();
 }
 function sealRun(){
   if(sealBusy||sealOff||!live())return;
   var date=Object.keys(sealQ)[0]; if(!date)return;
-  var patch=sealQ[date]; delete sealQ[date];
+  var patch=sealQ[date], id=bootId, ref=db.doc("days/"+date); delete sealQ[date];
   if(dirty[date]||saving[date]){sealRun();return}     /* a tap on that day is being saved: that write carries the values */
   sealBusy=true;
-  db.doc("days/"+date).update({nut:patch}).then(function(){sealBusy=false;sealRun()},function(){sealBusy=false;sealOff=true;sealQ={}});
+  function next(){sealBusy=false;sealRun()}
+  function stop(e){
+    sealBusy=false; if(id!==bootId){sealRun();return}
+    sealOff=true; sealQ={};                            /* one failure ends it for this page load: no retry, no message */
+    var t="";try{t=String((e&&e.code||"")+" "+(e&&e.message||"")+" "+(e&&e.status||""))}catch(_){}
+    if(sealKey()&&/permission|denied|forbidden|unauthori[sz]ed|\b403\b/i.test(t))lsSet(SEAL_NO,sealKey());
+  }
+  ref.get().then(function(doc){
+    var raw=doc&&doc.exists?doc.data():null;
+    if(id!==bootId||!isObj(raw)||dirty[date]||saving[date]){next();return}      /* a day that is gone is not brought back */
+    var c=cleanDay(raw), have=c.nut||{}, full={}, n=0, seen=false;
+    if(isObj(raw.nut))Object.keys(raw.nut).forEach(function(k){full[k]=raw.nut[k]});   /* as stored, never tidied */
+    Object.keys(patch).forEach(function(k){
+      if(have[k]){                                     /* saved since this page read the day: the stored value stands */
+        if(JSON.stringify((nutMem[date]||{})[k])!==JSON.stringify(have[k])){
+          (nutMem[date]||(nutMem[date]={}))[k]=have[k]; seen=true;
+          sealCopies(date).forEach(function(day){if(day.nut&&day.nut[k])day.nut[k]=have[k]})}
+      }else if(num(c.supps[k])>0){full[k]=patch[k];n++}
+    });
+    if(seen)render();
+    if(!n){next();return}
+    return ref.update({nut:full}).then(next,stop);
+  },function(){sealBusy=false;if(id===bootId){sealOff=true;sealQ={}}else sealRun()});     /* could not read: try again on the next visit */
 }
 
 /* supplement steppers */
@@ -2038,7 +2109,7 @@ function save(date){
   var doc=dayDoc(date);
   if(days[date]&&doc.nut)days[date].nut=doc.nut;
   db.doc("days/"+date).set(doc)
-    .then(function(){saveError=false;return true},function(){saveError=true;return false})
+    .then(function(){saveError=false;if(sealNo())lsSet(SEAL_NO,"");return true},function(){saveError=true;return false})
     .then(function(ok){
       saving[date]=false;
       if(again[date]){again[date]=false;save(date);return}
@@ -2066,7 +2137,7 @@ function subscribe(){
       if(!dirty[date])days[date]=keepNut(date,cleanDay(v));
     });
     for(var i=0;i<7;i++){var d=addDays(week,i);if(!seen[d]&&!snap.metadata.fromCache){delete stored[d];if(!dirty[d])delete days[d]}}
-    if(!snap.metadata.fromCache){daysLoaded=true;slow=false;clearTimeout(loadTimer)}
+    if(!snap.metadata.fromCache){daysLoaded=true;slow=false;clearTimeout(loadTimer);sealPast()}
     render();
   },function(){clearTimeout(loadTimer);slow=true;render()});
   unsubMeals=db.collection("meals").where("date",">=",a).where("date","<=",b).limit(1000).onSnapshot(function(snap){
@@ -2219,7 +2290,7 @@ function sampleData(){
     refs:{creatine:{lo:3,hi:5,t:"3 to 5 g a day",days:true}},
     theme:{appName:"chonk",petName:"Chonk",animal:"unicorn",palette:"grape"},units:guessUnits()}};
 }
-function clearData(){cfg=DEFAULTS;minorNow=false;days={};stored={};meals=[];weights={};wCache=null;Y={year:null,days:{},meals:{},loading:false,at:0};RC={days:{},meals:{},from:"",to:"",loading:false,at:0,failed:false};wAsk=null;rateAsk=null;ciShown=null;dirty={};nutMem={};sealQ={};everMeal=false;themeKey=null;R.touched=false;rateNote="";notice="";saveError=false}
+function clearData(){cfg=DEFAULTS;minorNow=false;days={};stored={};meals=[];weights={};wCache=null;Y={year:null,days:{},meals:{},loading:false,at:0};RC={days:{},meals:{},from:"",to:"",loading:false,at:0,failed:false};wAsk=null;rateAsk=null;ciShown=null;dirty={};nutMem={};sealQ={};SW={days:{},state:0};everMeal=false;themeKey=null;R.touched=false;rateNote="";notice="";saveError=false}
 function sampleStart(){
   if(sampleOn)return;
   sampleOn=true;
@@ -2394,7 +2465,11 @@ var SCREENS={
     return stepFrame({h:"Chonk will log for you, without a goal",lead:"Because of what you ticked, Chonk runs in log-only mode.",
       body:'<div class="fx-note strong"><p><b>Targets should come from a clinician.</b></p><p>Chonk will track what you eat and show maintenance figures. It will not set a gain or loss rate.</p></div>'+
         '<div class="fx-note"><p><b>Who can set targets for you</b></p><p>Your doctor, midwife or a registered dietitian can give you numbers that fit your situation. You can type them in at the end of setup.</p>'+
-        (ed?'<p>If food or weight is weighing on you, you do not have to handle it alone. Your doctor can help, and organisations such as Beat (UK), NEDA (US), the Butterfly Foundation (Australia) and NEDIC (Canada) list support options.</p>':'')+'</div>'});
+        (ed?'<p>If food or weight is weighing on you, you do not have to handle it alone. Your doctor can help, and these organisations list support options:</p>'+
+          /* names and addresses checked on each organisation's own site, December 2026. No phone numbers: they change. */
+          '<ul class="fx-orgs"><li>UK: Beat, beateatingdisorders.org.uk</li><li>US: National Eating Disorders Association (NEDA), nationaleatingdisorders.org</li>'+
+          '<li>Australia: Butterfly Foundation, butterfly.org.au</li><li>Canada: National Eating Disorder Information Centre (NEDIC), nedic.ca</li></ul>'+
+          '<p>Somewhere else? Ask your doctor about an eating-disorder helpline in your country.</p>':'')+'</div>'});
   },
   units:function(){
     return stepFrame({h:"Which units do you use?",lead:"This only changes what you see and type. You can ask Claude to change it later.",
@@ -2869,6 +2944,7 @@ function applyCfg(){
   clearTimeout(bootTimer);
   setState(snapshotAt!==null?"snapshot":cfgSeen.ok?"ready":visitor?"preview-visitor":"first-run");
   if(today()!==was&&sel===was){setWeek(monday(today()),today());return}
+  sealPast();
   render();
 }
 function attachConfig(id){
@@ -2881,7 +2957,7 @@ function attachConfig(id){
     if(cached&&!ok)return;
     /* setup is saving on this page and these finished settings are not the ones it is writing: somebody else saved first */
     if(savingAt&&ok&&!(v.setup&&v.setup.by==="page"&&v.setup.at===savingAt))raced=v;
-    cfgDoc=v; cfgSeen={ok:ok};
+    cfgDoc=v; cfgSeen={ok:ok}; cfgLive=!cached;
     applyCfg();
   },function(){
     if(id!==bootId)return;
@@ -2903,7 +2979,7 @@ function boot(){
   [unsubCfg,unsubW,unsubDays,unsubMeals].forEach(function(u){if(u){try{u()}catch(_){}}});
   unsubCfg=unsubW=unsubDays=unsubMeals=null;
   clearTimeout(bootTimer);clearTimeout(loadTimer);
-  db=null;dbState="pending";cfgSeen=null;cfgDoc=null;stillLoading=false;slow=false;daysLoaded=false;mealsLoaded=false;wLoaded=false;RC={days:{},meals:{},from:"",to:"",loading:false,at:0,failed:false};visitor=false;canWrite=false;probing=false;savingAt=null;raced=null;
+  db=null;dbState="pending";cfgSeen=null;cfgDoc=null;cfgLive=false;stillLoading=false;slow=false;daysLoaded=false;mealsLoaded=false;wLoaded=false;RC={days:{},meals:{},from:"",to:"",loading:false,at:0,failed:false};visitor=false;canWrite=false;probing=false;savingAt=null;raced=null;
   if(!(window.claude&&typeof window.claude.use==="function")){dbState="off";setState("preview-signed-out");render();return}
   setState(snapshotAt!==null?"snapshot":"loading");
   /* ten seconds without an answer: say so and offer a retry. Still never treated as a new user. */

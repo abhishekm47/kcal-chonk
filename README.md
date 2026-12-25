@@ -16,7 +16,7 @@ Download the zips from https://github.com/abhishekm47/kcal-chonk/releases/latest
 | Provider | How | Status |
 |---|---|---|
 | Claude (app, web) | Upload `chonk-skill.zip` in the Skills settings. | Documented by vendor, not tested |
-| Claude Code | `/plugin marketplace add abhishekm47/kcal-chonk`, then `/plugin install chonk@chonk`. | Documented by vendor, not tested |
+| Claude Code | `/plugin marketplace add abhishekm47/kcal-chonk`, then `/plugin install chonk@chonk`. | Manifests pass `claude plugin validate`. Install not tested |
 | ChatGPT | Plugins > Add ZIP file with `chonk-plugin.zip`, or Skills > Create > Upload with `chonk-skill.zip`. Which plans allow this is unclear. If neither works, attach `chonk-portable.md` to a Project. | Reported, not tested |
 | Codex | Clone this repository and run `./install.sh`. It links the skill into `~/.agents/skills`. | Documented by vendor, not tested |
 | Gemini app | Settings > Skills > Upload with `chonk-gemini.zip`. The app page comes as an HTML file, not in Canvas. | Reported, not tested |
@@ -44,6 +44,8 @@ Which file is which:
 Start a new chat and say **set up Chonk**. Setup takes about 2 minutes: a safety check, your units, height, weight, date of birth, goal and training days. The assistant shows your targets with the working and saves only when you say so.
 
 In Claude, the assistant then creates your own private app page and gives you its link. In other assistants you get the page as an HTML file, or a summary in chat where files are not possible.
+
+**Share the app page.** Your page is private by default. If you share your own page, the people you share it with may read your log. To give Chonk to someone else, send them this repository, not your page.
 
 ## Example prompts
 
@@ -93,7 +95,9 @@ Chonk stores what you give it: body data, goal, targets, meals, supplement count
 - **Run the tests:** `node tests/run.js --no-shots`. Takes about 3 minutes. Needs Node.js 18 or newer and Playwright with Chromium. Get them once, from the repository root: `npm install --no-save playwright`, then `npx playwright install chromium`.
 - **Build the zips:** `./install.sh --zip` writes `chonk-skill.zip`, `chonk-plugin.zip` and `chonk-gemini.zip`. They hold only the files git tracks or would track, never a snapshot page or a data folder left in the skill folder. `./install.sh --check` shows what is installed where; `./install.sh --help` lists the options.
 - **Release scan:** `.github/scan.sh` checks the files that ship, the zips and the git history for private data, and the release workflow stops on a match. Add your own names and numbers as the repository secret `CHONK_DENY` (a regular expression); it is never written into the repository.
-- **A public copy starts from one commit.** `.github/fresh-copy.sh <new-folder>` copies the files that ship into a new repository with no history, so nothing from old commits is published.
+- **Publish without the working history.** Old commits of a working repository can hold personal examples, so its history is never pushed to the public address. Both commands below copy the files that ship, stage them and run the release scan. Neither commits or pushes; the last lines they print say how.
+  - **First publication:** `.github/fresh-copy.sh <new-folder>` makes a new repository with no history, ready for its one commit.
+  - **An update of a public repository that already has commits:** clone the public repository, then run `.github/fresh-copy.sh --onto <public-clone>` from the working repository. It puts the current files over the clone (a file that no longer ships is removed), so you add one commit on top of the public history and push without force. A push to `main` with a new version makes the release.
 - **Version rule:** one version in four places, always equal: `metadata.version` in `skills/chonk/SKILL.md`, `version` in `plugin.json`, in `.claude-plugin/plugin.json`, and in the plugin entry of `.claude-plugin/marketplace.json`. `./install.sh --zip` stops if they differ.
 - All formulas are in `skills/chonk/references/logic.md`.
 

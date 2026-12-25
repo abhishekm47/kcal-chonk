@@ -33,6 +33,11 @@ const next = async t => { await t.page.click("#fx-next"); await t.wait(50); };
    "Nothing written" in these scenarios means nothing apart from that probe; the probe itself is checked in
    setup-gain-kg (written, deleted, nothing left) and visitor-readonly (refused). */
 const ownWrites = async t => (await t.writes()).filter(w => w.path !== "config/probe");
+/* The one write the page makes without a tap: "nut" (the supplement values of the moment) added to a day before today
+   that counts a supplement and has none. It is an update of that field alone. See the seal-past scenarios. */
+const isSeal = w => w.op === "update" && /^days\/\d{4}-\d\d-\d\d$/.test(w.path) && Object.keys(w.data || {}).join() === "nut";
+const seals = async t => (await t.writes()).filter(isSeal);
+const tapWrites = async t => (await t.writes()).filter(w => w.path !== "config/probe" && !isSeal(w));
 const curStep = t => t.page.evaluate(() => { const f = document.querySelector("#ftux:not([hidden]) form[data-step]"); return f ? f.getAttribute("data-step") : null; });
 const headFocused = t => t.page.evaluate(() => document.activeElement && document.activeElement.id === "fx-h");
 
@@ -187,7 +192,9 @@ S["existing-user"] = {
     t.equal(await t.visible("#home-top .chk-row"), false, "no checklist for a user who never ran the new setup");
     await t.shot("fuel");
     for (const v of ["stack", "trends", "profile"]) { await view(t, v); await t.noOverflow(v, "#main"); await t.shot(v); }
-    t.equal((await t.writes()).length, 0, "an existing user opening the page writes nothing");
+    t.equal((await tapWrites(t)).length, 0, "an existing user opening the page writes nothing but the saved supplement values of past days");
+    const sw = await seals(t), td0 = await t.page.evaluate(() => window.__fake.ymd(0));
+    t.check(sw.length > 0 && sw.length <= 34 && new Set(sw.map(w => w.path)).size === sw.length && sw.every(w => w.ok && w.path.slice(5) < td0), "those are past days, each once, never today: " + sw.length);
     t.check(/Steady gain/.test(await t.text("#profile-a")), "an older free-text goal still shows as written");
   }
 };
@@ -237,7 +244,7 @@ S["existing-user-cold-cache"] = {
     }
     t.check(!sawWelcome, "Welcome never flashed while the cache was empty");
     t.equal(await state(t), "ready", "ends in the app");
-    t.equal((await ownWrites(t)).length, 0, "nothing written");
+    t.equal((await tapWrites(t)).length, 0, "nothing written but the saved supplement values of past days");
   }
 };
 
@@ -1191,7 +1198,7 @@ S["fix-unit-spellings"] = {
     await t.page.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.units = { weight: "stone", height: "m", energy: "cal" }; window.__fake.externalSet("config/main", c); });
     await t.wait(300); me = await read();
     t.check(/ kg\b/.test(me) && /175<\/b> cm|175 cm/.test(me) && /kcal/.test(me), "anything else is metric and kcal");
-    t.equal((await t.writes()).length, 0, "reading the settings writes nothing");
+    t.equal((await tapWrites(t)).length, 0, "reading the settings writes nothing");
   }
 };
 
@@ -1239,7 +1246,7 @@ S["fix-birth-date-future"] = {
     t.check(/needs your weight, height and date of birth/.test(b), "the check-in says why there is no proposal");
     t.equal(await t.page.evaluate(() => document.querySelectorAll("[data-checkin]").length), 0, "no Accept button");
     t.check(/2,600/.test(b), "the saved daily targets stay on screen");
-    t.equal((await t.writes()).length, 0, "nothing written");
+    t.equal((await tapWrites(t)).length, 0, "nothing written");
     await t.shot("me");
   }
 };
@@ -1292,7 +1299,7 @@ S["fix-meal-numbers"] = {
     await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.targets = { kcal: -2000, p: "x", c: null, f: Infinity }; window.__fake.externalSet("config/main", c); });
     await t.wait(300);
     t.check(/Targets need fixing/.test(await t.text("#profile-a")), "negative and non-finite targets too");
-    t.equal((await t.writes()).length, 0, "nothing written");
+    t.equal((await tapWrites(t)).length, 0, "nothing written");
   }
 };
 
@@ -1606,12 +1613,12 @@ S["gate-weight-ruler"] = {
     t.equal(await p.inputValue("#w-val"), info.last.toFixed(1), "the ruler opens on the last weigh-in");
     await p.click("#w-save"); await t.wait(200);
     t.check(/Move the ruler or type your weight first/.test(await t.text("#w-note")), "untouched, Log Weight saves nothing and says what to do");
-    t.equal((await t.writes()).length, 0, "no write");
+    t.equal((await tapWrites(t)).length, 0, "no write");
     /* more than 5% away from the last weigh-in: asked first */
     const far = Math.round(info.last * 1.08 * 10) / 10;
     await p.fill("#w-val", String(far)); await p.keyboard.press("Tab"); await p.click("#w-save"); await t.wait(200);
     t.check(/8% above your last weigh-in/.test(await t.text("#w-note")) && /Tap Log Weight again/.test(await t.text("#w-note")), "a jump over 5% asks first: " + await t.text("#w-note"));
-    t.equal((await t.writes()).length, 0, "and saves nothing yet");
+    t.equal((await tapWrites(t)).length, 0, "and saves nothing yet");
     await t.shot("confirm-jump");
     await p.click("#w-save"); await t.wait(200);
     t.equal((await t.store())["weights/" + info.today], { date: info.today, kg: far }, "the second tap saves it");
@@ -1638,7 +1645,7 @@ S["gate-weight-before-loaded"] = {
     const note = await p.evaluate(() => { const i = document.getElementById("w-val"); i.value = "60.0"; i.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("w-save").click(); return document.getElementById("w-note").textContent; });
     t.check(/still loading/.test(note), "before the weigh-ins are in, Log Weight says so: " + note);
     await ready(t);
-    t.equal((await t.writes()).length, 0, "and nothing was written");
+    t.equal((await tapWrites(t)).length, 0, "and nothing was written");
   }
 };
 /* C1: the rate crosses zero only on a second tap, and a new rate can be applied at once */
@@ -1730,6 +1737,287 @@ S["gate-supplement-history"] = {
     await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.supplements = []; window.__fake.externalSet("config/main", c); });
     await t.wait(400);
     t.check(/130 kcal/.test(await t.text("#day-tag")), "and so does removing it: " + await t.text("#day-tag"));
+  }
+};
+/* ---------- the support line on the log-only screen: names and site addresses checked on each organisation's own site ---------- */
+S["support-line"] = {
+  sizes: [[320, 568], [390, 844], [1280, 800]],
+  db: {},
+  async run(t) {
+    const p = t.page;
+    await p.waitForSelector('#ftux:not([hidden]) [data-act="setup"]'); await p.click('[data-act="setup"]');
+    await p.waitForSelector('form[data-step="safety"]'); await p.check('input[name="gate"][value="ed"]'); await p.click("#fx-next");
+    await p.waitForSelector('form[data-step="logonly"]'); await t.wait(150);
+    const items = await p.evaluate(() => [].map.call(document.querySelectorAll(".fx-orgs li"), li => li.textContent));
+    t.equal(items, ["UK: Beat, beateatingdisorders.org.uk", "US: National Eating Disorders Association (NEDA), nationaleatingdisorders.org",
+      "Australia: Butterfly Foundation, butterfly.org.au", "Canada: National Eating Disorder Information Centre (NEDIC), nedic.ca"], "four organisations, each with its country and site address");
+    const txt = await t.text("#ftux");
+    t.check(/Somewhere else\? Ask your doctor about an eating-disorder helpline in your country\./.test(txt), "and a line for everywhere else");
+    t.check(!/\d{3}[- .]\d{3,4}/.test(txt) && !/https?:|<a /.test(await p.evaluate(() => document.querySelector(".fx-orgs").innerHTML)), "no phone number and no link: plain text only");
+    const fit = await p.evaluate(() => { const vw = document.documentElement.clientWidth; return [].every.call(document.querySelectorAll(".fx-orgs li"), li => { const b = li.getBoundingClientRect(); return b.right <= vw && li.scrollWidth <= li.clientWidth + 1; }) && document.documentElement.scrollWidth <= vw + 1; });
+    t.check(fit, "the list fits the screen");
+    await p.evaluate(() => document.querySelector(".fx-orgs").scrollIntoView({ block: "center" })); await t.shot("log-only");
+    /* without the eating-disorder tick the list is not shown */
+    await p.click('[data-act="back"]'); await p.waitForSelector('form[data-step="safety"]');
+    await p.uncheck('input[name="gate"][value="ed"]'); await p.check('input[name="gate"][value="pregnant"]'); await p.click("#fx-next");
+    await p.waitForSelector('form[data-step="logonly"]'); await t.wait(150);
+    t.equal(await p.evaluate(() => document.querySelectorAll(".fx-orgs").length), 0, "not shown for the other reasons");
+    t.equal((await ownWrites(t)).length, 0, "nothing written");
+  }
+};
+/* ---------- the artifact picture: named beside the title, never needed by the page ---------- */
+const thumbReqs = new WeakMap();
+S["thumbnail-optional"] = {
+  sizes: [[390, 844]],
+  repo: "OWNER/name",            /* run.js then loads a copy of index.html alone in an empty folder: no thumb.png beside it */
+  db: { seed: "existing" },
+  async before(page) { const all = []; thumbReqs.set(page, all); page.on("request", r => all.push(r.url())); page.on("requestfailed", r => all.push("FAILED " + r.url())); },
+  async run(t) {
+    await ready(t);
+    const head = await t.page.evaluate(() => { const l = document.querySelector('link[rel="artifact-thumbnail"]'), ti = document.querySelector("title");
+      return { href: l && l.getAttribute("href"), afterTitle: !!(l && ti && ti.nextElementSibling === l), links: document.querySelectorAll("link").length }; });
+    t.equal(head, { href: "thumb.png", afterTitle: true, links: 1 }, "the page names thumb.png right after its title");
+    for (const v of ["stack", "trends", "profile", "today"]) { await view(t, v); }
+    t.check(/kcal/.test(await t.text("#main")), "the page draws with no thumb.png beside it");
+    const reqs = thumbReqs.get(t.page) || [];
+    t.equal(reqs.filter(u => /thumb\.png|^FAILED/.test(u)), [], "the page never asks for the picture, and no request fails");
+    const fs = require("fs"), path = require("path"), f = path.resolve(__dirname, "../skills/chonk/assets/app/thumb.png");
+    if (t.check(fs.existsSync(f), "thumb.png is beside index.html in the skill (node tests/make-thumb.js draws it)")) {
+      const b = fs.readFileSync(f);
+      t.equal([b.slice(1, 4).toString(), b.readUInt32BE(16), b.readUInt32BE(20)], ["PNG", 1200, 630], "it is a 1200 x 630 PNG");
+      t.check(b.length < 1e6, "and under 1 MB (" + b.length + " bytes)");
+    }
+  }
+};
+/* ---------- supplement history: a past day written from chat without "nut" is completed on load ----------
+   The one write the page makes without a tap (index.html, sealPast). Invented round numbers. */
+const SEAL_SUPPS = [{ id: "whey", name: "Whey protein", dose: "1 scoop", slot: "am", kcal: 120, p: 24, c: 3, f: 2 }, { id: "fishoil", name: "Fish oil", dose: "1 capsule", slot: "am", kcal: 10, p: 0, c: 0, f: 1 }];
+const sealCfg = { slots: [{ id: "am", label: "Morning", time: "08:00" }], supplements: SEAL_SUPPS };
+const sealDay = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const sealDocs = (n, extra) => { const o = {}; for (let i = 0; i <= n; i++) o["days/" + sealDay(i)] = { date: sealDay(i), supps: { whey: 1, fishoil: 1 } }; return Object.assign(o, extra || {}); };
+const WHEY = { kcal: 120, p: 24, c: 3, f: 2 }, FISH = { kcal: 10, p: 0, c: 0, f: 1 };
+const sealTag = async (t, day) => { const p = t.page; let b = await p.$('#week [data-day="' + day + '"]'); if (!b) { await p.click("#btn-prev"); await t.wait(400); b = await p.$('#week [data-day="' + day + '"]'); } await b.click(); await t.wait(300); return t.text("#day-tag"); };
+const revisit = async (t, change) => { await t.page.evaluate(src => { const d = JSON.parse(JSON.stringify(window.__store)); new Function("d", src)(d); window.__fake.carryOver(d); }, change); await t.page.reload(); await ready(t); await t.wait(700); };
+/* the gap this closes: the supplement is edited, then removed, while the page is closed. Three visits. */
+S["seal-past-closes-the-gap"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", carry: true, seedConfig: sealCfg, docs: sealDocs(6, {
+    /* an older day that already holds a value for one item keeps it and gets the other; an item no longer on the list is left alone */
+    ["days/" + sealDay(8)]: { date: sealDay(8), supps: { whey: 2, fishoil: 1, gone: 1 }, nut: { whey: { kcal: 100, p: 20, c: 2, f: 1 } } },
+    ["days/" + sealDay(9)]: { date: sealDay(9), supps: { gone: 1 } },
+    ["days/" + sealDay(10)]: { date: sealDay(10), supps: { whey: 0 } }
+  }) },
+  async run(t) {
+    const yd = sealDay(1), td = sealDay(0);
+    await ready(t); await t.wait(700);
+    const first = await sealTag(t, yd);
+    t.check(/130 kcal/.test(first), "first visit: yesterday counts 130 kcal of supplements: " + first);
+    const st = await t.store(), sw = await seals(t);
+    for (let i = 1; i <= 6; i++) t.equal(st["days/" + sealDay(i)], { date: sealDay(i), supps: { whey: 1, fishoil: 1 }, nut: { whey: WHEY, fishoil: FISH } }, "day " + i + " ago now holds the values, counts untouched");
+    t.equal(st["days/" + td], { date: td, supps: { whey: 1, fishoil: 1 } }, "today's day is not touched without a tap");
+    t.equal(st["days/" + sealDay(8)], { date: sealDay(8), supps: { whey: 2, fishoil: 1, gone: 1 }, nut: { whey: { kcal: 100, p: 20, c: 2, f: 1 }, fishoil: FISH } }, "a value already saved is kept, the missing one is added, an unknown item gets none");
+    t.equal(st["days/" + sealDay(9)], { date: sealDay(9), supps: { gone: 1 } }, "a day that only counts an item no longer on the list is not written");
+    t.equal(st["days/" + sealDay(10)], { date: sealDay(10), supps: { whey: 0 } }, "a count of 0 is not written");
+    t.equal(sw.map(w => w.path).sort(), [1, 2, 3, 4, 5, 6, 8].map(i => "days/" + sealDay(i)).sort(), "one update for each such past day, once");
+    t.check(sw.every(w => w.ok && w.op === "update" && Object.keys(w.data).join() === "nut"), "each is an update of nut alone, never a set");
+    t.equal((await tapWrites(t)).length, 0, "and nothing else was written");
+    await t.shot("first-visit");
+    /* second visit: whey was edited from chat while the page was closed */
+    await revisit(t, "d['config/main'].supplements[0].kcal = 500; d['config/main'].supplements[0].p = 50;");
+    const second = await sealTag(t, yd);
+    t.check(/130 kcal/.test(second), "second visit, whey now 500 kcal: yesterday still counts 130: " + second);
+    t.equal((await t.writes()).length, 0, "the second visit writes nothing: every past day already has its values");
+    await t.shot("second-visit-after-edit");
+    /* third visit: the whole list was removed while the page was closed */
+    await revisit(t, "d['config/main'].supplements = [];");
+    const third = await sealTag(t, yd);
+    t.check(/130 kcal/.test(third), "third visit, list emptied: yesterday still counts 130: " + third);
+    t.equal((await t.writes()).length, 0, "and the third visit writes nothing");
+    await t.shot("third-visit-empty-list");
+  }
+};
+/* the whole history on the first visit: every past day once, one at a time, also the days older than any screen reads */
+const sealAll = (t, n) => t.page.waitForFunction(k => window.__writes.length >= k, n, { timeout: 30000 }).catch(() => {});
+S["seal-past-whole-history"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", carry: true, cacheFirst: true, cacheDelay: 900, seedConfig: sealCfg, docs: sealDocs(100) },
+  async run(t) {
+    await t.wait(600);
+    t.equal((await t.writes()).length, 0, "nothing is written while only the cache has answered");
+    await ready(t); await sealAll(t, 100); await t.wait(800);
+    await view(t, "trends"); await t.wait(600); await view(t, "profile"); await t.wait(600); await view(t, "today"); await t.wait(600);
+    let sw = await seals(t);
+    t.equal(sw.map(w => w.path).sort(), Array.from({ length: 100 }, (_, i) => "days/" + sealDay(i + 1)).sort(), "all 100 past days on the first visit, each once, however long the page stays open");
+    t.check(sw.every((w, i) => w.ok && (!i || w.at >= sw[i - 1].at)), "one at a time, all saved");
+    t.equal((await tapWrites(t)).length, 0, "nothing else");
+    t.equal((await t.store())["days/" + sealDay(0)].nut, undefined, "today is left alone");
+    /* whey is edited from chat while the page is closed: a day older than the 62 recent days keeps its total */
+    await revisit(t, "d['config/main'].supplements[0].kcal = 500;");
+    await t.wait(1200);
+    t.equal((await t.store())["days/" + sealDay(90)].nut, { whey: WHEY, fishoil: FISH }, "the day 90 days ago holds the values it was completed with");
+    t.equal((await t.writes()).length, 0, "the next visit writes nothing");
+    const tag = await sealTag(t, sealDay(1));
+    t.check(/130 kcal/.test(tag), "yesterday still counts 130 kcal: " + tag);
+  }
+};
+/* an edit while the page is open: days that already hold their values are not written again, today is written once */
+S["seal-past-no-second-write"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", seedConfig: sealCfg, docs: sealDocs(9) },
+  async run(t) {
+    await ready(t); await sealAll(t, 9); await t.wait(800);
+    t.equal((await seals(t)).length, 9, "nine past days completed");
+    await t.page.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.supplements[0].kcal = 300; window.__fake.externalSet("config/main", c); });
+    await t.wait(2000);
+    for (const v of ["stack", "trends", "profile", "today"]) await view(t, v);
+    await t.wait(1000);
+    const later = (await t.writes()).slice(9);
+    t.equal(later.map(w => w.op + " " + w.path + " " + JSON.stringify(w.data)), ["update days/" + sealDay(0) + " " + JSON.stringify({ nut: { whey: WHEY } })], "after the edit only today is written, once, with the edited item's values from before the edit");
+    const st = await t.store();
+    for (let i = 1; i <= 9; i++) t.equal(st["days/" + sealDay(i)].nut, { whey: WHEY, fishoil: FISH }, "day " + i + " ago holds both values");
+  }
+};
+/* chat saves a value after this page read the day: the page reads the day again before it writes and leaves the value alone */
+S["seal-past-keeps-newer-value"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", seedConfig: sealCfg, docs: { ["days/" + sealDay(20)]: { date: sealDay(20), supps: { zinc: 1 } } } },
+  async run(t) {
+    const old = sealDay(20);
+    await ready(t); await t.wait(1500);
+    t.equal((await t.writes()).length, 0, "an item that is not on the list: nothing written");
+    await t.page.evaluate(d => window.__fake.externalSet("days/" + d, { date: d, supps: { zinc: 1 }, nut: { zinc: { kcal: 50, p: 5, c: 5, f: 1 } } }), old);
+    await t.wait(300);
+    await t.page.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.supplements.push({ id: "zinc", name: "Zinc", dose: "1 tablet", slot: "am", kcal: 80, p: 8, c: 8, f: 2 }); window.__fake.externalSet("config/main", c); });
+    await t.wait(2500);
+    t.equal((await t.store())["days/" + old].nut, { zinc: { kcal: 50, p: 5, c: 5, f: 1 } }, "the value chat saved is still there");
+    t.equal((await t.writes()).length, 0, "and the page wrote nothing");
+    const tag = await sealTag(t, old).catch(() => "");
+    if (tag) t.check(/50 kcal/.test(tag), "the page shows the saved 50 kcal, not the list's 80: " + tag);
+  }
+};
+/* values already in a day go back exactly as stored: text stays text, an out-of-range number and an extra field stay */
+S["seal-past-keeps-stored-form"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", seedConfig: sealCfg, docs: {
+    ["days/" + sealDay(1)]: { date: sealDay(1), supps: { whey: 1, fishoil: 1 }, nut: { whey: { kcal: 100.5, p: 20, c: 2, f: 1, label: "old tub" } } },
+    ["days/" + sealDay(2)]: { date: sealDay(2), supps: { whey: 1, fishoil: 1 }, nut: { whey: { kcal: "100", p: "20", c: 2, f: 1 } } },
+    ["days/" + sealDay(3)]: { date: sealDay(3), supps: { whey: 1, fishoil: 1 }, nut: { whey: { kcal: 6000, p: 20, c: 2, f: 1 } } }
+  } },
+  async run(t) {
+    await ready(t); await sealAll(t, 3); await t.wait(600);
+    const w = await seals(t), pay = d => (w.find(x => x.path === "days/" + d) || { data: {} }).data.nut;
+    t.equal(w.length, 3, "three days get the missing fish oil value");
+    t.equal(pay(sealDay(1)), { whey: { kcal: 100.5, p: 20, c: 2, f: 1, label: "old tub" }, fishoil: FISH }, "an extra field goes back as stored");
+    t.equal(pay(sealDay(2)), { whey: { kcal: "100", p: "20", c: 2, f: 1 }, fishoil: FISH }, "numbers stored as text go back as text");
+    t.equal(pay(sealDay(3)), { whey: { kcal: 6000, p: 20, c: 2, f: 1 }, fishoil: FISH }, "an out-of-range number goes back unchanged");
+    const st = await t.store();
+    t.equal([1, 2, 3].map(i => st["days/" + sealDay(i)].nut.whey), [{ kcal: 100.5, p: 20, c: 2, f: 1, label: "old tub" }, { kcal: "100", p: "20", c: 2, f: 1 }, { kcal: 6000, p: 20, c: 2, f: 1 }], "the stored whey values are exactly as before");
+  }
+};
+/* a day rewritten as counts only straight after it was completed gets its values back at once, so a later edit and reload cannot change it */
+S["seal-past-rewrite-put-back"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", carry: true, seedConfig: sealCfg, docs: sealDocs(3) },
+  async run(t) {
+    const yd = sealDay(1);
+    await ready(t); await sealAll(t, 3); await t.wait(400);
+    await t.page.evaluate(d => window.__fake.externalSet("days/" + d, { date: d, supps: { whey: 1, fishoil: 1 } }), yd);
+    await t.wait(600);
+    t.equal((await t.store())["days/" + yd].nut, { whey: WHEY, fishoil: FISH }, "the values are stored again within a moment");
+    t.equal((await seals(t)).filter(w => w.path === "days/" + yd).length, 2, "by one more update of that day");
+    await revisit(t, "d['config/main'].supplements[0].kcal = 300;");
+    const tag = await sealTag(t, yd);
+    t.check(/130 kcal/.test(tag), "after an edit and a reload yesterday still counts 130 kcal: " + tag);
+    t.equal((await t.writes()).length, 0, "and the reload writes nothing");
+  }
+};
+/* a tap on a past day still saves the whole day with its values, and the two writes do not fight */
+S["seal-past-then-tap"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", seedConfig: sealCfg, docs: sealDocs(2) },
+  async run(t) {
+    const p = t.page, yd = sealDay(1);
+    await ready(t); await t.wait(600);
+    await sealTag(t, yd);
+    await view(t, "stack"); await p.click('#supps [data-supp="whey"][data-delta="1"]'); await t.wait(1000);
+    t.equal((await t.store())["days/" + yd], { date: yd, supps: { whey: 2, fishoil: 1 }, nut: { whey: WHEY, fishoil: FISH } }, "a tap on a past day saves the count and keeps the saved values");
+  }
+};
+/* where it must not happen */
+S["seal-past-not-before-setup"] = {
+  sizes: [[390, 844]],
+  db: { docs: sealDocs(6) },
+  async run(t) {
+    await t.page.waitForSelector('#ftux:not([hidden]) [data-act="sample"]'); await t.wait(800);
+    t.equal(await state(t), "first-run", "no settings: first run");
+    t.equal((await t.writes()).length, 0, "first run writes nothing");
+    await t.page.click('[data-act="sample"]'); await t.wait(800);
+    for (const v of ["stack", "trends", "profile", "today"]) await view(t, v);
+    t.equal((await t.writes()).length, 0, "the sample preview writes nothing");
+    await t.page.click("#sample-exit"); await t.wait(800);
+    t.equal((await t.writes()).length, 0, "and leaving it writes nothing");
+  }
+};
+/* A snapshot has no database: its documents live in the page. The page's own guard (sealPast returns when snapshotAt is set)
+   cannot be seen from outside, so this checks the state, the total, and that the page text does not change on a second look. */
+S["seal-past-not-in-snapshot"] = {
+  sizes: [[390, 844]],
+  noHarness: true,
+  embed: { exportedAt: "2026-01-05 09:00", docs: Object.assign({ "config/main": Object.assign({ timezone: "Europe/Berlin", dayStartHour: 0, targets: { kcal: 2000, p: 110, c: 250, f: 56 }, person: { weightKg: 70 } }, sealCfg) }, sealDocs(6)) },
+  async run(t) {
+    await t.wait(1200);
+    t.equal(await state(t), "snapshot", "a saved copy opens as a snapshot");
+    const a = await sealTag(t, sealDay(1));
+    t.check(/130 kcal/.test(a), "yesterday reads 130 kcal of supplements: " + a);
+    for (const v of ["stack", "trends", "profile", "today"]) await view(t, v);
+    t.equal(await sealTag(t, sealDay(1)), a, "and reads the same after a look around");
+  }
+};
+S["seal-past-read-only"] = {
+  sizes: [[390, 844]],
+  db: { mode: "readonly", docs: sealDocs(6) },
+  async run(t) {
+    const p = t.page;
+    /* a signed-in visitor on the shared page: no settings, writes refused. Only the probe at the Set up tap is tried. */
+    await p.waitForSelector('#ftux:not([hidden]) [data-act="setup"]'); await t.wait(600);
+    t.equal((await t.writes()).length, 0, "nothing is tried before the tap");
+    await p.click('[data-act="setup"]'); await t.wait(900);
+    t.equal(await state(t), "preview-visitor", "the read-only preview");
+    t.equal((await t.writes()).map(x => x.op + " " + x.path + ":" + x.ok), ["set config/probe:false"], "the refused probe is the only attempt");
+  }
+};
+/* Settings exist but every write is refused (a reader of somebody's shared copy). The page cannot know that without
+   trying: one attempt on the first visit, no error shown, and no attempt at all on later visits from this device. */
+S["seal-past-refused-stops"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", mode: "readonly", carry: true, seedConfig: sealCfg, docs: sealDocs(6) },
+  async run(t) {
+    await ready(t); await t.wait(1500);
+    for (const v of ["trends", "profile", "today"]) await view(t, v);
+    const w = await t.writes();
+    t.equal(w.map(x => x.op + ":" + x.ok), ["update:false"], "one refused attempt and no more");
+    t.check(/130 kcal/.test(await sealTag(t, sealDay(1))), "the day still reads with the current values");
+    t.check(!/not saved|couldn.t save|try again/i.test(await t.text("#main")), "no error is shown for a write the user did not ask for");
+    await revisit(t, "");
+    await t.wait(1500);
+    for (const v of ["trends", "profile", "today"]) await view(t, v);
+    t.equal((await t.writes()).length, 0, "the next visit from this device tries nothing");
+    t.check(/130 kcal/.test(await sealTag(t, sealDay(1))), "and still reads the day");
+  }
+};
+/* a refusal remembered on this device ends with the first saved tap: the owner's days are completed again */
+S["seal-past-refusal-forgotten-after-tap"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup", mode: "readonly", seedConfig: sealCfg, docs: sealDocs(4) },
+  async run(t) {
+    await ready(t); await t.wait(1500);
+    const mark = () => t.page.evaluate(() => { try { return localStorage.getItem("chonk-seal-refused"); } catch (_) { return "no storage"; } });
+    t.equal((await t.writes()).map(x => x.op + ":" + x.ok), ["update:false"], "refused once");
+    t.equal(await mark(), (await t.store())["config/main"].setup.at, "the refusal is remembered for this database on this device");
+    await t.page.evaluate(() => window.__fake.setMode("ok"));
+    await view(t, "stack"); await t.page.click('#supps [data-supp="whey"][data-delta="1"]'); await t.wait(1200);
+    t.equal((await t.store())["days/" + sealDay(0)].nut, { whey: WHEY, fishoil: FISH }, "the tap is saved with the day's values");
+    t.equal(await mark(), "", "a saved tap clears the mark, so the next visit completes the owner's past days again");
   }
 };
 /* F2: adding an item today does not turn the earlier days into misses */

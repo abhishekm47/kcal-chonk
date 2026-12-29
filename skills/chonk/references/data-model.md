@@ -36,7 +36,7 @@ See `assets/config.template.json` for an empty copy. In the template, `targets.k
   "refs": {
     "creatine": {"lo": 3, "hi": 5, "t": "3 to 5 g a day (ISSN 2017)", "days": true}
   },
-  "theme": {"appName": "chonk", "petName": "Chonk", "animal": "unicorn", "palette": "grape"},
+  "theme": {"appName": "chonk", "palette": "sunset"},
   "lastCheckin": "2026-01-05"
 }
 ```
@@ -65,7 +65,7 @@ See `assets/config.template.json` for an empty copy. In the template, `targets.k
 | `supplements[].actives[]` | `k` key, `n` name, `a` amount per serving, `u` unit, `est` true if not from a label, `d` detail text. Any key works in the Actives list. The app's own How It Helps rows read these keys: `creatine` (g); `omega3` (EPA and DHA together, mg), or `epa` and `dha` as two actives; `magnesium` (elemental, mg); `collagen` (g). |
 | `supplements[].help` | The "How It Helps" row for a supplement the app has no row of its own for: `{one, level, meters[], formula[], note}`. See `how-it-helps.md`. |
 | `refs[key]` | Optional reference amount for an active, under the same key as the active (`creatine`, `omega3`, `magnesium`, or your own): `lo`, `hi` range, `t` text shown (it must name the source), `days` true to show days taken this week. Empty by default. See `logic.md`, Reference amounts. |
-| `theme` | `appName` (shown as the browser or window title, not inside the app) and `petName` (at most 18 characters), `animal` (`unicorn`, `cat`, `panda`, `frog` or `emoji` with an `emoji` field), and either `palette` (`grape`, `lime`, `cobalt`, `coral`; the older `mango`, `mint`, `ocean`, `rose`, `slate` still work) or `brand` (a six-digit hex colour) |
+| `theme` | `appName` (shown as the browser or window title, not inside the app; at most 18 characters) and `palette`: one of `sunset` (the default), `orchard`, `matcha`, `berry`, `grape`, `lagoon`. A palette is three colours, for protein, carbs and fats; the page background and cards stay neutral. A missing name, or one not in this list (any palette name from an older version), shows as `sunset`; do not rewrite the stored value because of that. `theme.animal` and `theme.petName` are no longer used: ignore them if present and never write them. |
 | `theme.sections` | Optional names for the four screens, at most 12 characters each: `{"today": "Fuel", "stack": "Stack", "trends": "Trends", "profile": "Me"}`. The keys are fixed internal names, not what the user sees: `today` is the first screen (shown as Fuel), `stack` is Stack, `trends` is Trends and `profile` is Me. Change only the values. Missing keys use these defaults. |
 | `widget` | Optional, Claude only: `{"slug": "<artifact slug>"}` of the user's Home Screen widget. When present, send the widget its data after each change (`storage-claude.md`). |
 | `lastCheckin` | Date of the last weekly check-in offered and answered, accepted or skipped. Never a date after today: the page reads a future date as no check-in yet. |

@@ -11,7 +11,7 @@
       "name": "chonk",
       "source": "./",
       "description": "Chonk: Calorie & Macro Tracker. Log meals by photo or chat, track calories, protein, supplements and weight, and get a weekly check-in on your targets.",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "license": "MIT",
       "keywords": [
         "calorie tracker",
@@ -24,7 +24,19 @@
         "food diary",
         "meal logging",
         "weight",
-        "widget"
+        "widget",
+        "agent skill",
+        "claude skill",
+        "claude",
+        "chatgpt",
+        "codex",
+        "gemini",
+        "calories",
+        "macros",
+        "nutrition",
+        "meal tracker",
+        "weight tracker",
+        "fitness"
       ]
     }
   ]

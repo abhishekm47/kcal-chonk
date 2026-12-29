@@ -7,44 +7,39 @@
 <link rel="artifact-thumbnail" href="thumb.png">
 <!-- The public repository the skill is installed from, as owner/name. With a placeholder here (OWNER/name) the page gives install steps without an address. -->
 <meta name="chonk:repo" content="abhishekm47/kcal-chonk">
-<meta name="claude:search" content="Chonk: Calorie &amp; Macro Tracker. A calorie counter, macro tracker, protein tracker, food diary, supplement checklist and weight log laid out like a phone app. You tell Claude what you ate, by photo or description, and this page shows the day: calories and protein left, meals, supplements, and a round mascot that fills out as the calories come in. A first-run setup asks for units (kg or lb, cm or feet, kcal or kJ), height, weight, goal (gain muscle, lose fat or hold weight) and training days, then works out daily calorie, protein, carb and fat targets. Four screens: Fuel for today and the week strip, Stack for supplements, Trends for weekly, monthly and yearly charts, and Me for weigh-ins, targets and a weekly check-in. Light and dark appearance, four colour palettes, sample data to try before saving anything. Also called a nutrition diary, meal log, diet tracker, bulking or cutting tracker, TDEE and maintenance calculator.">
+<meta name="claude:search" content="Chonk: Calorie &amp; Macro Tracker. A calorie counter, macro tracker, protein tracker, food diary, supplement checklist and weight log laid out like a phone app. You tell Claude what you ate, by photo or description, and this page shows the day: one ring for protein, carbs and fats, calories left, meals and supplements. A first-run setup asks for units (kg or lb, cm or feet, kcal or kJ), height, weight, goal (gain muscle, lose fat or hold weight) and training days, then works out daily calorie, protein, carb and fat targets. Four screens: Fuel for today and the week strip, Stack for supplements, Trends for weekly, monthly and yearly charts, and Me for weigh-ins, targets and a weekly check-in. Light and dark appearance, six colour palettes, sample data to try before saving anything. Also called a nutrition diary, meal log, diet tracker, bulking or cutting tracker, TDEE and maintenance calculator.">
 <style>
-/* Layout idea: Apple-style app shell. Content layer is opaque grouped cells; only the navigation
-   layer (top bar, tab bar, sidebar) is translucent. Narrow: bottom tab bar. Wide (900px+): sidebar. Neutrals are tinted purple; violet is the one brand colour. */
+/* Sunset look. One neutral ground for every palette; a palette is three macro colours (protein, carbs, fats), and the
+   protein colour is the accent. Narrow: a floating pill tab bar. Wide (900px+): a side panel. No gradients, glow or blur.
+   Type: four sizes (2.125, 1.25, .9375, .8125rem) and two weights (400, 600). Spacing on an 8-point grid. */
 :root{
-  --bg:#F3F0FA; --cell:#FFFFFF; --label:#150F26; --label-2:rgba(58,46,88,.78);
-  --sep:rgba(72,52,120,.18); --fill:rgba(112,88,180,.12); --fill-strong:rgba(112,88,180,.2);
-  --bar:rgba(248,246,253,.74); --bar-solid:#F8F6FD;
-  --brand:#6D4AE8; --on-brand:#FFFFFF; --tile:#6540DD; --on-tile:#FFFFFF; --bar-fill:#6D4AE8; --on-brand-2:#E9E2FF; --accent-text:#5536C9;
-  --protein:#C4262B; --carbs:#0062CE; --fat:#0B7A53; --over:#C4262B;
-  --lvl-low:#D93A3F; --lvl-mid:#C77700; --lvl-hit:#0F8A5F; --lvl-over:#0A6BE0;
-  --font-display:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
-  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
-  --r:16px; --r-lg:24px; --ease:cubic-bezier(.32,.72,0,1);
+  --bg:#F3F2ED; --cell:#FFFFFF; --label:#17171A; --label-2:#6B6B70; --sep:#E6E4DC;
+  --fill:rgba(23,23,26,.06); --fill-strong:rgba(23,23,26,.12); --edge:rgba(23,23,26,.5);
+  --p:#E2452F; --c:#D9960A; --f:#B98F6B; --p-text:#C23E2C; --c-text:#8F6610; --f-text:#82664F; --on-p:#F3F2ED;
+  --brand:var(--label); --on-brand:var(--bg); --over:#B3261E;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --r:16px; --r-lg:24px; --r-xl:28px; --ease:cubic-bezier(.32,.72,0,1);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#0C0916; --cell:#1B1630; --label:#FFFFFF; --label-2:rgba(232,226,250,.66);
-    --sep:rgba(120,104,170,.42); --fill:rgba(140,118,210,.22); --fill-strong:rgba(140,118,210,.36);
-    --bar:rgba(18,14,32,.74); --bar-solid:#120E20; --accent-text:#BBA8FF; --bar-fill:#BBA8FF;
-    --protein:#FF7A72; --carbs:#4BA3FF; --fat:#3DD598; --over:#FF7A72;
-    --lvl-low:#FF6961; --lvl-mid:#FFB340; --lvl-hit:#30D158; --lvl-over:#4BA3FF;
+    --bg:#0B0B0D; --cell:#1C1C1E; --label:#FFFFFF; --label-2:#9A9AA0; --sep:#2E2E32;
+    --fill:rgba(255,255,255,.08); --fill-strong:rgba(255,255,255,.16); --edge:rgba(255,255,255,.34);
+    --p:#FF6B57; --c:#FFC24D; --f:#F3D9C2; --p-text:#FF6B57; --c-text:#FFC24D; --f-text:#F3D9C2; --on-p:#0B0B0D; --over:#FF8A80;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0C0916; --cell:#1B1630; --label:#FFFFFF; --label-2:rgba(232,226,250,.66);
-  --sep:rgba(120,104,170,.42); --fill:rgba(140,118,210,.22); --fill-strong:rgba(140,118,210,.36);
-  --bar:rgba(18,14,32,.74); --bar-solid:#120E20; --accent-text:#BBA8FF; --bar-fill:#BBA8FF;
-  --protein:#FF7A72; --carbs:#4BA3FF; --fat:#3DD598; --over:#FF7A72;
-  --lvl-low:#FF6961; --lvl-mid:#FFB340; --lvl-hit:#30D158; --lvl-over:#4BA3FF;
+  --bg:#0B0B0D; --cell:#1C1C1E; --label:#FFFFFF; --label-2:#9A9AA0; --sep:#2E2E32;
+  --fill:rgba(255,255,255,.08); --fill-strong:rgba(255,255,255,.16); --edge:rgba(255,255,255,.34);
+  --p:#FF6B57; --c:#FFC24D; --f:#F3D9C2; --p-text:#FF6B57; --c-text:#FFC24D; --f-text:#F3D9C2; --on-p:#0B0B0D; --over:#FF8A80;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--label);font-family:var(--font-body);font-size:.9375rem;line-height:1.294;-webkit-font-smoothing:antialiased;overflow:hidden;display:flex;flex-direction:column}
+html{overflow:hidden}
+body{background:var(--bg);color:var(--label);font-family:var(--font);font-size:.9375rem;line-height:1.3;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--carbs);outline-offset:2px}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--label);outline-offset:2px}
 h1:focus,h2:focus{outline:none}
 .vh{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 button:disabled{cursor:default;opacity:.3}
@@ -52,21 +47,23 @@ button:disabled{cursor:default;opacity:.3}
 
 /* shell */
 .shell{position:relative;flex:1;min-height:0;display:flex}
-.main{flex:1;min-width:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none}
+.main{position:relative;flex:1;min-width:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none;
+  /* a control that takes keyboard focus is scrolled clear of the floating tab bar */
+  scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-.views{padding-top:16px;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.views{padding-top:8px;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .view{display:flex;flex-direction:column;gap:24px}
 .col{display:flex;flex-direction:column;gap:24px;min-width:0}
 
-/* navigation layer: translucent */
-.topbar{position:sticky;top:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(22px);backdrop-filter:saturate(1.8) blur(22px);border-bottom:.5px solid var(--sep);padding:calc(12px + env(safe-area-inset-top,0px)) 0 8px}
-body.sample .topbar{padding-top:12px}
+/* header: controls on the first line, then the large title with one secondary line to its right, then the week */
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
+body.sample .topbar{padding-top:8px}
 /* set by barFit() where the header would leave only a slit for the content (a short screen with large text): it scrolls away with the page */
 .topbar.flow{position:static}
 /* set together with .flow: a compact header, so the first view still shows the day and not only the header. The big
-   title becomes a small one, the date range stays for screen readers only, and the day buttons lose their bars. */
-.topbar.tight{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
-body.sample .topbar.tight{padding-top:6px}
+   title becomes a small one, the secondary line stays for screen readers only, and the day buttons lose their bars. */
+.topbar.tight{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
+body.sample .topbar.tight{padding-top:4px}
 .topbar.tight .top h1{font-size:1.25rem}
 .topbar.tight .week{margin-top:4px}
 .topbar.tight .day{gap:2px;padding:2px 0}
@@ -75,218 +72,222 @@ body.sample .topbar.tight{padding-top:6px}
 @media (min-width:560px){.topbar.tight .week{max-width:none}.topbar.tight .day{flex-direction:row;justify-content:center;gap:4px}
   .topbar.tight .day .wd{font-size:0;letter-spacing:0} .topbar.tight .day .wd::after{content:attr(data-s);font-size:min(.8125rem,16px)}}
 body.tight .sample-bar{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;font-size:.8125rem;line-height:1.2}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
-.top > div:first-child{min-width:0}
-.top h1{font-family:var(--font-display);font-weight:600;font-size:2.125rem;line-height:1.1;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
-.top .nav{flex:none;margin-left:auto}
-.top .sub{font-size:.8125rem;color:var(--label-2);margin-top:0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 8px}
+.top .nav{order:-1;flex:0 0 100%;justify-content:flex-end;min-height:44px}
+.top .ttl{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.top h1{font-weight:600;font-size:2.125rem;line-height:1.1;letter-spacing:-.02em;margin:0;min-width:0;overflow-wrap:anywhere}
+.top .sub{font-size:.9375rem;color:var(--label-2);margin-left:auto;text-align:right;min-width:0;overflow-wrap:anywhere}
+.topbar.tight .top{flex-wrap:nowrap;align-items:center}
+.topbar.tight .top .nav{order:0;flex:none;min-height:0}
+.topbar.tight .top .sub{display:none}
 .nav{display:flex;align-items:center;gap:8px}
-.icon-btn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fill);transition:background .15s,transform .2s var(--ease)}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cell);transition:background .15s,transform .2s var(--ease)}
 .icon-btn:hover{background:var(--fill-strong)}
 .icon-btn:active{transform:scale(.94)}
 .icon-btn svg{width:20px;height:20px}
-.today-btn{height:44px;padding:0 16px;border-radius:22px;font-size:.9375rem;font-weight:600;color:var(--accent-text);background:var(--fill);transition:background .15s}
+.today-btn{height:44px;padding:0 16px;border-radius:22px;font-size:.9375rem;font-weight:600;color:var(--label);background:var(--cell);transition:background .15s}
 .today-btn:hover{background:var(--fill-strong)}
 
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
-.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 4px;border-radius:12px;min-height:44px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 0 4px;border-radius:12px;min-height:44px;min-width:0}
 .day:hover .dn{background:var(--fill)}
-.day{min-width:0}
 /* seven columns share the width, so the text is capped by the screen width when the text size is raised */
 .day .wd{font-size:min(.8125rem,3.9vw);font-weight:600;color:var(--label-2);letter-spacing:.02em}
 /* set by stripFit() when three letters at the user's text size are wider than a day column: one letter, at full size */
 .week.one .wd{font-size:0;letter-spacing:0}
 .week.one .wd::after{content:attr(data-s);font-size:min(.8125rem,9vw)}
-.day .dn{min-width:36px;height:36px;min-height:1.6em;padding:0 .25em;border-radius:999px;display:grid;place-items:center;font-size:min(.9375rem,6.6vw);font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s}
-.day .meter{width:22px;height:5px;border-radius:3px;background:var(--fill-strong);display:flex;overflow:hidden}
-.day .meter i{display:block;height:100% !important;border-radius:3px}
-.day .meter i.low{background:var(--lvl-low)} .day .meter i.mid{background:var(--lvl-mid)} .day .meter i.plain{background:var(--label-2)}
-.day .meter i.hit{background:var(--lvl-hit)} .day .meter i.over{background:var(--lvl-over)}
+.day .dn{min-width:36px;height:36px;min-height:1.6em;padding:0 .25em;border-radius:999px;display:grid;place-items:center;font-size:min(.9375rem,6.6vw);font-weight:400;transition:background .15s}
+.day .meter{width:calc(100% - 16px);max-width:40px;height:4px;border-radius:2px;background:var(--sep);display:flex;overflow:hidden}
+.day .meter i{display:block;height:100% !important;border-radius:2px;background:var(--p)}
+.day .meter i.plain{background:var(--label-2)}
 .day .gym{width:4px;height:4px;border-radius:50%;background:transparent}
 .day .gym.on{background:var(--label-2)}
-.day.is-today .dn{color:var(--accent-text)}
-.day.sel .dn,.day.sel:hover .dn{background:var(--brand);color:var(--on-brand);box-shadow:inset 0 0 0 2px var(--edge)}
+.day.is-today .dn{font-weight:600}
+.day.sel .dn,.day.sel:hover .dn{background:var(--label);color:var(--bg);font-weight:600}
 .day.future:not(.sel) .dn{color:var(--label-2)}
 
-.tabbar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:4px;width:max-content;max-width:calc(100% - 4px);border-radius:32px;background:var(--bar);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);border:.5px solid var(--sep);box-shadow:0 8px 28px rgba(0,0,0,.12)}
-.tab{flex:0 1 auto;min-width:74px;min-height:54px;padding:4px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.8125rem;font-weight:600;color:var(--label-2);transition:background .2s var(--ease)}
+/* bottom navigation: a floating pill. The active section is an ink pill with page-coloured text. */
+.tabbar{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:528px;z-index:6;display:flex;justify-content:space-around;align-items:center;gap:4px;min-height:64px;padding:8px;border-radius:32px;background:var(--cell);box-shadow:0 8px 24px rgba(0,0,0,.14),0 0 0 1px var(--sep)}
+.tab{flex:0 1 auto;min-width:64px;min-height:44px;padding:4px 16px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:.8125rem;font-weight:600;color:var(--label-2);transition:background .2s var(--ease)}
 /* a long section name wraps onto a second line instead of being cut */
 .tab span{display:block;max-width:100%;line-height:1.15;text-align:center;overflow-wrap:normal}
 /* fitWords() shrinks a label until its longest word fits. .brk is the last resort for a word that is still too wide at the smallest size. */
 .brk{overflow-wrap:anywhere !important;white-space:normal !important}
-.tab svg{flex:none;width:24px;height:24px}
-.tab[aria-current="page"]{background:var(--fill-strong);color:var(--accent-text)}
-.tab[aria-current="page"] span{color:var(--label)}
+.tab[aria-current="page"]{background:var(--label);color:var(--bg)}
+/* set by tabFit() when the four names do not fit at full size: the tabs give up their side padding and share the width by need */
+.tabbar.packed{gap:0}
+.tabbar.packed .tab{flex:1 1 auto;min-width:44px;padding:4px 6px}
 .sidebar{display:none}
 
 /* the calendar belongs to the first screen only */
-.shell:not([data-cur="today"]) .week,.shell:not([data-cur="today"]) #btn-prev,.shell:not([data-cur="today"]) #btn-next,.shell:not([data-cur="today"]) #btn-today,.shell:not([data-cur="today"]) #range{display:none !important}
-.shell:not([data-cur="today"]) .topbar{padding-bottom:8px}
+.shell:not([data-cur="today"]) .week,.shell:not([data-cur="today"]) #btn-prev,.shell:not([data-cur="today"]) #btn-next,.shell:not([data-cur="today"]) #btn-today{display:none !important}
 .view:not([hidden]){animation:viewin .28s var(--ease)}
 @keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* content layer: opaque */
+/* content: section labels and cards */
 .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;margin:0 4px 8px}
-.sec-head h2{font-family:var(--font-display);font-weight:600;font-size:1.25rem;line-height:1.27;letter-spacing:-.01em;margin:0;min-width:0;overflow-wrap:anywhere}
-.sec-head span{font-size:.8125rem;color:var(--label-2);min-width:0;overflow-wrap:anywhere}
-.card{background:var(--cell);border-radius:var(--r-lg);padding:16px}
-.list{padding:0;overflow:hidden}
+.sec-head h2{font-weight:600;font-size:.8125rem;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;color:var(--label-2);margin:0;min-width:0;overflow-wrap:anywhere}
+.sec-head span{font-size:.8125rem;font-weight:600;color:var(--label-2);min-width:0;overflow-wrap:anywhere}
+.card{background:var(--cell);border-radius:var(--r-xl);padding:20px}
+.list{padding:4px 0;border-radius:var(--r-lg);overflow:hidden}
 /* a list clips at its rounded corners, so the focus ring of a row that fills it is drawn inside */
 .list summary:focus-visible,.list .chk-row:focus-visible{outline-offset:-3px}
+.card-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.card-head h2,.card-head .h{color:var(--label);font-size:1.25rem;font-weight:600;line-height:1.25;letter-spacing:-.01em;margin:0;min-width:0;overflow-wrap:anywhere}
+.card-head > span{font-size:.8125rem;color:var(--label-2);min-width:0;overflow-wrap:anywhere}
+.big-num{font-size:2.125rem;font-weight:600;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.card-head + .big-num{margin-top:8px}
+.big-num small{font-size:.9375rem;font-weight:600;letter-spacing:0;color:var(--label-2)}
 
-/* hero row: one flat accent tile for protein, one cell for the other three. A palette sets --tile, --on-tile and --bar-fill. */
-:root{--hero-ink:var(--label);--mascot-ink:#2A1B4D;--edge:transparent}
-.hero-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.ptile{background:var(--tile);color:var(--on-tile);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;min-height:168px;min-width:0;box-shadow:inset 0 0 0 2px var(--edge)}
-.ptile .pl{display:flex;align-items:center;gap:8px;font-size:.9375rem}
-.ptile .pl svg{width:20px;height:20px;flex:none}
-.ptile .pv{font-family:var(--font-display);font-weight:600;font-size:2.125rem;line-height:1.18;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ptile .po,.ptile .ps{font-size:.8125rem}
-.ptile .grow{flex:1;min-height:8px}
-.ptile .bar,.stile .bar{background:rgba(128,128,128,.4);background:color-mix(in srgb,var(--on-tile) 28%,transparent)}
-.ptile .bar i,.stile .bar i{background:var(--on-tile)}
-.ptile .ps{margin-top:8px}
-.ptile.hit .pl svg,.stile.done .ck{animation:pop .5s var(--ease)}
-@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
-.lines{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:168px;min-width:0}
-.ln .cap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;font-size:.8125rem;color:var(--label-2);margin-bottom:8px}
-.ln .cap b{color:var(--label);font-weight:600;font-variant-numeric:tabular-nums;min-width:0;margin-left:auto;text-align:right;overflow-wrap:anywhere}
-.ln.over .cap b{color:var(--over)}
-.bar{height:8px;border-radius:4px;background:var(--fill-strong);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:4px;background:var(--bar-fill);transition:width .35s var(--ease)}
-.say{display:flex;align-items:center;gap:12px;margin-top:16px;padding:8px 16px 8px 8px}
-.say .line{flex:1;min-width:0;font-weight:600;font-size:.9375rem;line-height:1.33}
-.chonk{flex:none;width:80px;height:72px}
-.chonk svg{display:block;width:100%;height:100%;overflow:visible}
-.chonk .mouth,.chonk .bite,.chonk .spark,.chonk .zz,.chonk .mane{transform-box:fill-box;transform-origin:center}
-.chonk .m-eat .mouth{animation:chew .45s ease-in-out 10}
-.chonk .m-eat .bite{animation:bite .9s ease-in 5}
-.chonk .m-eat .mane{animation:sway 1.8s ease-in-out 3}
-.chonk .m-fed .spark{animation:twinkle 1.1s ease-in-out 4}
-.chonk .m-sleep .zz{animation:drift 2.2s ease-in-out 3}
-@keyframes chew{50%{transform:scaleY(.3)}}
-@keyframes bite{0%{transform:translateY(0);opacity:1}75%{transform:translateY(-15px);opacity:1}100%{transform:translateY(-17px);opacity:0}}
-@keyframes sway{50%{transform:rotate(-5deg)}}
-@keyframes twinkle{50%{transform:scale(.4);opacity:.3}}
-@keyframes drift{0%{transform:translateY(3px);opacity:0}40%{opacity:1}100%{transform:translateY(-5px);opacity:0}}
+/* hero: the legend beside one ring of three segments, then one status line */
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.leg{flex:1 1 6rem;min-width:0;display:flex;flex-direction:column;gap:12px}
+.lg{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;row-gap:2px}
+.lg i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.meal .kind{font-weight:400}
+.lg .ln{font-size:.8125rem;color:var(--label-2)}
+.lg .lv{grid-column:2;font-size:.8125rem;color:var(--label-2);min-width:0;overflow-wrap:anywhere}
+.lg .lv b{font-size:1.25rem;font-weight:600;line-height:1.2;color:var(--label)}
+.lg .lv .ov{color:var(--label);font-weight:600}
+.lg .lv .nw{white-space:nowrap}
+.ring{position:relative;flex:1 1 7.5rem;max-width:10.5rem;min-width:0;margin:0 auto;container-type:inline-size}
+.ring svg{display:block;width:100%;height:auto}
+.ring-c{position:absolute;left:20%;right:20%;top:20%;bottom:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-c b{display:block;width:100%;font-size:1.25rem;font-weight:600;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.ring-c span{font-size:.8125rem;font-weight:600;color:var(--label-2);line-height:1.2}
+@container (min-width:10rem){.ring-c b{font-size:2.125rem}}
+.coach{border-top:1px solid var(--sep);margin-top:16px;padding-top:16px}
+.coach .line{display:block;font-weight:600;font-size:.9375rem;line-height:1.33}
+.coach .s{display:block;font-size:.8125rem;color:var(--label-2);margin-top:2px}
 
-/* stack tile: the count, and the "done" moment */
-.stile{display:flex;align-items:center;gap:16px;background:var(--tile);color:var(--on-tile);border-radius:var(--r-lg);padding:16px;min-height:96px;box-shadow:inset 0 0 0 2px var(--edge)}
-.stile .ck{flex:none;width:56px;height:56px;border-radius:50%;background:var(--on-tile);color:var(--tile);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums}
-.stile .ck svg{width:32px;height:32px}
-.stile .sx{flex:1;min-width:0}
-.stile .st{font-family:var(--font-display);font-weight:600;font-size:2.125rem;line-height:1.18;letter-spacing:-.02em;overflow-wrap:anywhere}
-.stile .ss{font-size:.9375rem}
-.stile .bar{margin-top:8px}
+/* stack card: one segment for each supplement due today */
+.segs{display:flex;gap:6px;margin-top:16px}
+.segs i{flex:1 1 0;min-width:4px;height:10px;border-radius:5px;background:var(--p);opacity:.25}
+.segs i.on{opacity:1}
+.stack-s{font-size:.8125rem;color:var(--label-2);margin-top:12px}
+.wk{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:.8125rem;color:var(--label-2)}
+.wk span{min-width:0;overflow-wrap:anywhere}
+.wk b{flex:none;color:var(--label);font-weight:600}
 .wide{width:100%}
 
 /* next up */
 .next + .next{margin-top:12px}
-.next{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r-lg);background:var(--cell)}
-.next .dot{width:10px;height:10px;border-radius:50%;background:var(--lvl-hit);flex:none}
-.next.due .dot{background:var(--lvl-low)}
+.next{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:var(--r-lg);background:var(--cell)}
+.next .dot{width:10px;height:10px;border-radius:50%;background:var(--p);flex:none}
+.next.due .dot{background:var(--c)}
 .next .t{font-weight:600;font-size:.9375rem}
 .next .s{font-size:.8125rem;color:var(--label-2)}
 
-/* stack */
-.slot-name{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--label-2);padding:12px 16px 4px}
-.slot + .slot{border-top:.5px solid var(--sep)}
-.supp{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:60px}
-.supp + .supp{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
+/* stack: a label and a list for each slot; a check circle for each supplement */
+#supps{display:flex;flex-direction:column;gap:16px}
+.slot-name{display:flex;justify-content:space-between;gap:12px;font-size:.8125rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--label-2);margin:0 4px 8px}
+.slot-name span:last-child{text-transform:none;letter-spacing:0;font-weight:400}
+.supp{display:flex;align-items:center;gap:4px;padding:4px 20px 4px 10px;min-height:64px}
+.supp + .supp{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
 .supp .info{flex:1;min-width:0}
-.supp .n{font-size:.9375rem}
-.supp .d{font-size:.8125rem;color:var(--label-2)}
-.supp.taken .n::after{content:"";display:inline-block;width:15px;height:15px;margin-left:8px;vertical-align:-2px;background:var(--lvl-hit);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.supp .n{font-size:.9375rem;font-weight:600;overflow-wrap:anywhere}
+.supp .d{font-size:.8125rem;color:var(--label-2);overflow-wrap:anywhere}
+.ck{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.ck i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edge);display:grid;place-items:center;color:transparent}
+.ck i svg{width:16px;height:16px}
+.ck.on i{background:var(--p);box-shadow:none;color:var(--on-p)}
+button.ck:hover{background:var(--fill)}
 .stepper{display:flex;align-items:center;flex:none;background:var(--fill);border-radius:22px}
+/* set by suppFit() on a ticked row whose text runs past four lines beside the stepper: the stepper moves under the text */
+.supp.drop{flex-wrap:wrap;padding-bottom:8px}
+.supp.drop .info{flex:1 1 calc(100% - 48px)}
+.supp.drop .stepper{margin-left:auto}
 .stepper button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background .15s}
 .stepper button:hover:not(:disabled){background:var(--fill)}
 .stepper button:active:not(:disabled){background:var(--fill-strong)}
 .stepper button svg{width:18px;height:18px}
-.stepper .count{min-width:24px;text-align:center;font-weight:600;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.stepper .count{min-width:20px;text-align:center;font-weight:600;font-size:.9375rem}
 
 /* actives */
-.act{padding:12px 16px}
-.act + .act{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
+.act{padding:12px 20px}
+.act + .act{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
 .act-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}
-.act .n{font-size:.9375rem;min-width:0;overflow-wrap:anywhere}
-.act .v{font-weight:600;font-size:.9375rem;font-variant-numeric:tabular-nums;min-width:0;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.act .n{font-size:.9375rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.act .v{font-weight:600;font-size:.9375rem;min-width:0;margin-left:auto;text-align:right;overflow-wrap:anywhere}
 .act .v small{font-weight:400;font-size:.8125rem;color:var(--label-2)}
 .act .s{font-size:.8125rem;color:var(--label-2);margin-top:0}
+.bar{height:8px;border-radius:4px;background:var(--sep);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--p);transition:width .35s var(--ease)}
 .act .bar{height:6px;margin-top:8px}
-.act .bar i{background:var(--lvl-mid)}
-.act.met .bar i{background:var(--lvl-hit)}
+.act .bar i{background:var(--c)}
+.act.met .bar i{background:var(--p)}
 .act.zero .n,.act.zero .v{color:var(--label-2)}
-.act-note{padding:12px 16px;font-size:.8125rem;color:var(--label-2);border-top:.5px solid var(--sep)}
+.act-note{padding:12px 20px;font-size:.8125rem;color:var(--label-2);border-top:1px solid var(--sep)}
 
 /* meals */
-.meal{padding:12px 16px}
-.meal + .meal{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
+.meal{padding:12px 20px}
+.meal + .meal{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
 .meal-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}
 .meal .n{font-weight:600;font-size:.9375rem;min-width:0;overflow-wrap:anywhere}
-.meal .k{font-weight:600;font-size:.9375rem;font-variant-numeric:tabular-nums;min-width:0;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.meal .k{font-weight:600;font-size:.9375rem;min-width:0;margin-left:auto;text-align:right;overflow-wrap:anywhere}
 .meal .k small{font-weight:400;font-size:.8125rem;color:var(--label-2)}
-.meal .m{font-size:.8125rem;color:var(--label-2);margin-top:4px;font-variant-numeric:tabular-nums}
+.meal .m{font-size:.8125rem;color:var(--label-2);margin-top:2px}
 .meal .m b{font-weight:600}
-.meal .kind{display:inline-block;font-size:.8125rem;font-weight:600;letter-spacing:.02em;color:var(--label-2);background:var(--fill);border-radius:999px;padding:0 8px;margin-right:8px}
+.meal .m b.p{color:var(--p-text)} .meal .m b.c{color:var(--c-text)} .meal .m b.f{color:var(--f-text)}
 .meal ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
 /* the name keeps whole words: where name and calories do not fit side by side, the calories move to their own line */
 .meal li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:.8125rem;color:var(--label-2)}
 .meal li span:first-child{flex:1 1 9em;min-width:0;overflow-wrap:break-word}
-.meal li span:last-child{flex:none;margin-left:auto;max-width:100%;text-align:right;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
-.empty{padding:16px 16px;color:var(--label-2);font-size:.9375rem}
+.meal li span:last-child{flex:none;margin-left:auto;max-width:100%;text-align:right;overflow-wrap:break-word}
+.empty{padding:16px 20px;color:var(--label-2);font-size:.9375rem}
 .empty b{display:block;color:var(--label);font-size:.9375rem;font-weight:600;margin-bottom:4px}
 
 /* range switch */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--fill)}
-.seg button{height:44px;border-radius:8px;font-size:.9375rem;font-weight:400;transition:background .2s var(--ease)}
-.seg button[aria-pressed="true"]{background:var(--cell);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-:root[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--fill-strong)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{background:var(--fill-strong)}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:var(--r);background:var(--cell)}
+.seg button{min-height:44px;border-radius:12px;font-size:.8125rem;font-weight:600;color:var(--label-2);transition:background .2s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--label);color:var(--bg)}
 
-/* trend tiles: a title, a small picture, one number */
+/* trend tiles: a label, one number, a small picture */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;text-align:left;padding:16px 16px 12px;min-width:0;width:100%}
+.tile{display:flex;flex-direction:column;text-align:left;padding:16px;border-radius:var(--r-lg);min-width:0;width:100%}
+.tile.span{grid-column:1 / -1}
 button.tile{transition:transform .2s var(--ease)}
 button.tile:active{transform:scale(.97)}
-button.tile.on{box-shadow:inset 0 0 0 2px var(--accent-text)}
-.t-title{font-size:.9375rem;font-weight:600;line-height:1.25;overflow-wrap:normal}
+button.tile.on{box-shadow:inset 0 0 0 2px var(--label)}
+.t-title{font-size:.8125rem;color:var(--label-2);line-height:1.25;overflow-wrap:normal}
 .t-sub{font-size:.8125rem;color:var(--label-2)}
-.t-mini{height:52px;margin:12px 0 8px;display:flex;align-items:flex-end}
+.t-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}
+.t-mini{height:40px;margin:12px 0 0;display:flex;align-items:flex-end}
+.tile.span .t-mini{height:56px}
 .t-mini svg{display:block;width:100%;height:100%;overflow:visible}
-.t-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:.5px solid var(--sep);padding-top:8px;margin-top:auto}
-.t-val{font-family:var(--font-display);font-weight:600;font-size:1.25rem;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:normal;min-width:0}
-.t-val small{font-family:var(--font-body);font-weight:400;font-size:.8125rem;color:var(--label-2)}
+.t-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px}
+.t-val{font-weight:600;font-size:2.125rem;line-height:1.15;letter-spacing:-.02em;overflow-wrap:normal;min-width:0}
+.t-val small{font-weight:400;font-size:.8125rem;letter-spacing:0;color:var(--label-2)}
+#tiles-main .tile:not(.span) .t-val small{display:block}
 .t-chev{flex:none;width:9px;height:14px;color:var(--label-2);align-self:center}
-#detail{scroll-margin-top:170px}
-.legend.plain{margin-top:0;padding-top:0;border-top:0}
+#detail{scroll-margin-top:120px}
 
 /* charts */
-.shell{--series-1:#257de0;--series-2:#f47230;--series-3:#00a383}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shell{--series-1:#338ced;--series-2:#e76624;--series-3:#00b894}}
-:root[data-theme="dark"] .shell{--series-1:#338ced;--series-2:#e76624;--series-3:#00b894}
-.chart-card{padding:16px 16px 12px}
-.chart{position:relative;min-height:150px}
+.chart-card{padding:20px 20px 16px}
+.chart{position:relative;min-height:150px;margin-top:8px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
-.chart text{font-family:var(--font-body);font-size:11px;fill:var(--label-2);font-variant-numeric:tabular-nums}
+.chart text{font-family:var(--font);font-size:calc(11px * var(--ck,1));fill:var(--label-2);font-variant-numeric:tabular-nums}
 .chart text.on{fill:var(--label);font-weight:600}
+/* the target's number can sit over the top of a bar: a card-coloured edge keeps it readable */
+.chart text.tl{paint-order:stroke;stroke:var(--cell);stroke-width:4px;stroke-linejoin:round}
 .chart .grid{stroke:var(--sep);stroke-width:1}
-.chart .ref{stroke:var(--label-2);stroke-width:1.5;stroke-dasharray:6 4}
+.chart .ref{stroke:var(--label);stroke-opacity:.5;stroke-width:1;stroke-dasharray:4 5}
 .chart .hit{fill:transparent}
 .chart .cross{stroke:var(--label-2);stroke-width:1}
 .chart .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:.8125rem;color:var(--label-2);padding:0 24px}
-.tip{position:absolute;z-index:3;pointer-events:none;background:var(--label);color:var(--cell);font-size:.8125rem;font-weight:400;line-height:1.35;padding:8px 8px;border-radius:9px;white-space:nowrap;transform:translate(-50%,-100%)}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--label);color:var(--bg);font-size:.8125rem;font-weight:400;line-height:1.35;padding:8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%)}
 .tip b{font-weight:600}
-.tbl summary{min-height:44px;display:flex;align-items:center;padding:0 4px;font-size:.9375rem;color:var(--accent-text);font-weight:600;cursor:pointer}
-.tbl table{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
-.tbl th,.tbl td{padding:8px 12px;text-align:right;border-bottom:.5px solid var(--sep)}
+.tbl summary{min-height:44px;display:flex;align-items:center;padding:0 4px;font-size:.9375rem;color:var(--label);font-weight:600;cursor:pointer;border-radius:12px}
+.tbl table{width:100%;border-collapse:collapse;font-size:.8125rem}
+.tbl th,.tbl td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--sep)}
 .tbl th{font-weight:600;color:var(--label-2)}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
 .tbl tr:last-child td{border-bottom:0}
 .tbl .card{max-height:320px;overflow:auto}
 
 /* explainers */
-.ex + .ex{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
-.ex summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:60px;cursor:pointer}
+.ex + .ex{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
+.ex summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 20px;min-height:60px;cursor:pointer}
 /* the name and the evidence tag wrap between themselves; the chevron stays at the right edge */
 .ex .sw{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .ex summary::-webkit-details-marker{display:none}
@@ -294,52 +295,60 @@ button.tile.on{box-shadow:inset 0 0 0 2px var(--accent-text)}
 .ex .sn{font-size:.9375rem;font-weight:600}
 .ex .so{font-size:.8125rem;color:var(--label-2)}
 .ex .ev{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:600;color:var(--label-2);background:var(--fill);padding:4px 8px;border-radius:999px;white-space:nowrap}
-.ex .ev::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.ex .ev::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k)}
 .ex .t-chev{transition:transform .25s var(--ease)}
 .ex[open] .t-chev{transform:rotate(90deg)}
-.ex-body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.ex-body{padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px}
 .ex-body p{margin:0;font-size:.9375rem;line-height:1.4}
 .ex-body .src{font-size:.8125rem;color:var(--label-2)}
-.fx{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.5;background:var(--fill);border-radius:10px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.fx{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.5;background:var(--fill);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
 .fx b{font-weight:600}
 .mt .cap{display:flex;justify-content:space-between;gap:12px;font-size:.8125rem;color:var(--label-2);margin-bottom:4px}
-.mt .cap b{color:var(--label);font-weight:600;font-variant-numeric:tabular-nums}
-.mt .bar i{background:var(--bar-fill)}
+.mt .cap b{color:var(--label);font-weight:600}
 .sat svg{display:block;width:100%;height:auto;overflow:visible}
-.sat text{font-family:var(--font-body);font-size:11px;fill:var(--label-2)}
+.sat text{font-family:var(--font);font-size:11px;fill:var(--label-2)}
 .sat text.on{fill:var(--label);font-weight:600}
 
 /* profile */
-.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:12px 16px;min-height:44px}
-.row + .row{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
-.row .k{font-size:.9375rem;min-width:0;overflow-wrap:anywhere}
-.row .v{font-size:.9375rem;color:var(--label-2);text-align:right;font-variant-numeric:tabular-nums;min-width:0;margin-left:auto;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:12px 20px;min-height:48px}
+.row + .row{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
+.row .k{font-size:.9375rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.row .v{font-size:.9375rem;color:var(--label-2);text-align:right;min-width:0;margin-left:auto;overflow-wrap:anywhere}
 .row .v b{color:var(--label);font-weight:600}
-.group-note{font-size:.8125rem;color:var(--label-2);margin:8px 16px 0}
+.group-note{font-size:.8125rem;color:var(--label-2);margin:8px 4px 0}
+.ptiles .tile{padding:16px}
+.ptiles .t-val{margin-top:4px;white-space:nowrap}
+.mbar{display:flex;gap:4px;margin-top:16px}
+.mbar i{display:block;height:12px;border-radius:6px;min-width:6px}
+.mrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:12px;font-size:.8125rem;color:var(--label-2)}
+.mrow b{color:var(--label);font-weight:600}
+.tg-s{font-size:.8125rem;color:var(--label-2);margin:12px 0 0}
+.tg-s.warn{color:var(--over);font-weight:600}
 
 /* weight logger */
-.wlog{padding:16px 0 16px;overflow:hidden}
+.wlog{padding:20px 0;overflow:hidden}
 .w-read{display:flex;align-items:baseline;justify-content:center;gap:8px}
-.w-val{font-family:var(--font-display);font-weight:600;font-size:2.125rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);background:none;border:0;border-radius:12px;padding:4px 0;margin:0;width:5ch;height:44px;text-align:right}
+.w-val{font-family:var(--font);font-weight:600;font-size:2.125rem;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--label);background:none;border:0;border-radius:12px;padding:4px 0;margin:0;width:5ch;height:44px;text-align:right}
 .w-val:hover{background:var(--fill)}
-.w-unit{font-size:.9375rem;color:var(--label-2)}
+.w-unit{font-size:.9375rem;font-weight:600;color:var(--label-2)}
 .ruler-wrap{position:relative;margin-top:12px}
 .ruler{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;outline-offset:-3px}
 .ruler::-webkit-scrollbar{display:none}
+.ruler.drag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .ruler-in{position:relative;box-sizing:content-box;width:33000px;height:58px;padding:0 50%;
   background:repeating-linear-gradient(90deg,var(--label) 0 2px,transparent 2px 100px) 0 0/100% 26px no-repeat content-box,
              repeating-linear-gradient(90deg,var(--label-2) 0 1px,transparent 1px 10px) 0 0/100% 13px no-repeat content-box}
 .ruler-scale{position:relative;width:100%;height:100%}
-.ruler-in span{position:absolute;top:32px;transform:translateX(-50%);font-size:.8125rem;color:var(--label-2);font-variant-numeric:tabular-nums;pointer-events:none}
-.needle{position:absolute;left:50%;top:0;width:3px;height:36px;margin-left:-1.5px;border-radius:2px;background:var(--bar-fill);pointer-events:none}
-.ruler-wrap::before,.ruler-wrap::after{content:"";position:absolute;top:0;bottom:0;width:48px;pointer-events:none;z-index:1}
-.ruler-wrap::before{left:0;background:linear-gradient(90deg,var(--cell),transparent)}
-.ruler-wrap::after{right:0;background:linear-gradient(270deg,var(--cell),transparent)}
-.w-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;padding:0 16px}
-.btn-primary{min-height:44px;min-width:0;padding:8px 24px;border-radius:22px;background:var(--brand);color:var(--on-brand);box-shadow:inset 0 0 0 2px var(--edge);font-size:.9375rem;font-weight:600;transition:transform .2s var(--ease),opacity .15s}
+.ruler-in span{position:absolute;top:32px;transform:translateX(-50%);font-size:.8125rem;color:var(--label-2);pointer-events:none}
+.needle{position:absolute;left:50%;top:0;width:4px;height:36px;margin-left:-2px;border-radius:2px;background:var(--p);pointer-events:none}
+/* the scale fades out at both edges of its card: a mask on the scale itself, not a coloured overlay */
+.ruler-wrap{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+.w-actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;padding:0 20px}
+.w-actions .icon-btn{background:var(--fill)}
+.btn-primary{min-height:44px;min-width:0;padding:8px 24px;border-radius:22px;background:var(--label);color:var(--bg);font-size:.9375rem;font-weight:600;transition:transform .2s var(--ease),opacity .15s}
 .btn-primary:active{transform:scale(.96)}
-.btn-quiet{min-height:44px;min-width:0;padding:8px 16px;border-radius:22px;background:var(--fill);font-size:.9375rem;font-weight:600;color:var(--accent-text)}
-.w-note{min-height:1.2em;margin:8px 16px 0;text-align:center;font-size:.8125rem;color:var(--label-2)}
+.btn-quiet{min-height:44px;min-width:0;padding:8px 16px;border-radius:22px;background:var(--fill-strong);font-size:.9375rem;font-weight:600;color:var(--label)}
+.w-note{min-height:1.2em;margin:8px 20px 0;text-align:center;font-size:.8125rem;color:var(--label-2)}
 .mini-step{display:inline-flex;align-items:center;gap:8px}
 .mini-step button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--fill);display:inline-grid;place-items:center;font-size:1.25rem;line-height:1;color:var(--label)}
 .row.stack{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
@@ -348,41 +357,33 @@ button.tile.on{box-shadow:inset 0 0 0 2px var(--accent-text)}
 .mini-step .rv{min-width:56px;text-align:center;white-space:nowrap}
 .row.tight .mini-step{gap:4px}
 .row .acts{display:flex;gap:12px;flex-wrap:wrap}
-.chart .wline{fill:none;stroke:var(--series-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chart .wline{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .chart-legend{display:flex;gap:16px;margin-top:8px;font-size:.8125rem;color:var(--label-2)}
 .chart-legend span{display:inline-flex;align-items:center;gap:8px}
 .chart-legend i{display:inline-block}
 
-/* week */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.stat b{display:block;font-family:var(--font-display);font-weight:600;font-size:1.25rem;line-height:1.27;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stat span{font-size:.8125rem;color:var(--label-2)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--sep);font-size:.8125rem;color:var(--label-2)}
-.legend span{display:inline-flex;align-items:center;gap:8px}
-.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-
-.note{font-size:.8125rem;color:var(--label-2);text-align:center;margin:12px 0 0}
+.note{font-size:.8125rem;color:var(--label-2);text-align:center;margin:8px 0 0}
 .note.warn{color:var(--over);font-weight:600}
 
 /* home: getting-started checklist and one-line prompts */
-.chk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 0 16px;min-height:44px}
-.chk-head b{font-size:.9375rem;font-weight:600}
+.chk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 0 20px;min-height:44px}
+.chk-head b{font-size:.9375rem;font-weight:600;color:var(--label)}
 .chk-head span{font-size:.8125rem;color:var(--label-2)}
 .chk-head > span{min-width:0}
 .chk-head .x{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--label-2)}
 .chk-head .x:hover{background:var(--fill)}
 .chk-head .x svg{width:18px;height:18px}
-.chk-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 16px;min-height:60px}
-.chk-row + .chk-row{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
+.chk-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 20px;min-height:60px}
+.chk-row + .chk-row{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
 button.chk-row:hover{background:var(--fill)}
-.chk-row .mk{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sep);display:grid;place-items:center;color:transparent}
+.chk-row .mk{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edge);display:grid;place-items:center;color:transparent}
 .chk-row .mk svg{width:16px;height:16px}
-.chk-row.done .mk{background:var(--lvl-hit);box-shadow:none;color:var(--cell)}
+.chk-row.done .mk{background:var(--p);box-shadow:none;color:var(--on-p)}
 .chk-row .cx{flex:1;min-width:0}
 .chk-row .t{display:block;font-weight:600;font-size:.9375rem}
 .chk-row .s{display:block;font-size:.8125rem;color:var(--label-2)}
 .chk-row.done .t{color:var(--label-2)}
-.prompt{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-lg);background:var(--cell)}
+.prompt{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--r-lg);background:var(--cell)}
 .prompt .t{font-weight:600;font-size:.9375rem}
 .prompt .acts{display:flex;gap:12px;flex-wrap:wrap}
 #home-top{display:flex;flex-direction:column;gap:12px}
@@ -398,18 +399,17 @@ button.chk-row:hover{background:var(--fill)}
 .ftux{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .fx-wrap{min-height:100%;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .fx-form{flex:1;display:flex;flex-direction:column;gap:16px;margin:0}
-.fx-prog{display:flex;align-items:center;gap:12px;min-height:44px;font-size:.8125rem;color:var(--label-2);font-variant-numeric:tabular-nums}
+.fx-prog{display:flex;align-items:center;gap:12px;min-height:44px;font-size:.8125rem;color:var(--label-2)}
 .fx-prog .bar{flex:1}
-.fx-prog .bar i{background:var(--bar-fill)}
-.fx-tag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:28px;padding:0 12px;border-radius:999px;background:var(--fill);color:var(--accent-text);font-size:.8125rem;font-weight:600}
+.fx-tag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:28px;padding:0 12px;border-radius:999px;background:var(--fill-strong);color:var(--label);font-size:.8125rem;font-weight:600}
 .fx-tag svg{width:16px;height:16px}
-.fx-h{font-family:var(--font-display);font-weight:600;font-size:1.25rem;line-height:1.27;letter-spacing:-.01em;margin:8px 4px 0}
+.fx-h{font-weight:600;font-size:1.25rem;line-height:1.27;letter-spacing:-.01em;margin:8px 4px 0}
 .fx-h.big{font-size:2.125rem;line-height:1.1;letter-spacing:-.02em;margin-top:0}
 .fx-lead{margin:0 4px;color:var(--label-2);font-size:.9375rem;line-height:1.4}
 .fx-lead b{color:var(--label);font-weight:600}
-.fx-note{margin:0;padding:16px;border-radius:var(--r-lg);background:var(--cell);font-size:.9375rem;line-height:1.4}
+.fx-note{margin:0;padding:20px;border-radius:var(--r-lg);background:var(--cell);font-size:.9375rem;line-height:1.4}
 .fx-note b{font-weight:600}
-.fx-note.strong{box-shadow:inset 0 0 0 2px var(--accent-text)}
+.fx-note.strong{box-shadow:inset 0 0 0 2px var(--label)}
 .fx-note p{margin:0}
 .fx-note p + p,.fx-note ul + p{margin-top:8px}
 .fx-orgs{margin:8px 0 0;padding:0 0 0 20px;overflow-wrap:anywhere}
@@ -427,40 +427,36 @@ button.chk-row:hover{background:var(--fill)}
 .fx-foot .btn-quiet{flex:none;padding:0 24px}
 .fx-foot.col{flex-direction:column;align-items:stretch}
 .fx-foot.col button{flex:none;width:100%}
-.fx-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 0 8px}
-.fx-hero .chonk{width:160px;height:144px}
+.fx-hero{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:40px 0 8px}
 .fx-steps{margin:0;padding:0;list-style:none}
-.fx-steps li{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:60px}
-.fx-steps li + li{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
+.fx-steps li{display:flex;align-items:center;gap:12px;padding:12px 20px;min-height:60px}
+.fx-steps li + li{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
 .fx-steps .nb{flex:none;width:32px;height:32px;border-radius:50%;background:var(--fill-strong);color:var(--label);display:grid;place-items:center;font-weight:600;font-size:.9375rem}
 .fx-steps .t{display:block;font-weight:600}
 .fx-steps .s{display:block;font-size:.8125rem;color:var(--label-2)}
 .fx-skel{display:flex;flex-direction:column;gap:16px;padding-top:44px}
-.fx-skel i{display:block;border-radius:var(--r-lg);background:var(--fill);animation:skel 1.4s ease-in-out infinite}
-.fx-skel .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fx-skel i{display:block;border-radius:var(--r-lg);background:var(--fill-strong);animation:skel 1.4s ease-in-out infinite}
 @keyframes skel{50%{opacity:.45}}
 
 /* choices: a real radio or checkbox covers each row */
-.opt{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:60px}
-.opt + .opt{box-shadow:inset 16px 0 0 var(--cell),inset 0 .5px 0 var(--sep)}
+.opt{position:relative;display:flex;align-items:center;gap:12px;padding:12px 20px;min-height:60px}
+.opt + .opt{box-shadow:inset 20px 0 0 var(--cell),inset -20px 0 0 var(--cell),inset 0 1px 0 var(--sep)}
 .opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .opt .ox{flex:1;min-width:0}
 .opt .ot{display:block;font-size:.9375rem;font-weight:600}
 .opt .os{display:block;font-size:.8125rem;color:var(--label-2)}
 .opt .mk{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--label-2);display:grid;place-items:center;color:transparent}
 .opt .mk svg{width:16px;height:16px}
-.opt.box .mk{border-radius:7px}
-.opt input:checked ~ .mk{background:var(--brand);box-shadow:inset 0 0 0 2px var(--edge);color:var(--on-brand)}
-.opt .ring{position:absolute;inset:4px;border-radius:14px;pointer-events:none}
-.opt input:focus-visible ~ .ring{outline:3px solid var(--carbs)}
-.segr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--fill);border:0;margin:0;min-width:0}
+.opt.box .mk{border-radius:8px}
+.opt input:checked ~ .mk{background:var(--p);box-shadow:none;color:var(--on-p)}
+.opt .ring{position:absolute;inset:4px;border-radius:16px;pointer-events:none}
+.opt input:focus-visible ~ .ring{outline:3px solid var(--label)}
+.segr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:var(--r);background:var(--cell);border:0;margin:0;min-width:0}
 .segr label{position:relative;display:block}
 .segr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.segr span{display:grid;place-items:center;height:44px;border-radius:8px;font-size:.9375rem}
-.segr input:checked + span{background:var(--cell);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
-.segr input:focus-visible + span{outline:3px solid var(--carbs);outline-offset:2px}
-:root[data-theme="dark"] .segr input:checked + span{background:var(--fill-strong)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .segr input:checked + span{background:var(--fill-strong)}}
+.segr span{display:grid;place-items:center;height:44px;border-radius:12px;font-size:.9375rem;color:var(--label-2)}
+.segr input:checked + span{background:var(--label);color:var(--bg);font-weight:600}
+.segr input:focus-visible + span{outline:3px solid var(--label);outline-offset:2px}
 .fgroup{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
 .fgroup legend,.fld{display:block;padding:0;margin:0 4px 8px;font-size:.9375rem;font-weight:600}
 .fgroup legend{margin-bottom:0;float:left;width:100%}
@@ -469,13 +465,13 @@ button.chk-row:hover{background:var(--fill)}
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(44px,2.375rem),1fr));gap:4px}
 .chips label{position:relative;display:block}
 .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.chips span{display:grid;place-items:center;min-height:56px;border-radius:12px;background:var(--cell);font-size:.8125rem;font-weight:600;color:var(--label-2)}
-.chips input:checked + span{background:var(--brand);color:var(--on-brand);box-shadow:inset 0 0 0 2px var(--edge)}
-.chips input:focus-visible + span{outline:3px solid var(--carbs);outline-offset:2px}
-.inp{display:flex;align-items:center;gap:8px;background:var(--cell);border-radius:var(--r);padding:0 16px;min-height:56px;box-shadow:inset 0 0 0 1.5px var(--sep)}
-.inp:focus-within{box-shadow:inset 0 0 0 3px var(--carbs)}
+.chips span{display:grid;place-items:center;min-height:56px;border-radius:16px;background:var(--cell);font-size:.8125rem;font-weight:600;color:var(--label-2)}
+.chips input:checked + span{background:var(--label);color:var(--bg)}
+.chips input:focus-visible + span{outline:3px solid var(--label);outline-offset:2px}
+.inp{display:flex;align-items:center;gap:8px;background:var(--cell);border-radius:var(--r);padding:0 16px;min-height:56px;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.inp:focus-within{box-shadow:inset 0 0 0 3px var(--label)}
 .inp.bad{box-shadow:inset 0 0 0 2px var(--over)}
-.inp input,.inp select{flex:1;min-width:0;width:100%;height:56px;border:0;margin:0;padding:0;background:none;color:var(--label);font-family:var(--font-body);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;outline:none;-webkit-appearance:none;appearance:none}
+.inp input,.inp select{flex:1;min-width:0;width:100%;height:56px;border:0;margin:0;padding:0;background:none;color:var(--label);font-family:var(--font);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;outline:none;-webkit-appearance:none;appearance:none}
 .inp select{cursor:pointer}
 .inp .sfx{flex:none;font-size:.9375rem;color:var(--label-2)}
 .inp input::placeholder{color:var(--label-2);opacity:1;font-weight:400}
@@ -486,29 +482,33 @@ button.chk-row:hover{background:var(--fill)}
 .copy{display:flex;flex-direction:column;gap:12px}
 .copy .ct{font-weight:600;font-size:.9375rem}
 .copy .cs{font-size:.8125rem;color:var(--label-2);line-height:1.4}
-.copy .cp{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.5;background:var(--fill);border-radius:10px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.copy .cp{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.5;background:var(--fill);border-radius:8px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 .copy .btn-quiet{align-self:flex-start}
-.how summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;font-size:.9375rem;font-weight:600;color:var(--accent-text);cursor:pointer;border-radius:var(--r-lg)}
+.how summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 20px;font-size:.9375rem;font-weight:600;color:var(--label);cursor:pointer;border-radius:var(--r-lg)}
 .how summary::-webkit-details-marker{display:none}
 .how .t-chev{transition:transform .25s var(--ease)}
 .how[open] .t-chev{transform:rotate(90deg)}
 .req{margin:0;padding:0 0 0 20px;font-size:.9375rem;line-height:1.5}
 
-/* wide: sidebar on the left, toolbar on top, two columns of content */
+/* wide: side panel on the left, two columns of content */
 @media (min-width:900px){
   .tabbar{display:none}
-  .sidebar{display:flex;flex-direction:column;gap:4px;flex:none;width:calc(232px + env(safe-area-inset-left,0px));height:100%;padding:24px 12px 16px calc(12px + env(safe-area-inset-left,0px));background:var(--bar-solid);border-right:.5px solid var(--sep)}
-  .side-item{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:9px;font-size:.9375rem;font-weight:400;text-align:left}
-  .side-item svg{flex:none;width:20px;height:20px;color:var(--accent-text)}
+  .sidebar{display:flex;flex-direction:column;gap:4px;flex:none;width:calc(232px + env(safe-area-inset-left,0px));height:100%;padding:24px 16px 16px calc(16px + env(safe-area-inset-left,0px));background:var(--bg);border-right:1px solid var(--sep)}
+  .side-item{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border-radius:22px;font-size:.9375rem;font-weight:600;color:var(--label-2);text-align:left}
+  .side-item svg{flex:none;width:20px;height:20px}
   .side-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .side-item:hover{background:var(--fill)}
-  .side-item[aria-current="page"]{background:var(--fill-strong);font-weight:600}
-  .wrap{max-width:1000px;padding:0 max(28px,env(safe-area-inset-right,0px)) 0 28px}
+  .side-item[aria-current="page"]{background:var(--label);color:var(--bg)}
+  .wrap{max-width:1000px;padding:0 max(32px,env(safe-area-inset-right,0px)) 0 32px}
+  .topbar{padding-top:16px}
+  .top{flex-wrap:nowrap;align-items:center}
+  .top .nav{order:0;flex:none}
+  .top .ttl{flex:1 1 auto;justify-content:flex-start;gap:0 16px}
+  .top .sub{margin-left:0;text-align:left}
   .week{max-width:560px}
-  .views{padding-top:24px;padding-bottom:40px}
+  .views{padding-top:16px;padding-bottom:40px}
   .view.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 24px;align-items:start}
   .view.one{max-width:560px}
-  .supp{min-height:54px}
 }
 /* first run on a tablet or desktop: a centred column, buttons right under the content */
 @media (min-width:600px) and (min-height:600px){
@@ -519,28 +519,33 @@ button.chk-row:hover{background:var(--fill)}
   .fx-legal{padding-bottom:48px}
 }
 @media (max-height:640px){
-  .fx-hero{padding-top:0}
-  .fx-hero .chonk{width:120px;height:108px}
+  .fx-hero{padding-top:8px}
 }
 @media (max-height:500px){
   .fx-foot.col{flex-direction:row}
   .fx-foot.col button{flex:1 1 0;width:auto}
 }
-@media (max-width:339px){
-  .tabbar{gap:0}
-  .tab{min-width:72px}
-}
 @media (max-width:374px){
   /* the week strip runs to the screen edges so each day stays 44px wide */
   .week{gap:0;margin-left:-14px;margin-right:-14px}
+  /* the four tabs share the width, so a long section name or large text has the most room */
+  .tabbar{left:4px;right:4px;padding:8px 4px;gap:0}
+  .tab{flex:1 1 0;min-width:0;padding:4px 2px}
+  .tabbar.packed .tab{padding:4px 5px}
+  .card{padding:16px}
+  .card.list{padding:4px 0}
+  .card.wlog{padding:16px 0}
 }
+@media (max-height:420px) and (max-width:899px){
+  /* a phone on its side: a slimmer tab bar closer to the edge leaves more of the height for the content */
+  .tabbar{min-height:52px;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .views{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .main{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:900px){.main{scroll-padding-bottom:16px}}
 @media (max-width:319px){
   /* a side panel narrower than a phone: the four tabs share the width */
-  .tabbar{width:calc(100% - 4px)}
-  .tab{min-width:0;flex:1 1 0}
-}
-@media (prefers-reduced-transparency: reduce){
-  .topbar,.tabbar{background:var(--bar-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabbar{left:2px;right:2px}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
 </style>
@@ -558,9 +563,10 @@ button.chk-row:hover{background:var(--fill)}
   <main class="main" id="main">
     <div class="topbar"><div class="wrap">
       <header class="top">
-        <div>
+        <div class="ttl">
           <h1 id="title" tabindex="-1">Fuel</h1>
-          <div class="sub" id="range"></div>
+          <div class="sub" id="sub"></div>
+          <div class="vh" id="range"></div>
         </div>
         <div class="nav">
           <button class="today-btn" id="btn-today" type="button">Today</button>
@@ -579,14 +585,14 @@ button.chk-row:hover{background:var(--fill)}
         <div class="col">
           <div id="home-top"></div>
           <section aria-labelledby="h-day">
-            <div class="sec-head"><h2 id="h-day"></h2><span id="day-tag"></span></div>
+            <h2 class="vh" id="h-day"></h2>
             <div id="totals"></div>
           </section>
           <div id="next"></div>
         </div>
         <div class="col">
           <section aria-labelledby="h-meals">
-            <div class="sec-head"><h2 id="h-meals">Food &amp; Drink</h2><span id="meal-count"></span></div>
+            <div class="sec-head"><h2 id="h-meals">Eaten today</h2><span id="meal-count"></span></div>
             <div class="card list" id="meals"></div>
           </section>
         </div>
@@ -596,8 +602,8 @@ button.chk-row:hover{background:var(--fill)}
         <div class="col">
           <div id="stack-hero"></div>
           <section aria-labelledby="h-supp">
-            <div class="sec-head"><h2 id="h-supp">Supplements</h2><span id="supp-count" aria-live="polite"></span></div>
-            <div class="card list" id="supps"></div>
+            <h2 class="vh" id="h-supp">Supplements</h2><span class="vh" id="supp-count" aria-live="polite"></span>
+            <div id="supps"></div>
           </section>
         </div>
         <div class="col">
@@ -620,31 +626,30 @@ button.chk-row:hover{background:var(--fill)}
             <button type="button" data-range="month" aria-pressed="false">Month</button>
             <button type="button" data-range="year" aria-pressed="false">Year</button>
           </div>
+          <section aria-labelledby="h-detail" id="detail">
+            <div class="card chart-card"><div class="card-head"><h2 id="h-detail"></h2><span id="detail-unit"></span></div><div class="chart" id="ch-main"></div></div>
+            <p class="group-note" id="t-clinic" hidden>Targets should come from a clinician.</p>
+          </section>
           <section aria-labelledby="h-range">
             <div class="sec-head"><h2 id="h-range"></h2><span id="range-tag"></span></div>
             <div class="tiles" id="tiles-main"></div>
           </section>
+          <details class="tbl" id="tbl-main"><summary>Show as a Table</summary><div class="card list"></div></details>
+        </div>
+        <div class="col">
           <section aria-labelledby="h-habits">
             <div class="sec-head"><h2 id="h-habits">Habits</h2><span>Last 30 days</span></div>
             <div class="tiles" id="tiles-habits"></div>
           </section>
           <div id="insight"></div>
           <button class="btn-primary wide" id="t-wlog" type="button" data-go="profile">Log Today's Weight</button>
-        </div>
-        <div class="col">
-          <section aria-labelledby="h-detail" id="detail">
-            <div class="sec-head"><h2 id="h-detail"></h2><span id="detail-unit"></span></div>
-            <div class="card chart-card"><div class="chart" id="ch-main"></div></div>
-            <p class="group-note" id="t-clinic" hidden>Targets should come from a clinician.</p>
-          </section>
-          <details class="tbl" id="tbl-main"><summary>Show as a Table</summary><div class="card list"></div></details>
-          <div class="card"><div class="legend plain" id="t-legend" aria-label="Day bar colours in the week strip, by share of the calorie target"><span><i style="--c:var(--lvl-low)"></i>Under 50%</span><span><i style="--c:var(--lvl-mid)"></i>50 to 90%</span><span><i style="--c:var(--lvl-hit)"></i>On target</span><span><i style="--c:var(--lvl-over)"></i>Over 110%</span></div>
-            <p class="group-note" id="t-legend-note" style="margin:8px 0 0">Colours of the day bars in the week strip, by share of the calorie target. Averages count full days only: a day with no meal logged (only snacks, drinks or supplements) is left out and drawn faded.</p></div>
+          <p class="group-note" id="t-legend-note"></p>
         </div>
       </div>
 
       <div class="view two" data-view="profile" hidden>
         <div class="col">
+          <div class="col" id="profile-top"></div>
           <section aria-labelledby="h-wlog">
             <div class="sec-head"><h2 id="h-wlog">Log Weight</h2><span id="wlog-day"></span></div>
             <div class="card wlog">
@@ -669,15 +674,15 @@ button.chk-row:hover{background:var(--fill)}
   </main>
 
   <nav class="tabbar" aria-label="Sections">
-    <button class="tab" type="button" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 0 16 0z"/><path d="M12 4v3M8 5.5l1 2M16 5.5l-1 2"/></svg><span>Fuel</span></button>
-    <button class="tab" type="button" data-go="stack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 7.6l4.8 8.8" transform="rotate(-5 12 12)"/></svg><span>Stack</span></button>
-    <button class="tab" type="button" data-go="trends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Trends</span></button>
-    <button class="tab" type="button" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Me</span></button>
+    <button class="tab" type="button" data-go="today"><span>Fuel</span></button>
+    <button class="tab" type="button" data-go="stack"><span>Stack</span></button>
+    <button class="tab" type="button" data-go="trends"><span>Trends</span></button>
+    <button class="tab" type="button" data-go="profile"><span>Me</span></button>
   </nav>
 </div>
 
 <!-- First run. Shown from the first paint, so nobody sees an empty app while saved data loads. -->
-<div class="ftux" id="ftux"><div class="fx-wrap" id="ftux-body"><div class="fx-skel" aria-hidden="true"><i style="height:44px;width:40%"></i><div class="two"><i style="height:168px"></i><i style="height:168px"></i></div><i style="height:88px"></i><i style="height:120px"></i></div><p class="vh" role="status">Loading saved data</p></div></div>
+<div class="ftux" id="ftux"><div class="fx-wrap" id="ftux-body"><div class="fx-skel" aria-hidden="true"><i style="height:44px;width:40%"></i><i style="height:64px"></i><i style="height:260px"></i><i style="height:120px"></i></div><p class="vh" role="status">Loading saved data</p></div></div>
 
 <script id="chonk-data" type="application/json"></script>
 <script>
@@ -786,144 +791,88 @@ var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"
 function fmtTime(t){var m=/^(\d{1,2}):(\d{2})$/.exec(t||"");if(!m)return "";var h=+m[1];return ((h+11)%12+1)+":"+m[2]+(h<12?" AM":" PM")}
 
 
-/* theme from config/main.theme: {appName, petName, animal, emoji, palette, brand, sections} */
-var PALETTES={mango:"#FFB81F",mint:"#12A37F",ocean:"#1F7AE0",rose:"#E0447C",slate:"#4A5568"};
-/* named palettes with fixed colours: l = light, d = dark. Order: bg, cell, label, label-2, tile, on-tile, bar-fill, accent-text. Grape is the stylesheet default. */
-var NEWPAL={
-  lime:{l:["#F4F5F0","#FFFFFF","#14160F","#565A4B","#C8F542","#14160F","#14160F","#3E6100"],d:["#0E0F0C","#1A1C16","#FFFFFF","#B4B8A8","#C8F542","#14160F","#C8F542","#C8F542"]},
-  cobalt:{l:["#F2F5FA","#FFFFFF","#0B1220","#4A5568","#1F4FE0","#FFFFFF","#1F4FE0","#1A44C2"],d:["#080B12","#131A28","#FFFFFF","#AAB4C8","#2F5BEA","#FFFFFF","#8FB0FF","#8FB0FF"]},
-  coral:{l:["#FAF4F1","#FFFFFF","#1F1412","#6B5550","#FF6B4A","#1F1412","#1F1412","#AD3219"],d:["#120C0A","#211715","#FFFFFF","#CBB8B2","#FF6B4A","#1F1412","#FF8A70","#FF8A70"]}
+/* theme from config/main.theme: {appName, palette, sections}. Fields that older versions saved there (petName, animal,
+   emoji, brand) are ignored, and the page never writes them. */
+/* A palette is three macro colours: protein, carbs, fats, for the dark appearance and then for the light one. The protein
+   colour is also the accent (week-strip bars, ticks, chart bars). The ground is the same neutral for every palette. */
+var PALS={
+  sunset:["#FF6B57","#FFC24D","#F3D9C2","#E2452F","#D9960A","#B98F6B"],
+  orchard:["#86D162","#EDB94A","#EFE2AE","#3E9A2B","#C98A0C","#B09A4A"],
+  matcha:["#A8D672","#C99A6B","#EFE6D2","#5C8F2A","#9A6A3A","#B3A27A"],
+  berry:["#F0568C","#FFB27A","#F6D6DC","#D42E6B","#D9772E","#C28A98"],
+  grape:["#9B7BFF","#F28BD0","#D9CFFA","#6B45E0","#D94FA6","#9C8CD9"],
+  lagoon:["#3DD6C3","#6AA8FF","#CDE6F5","#0E9E8C","#2F73D9","#7FA6BF"]
 };
-function ha(hex,al){var c=hexRgb(hex);return "rgba("+c[0]+","+c[1]+","+c[2]+","+al+")"}
-/* A brand fill (button, tile, ticked mark) has to stand out 3:1 from the page and from a cell. Where the colour itself
-   does not, --edge draws a line round it in the accent colour, which does. */
-function weakOn(fill,bgs){return bgs.some(function(b){return ratio(fill,b)<3})}
-function newPalCss(P){
-  function set(v,dark){return "--bg:"+v[0]+";--cell:"+v[1]+";--label:"+v[2]+";--label-2:"+v[3]+";--sep:"+ha(v[3],dark?.42:.22)+";--fill:"+ha(v[7],dark?.2:.12)+";--fill-strong:"+ha(v[7],dark?.34:.22)+
-    ";--bar:"+ha(dark?v[1]:v[0],.74)+";--bar-solid:"+(dark?v[1]:v[0])+";--accent-text:"+v[7]+";--brand:"+v[4]+";--on-brand:"+v[5]+";--tile:"+v[4]+";--on-tile:"+v[5]+";--bar-fill:"+v[6]+
-    ";--edge:"+(weakOn(hexRgb(v[4]),[hexRgb(v[0]),hexRgb(v[1])])?v[7]:"transparent")+";"}
-  var dk=set(P.d,true);
-  return ":root{"+set(P.l,false)+"--mascot-ink:"+P.l[2]+";}@media (prefers-color-scheme: dark){:root:not([data-theme=\"light\"]){"+dk+"}}:root[data-theme=\"dark\"]{"+dk+"}";
-}
+var GROUND={d:{bg:"#0B0B0D",cell:"#1C1C1E",ink:"#FFFFFF"},l:{bg:"#F3F2ED",cell:"#FFFFFF",ink:"#17171A"}};
 function hexRgb(h){h=h.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-function rgbHsl(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2,d=mx-mn;
-  if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s*100,l*100]}
-function hslRgb(h,s,l){s/=100;l/=100;var k=function(n){return (n+h/30)%12},a=s*Math.min(l,1-l),f=function(n){return Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)))))};return [f(0),f(8),f(4)]}
+function rgbHex(c){return "#"+c.map(function(x){return ("0"+Math.max(0,Math.min(255,Math.round(x))).toString(16)).slice(-2)}).join("").toUpperCase()}
 function lumOf(c){var v=c.map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]}
 function ratio(a,b){var x=lumOf(a),y=lumOf(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)}
-function css3(c){return "rgb("+c[0]+","+c[1]+","+c[2]+")"}
-function paletteCss(hex){
-  var c=hexRgb(hex), q=rgbHsl(c), H=Math.round(q[0]), S=Math.min(q[1],92), L=q[2], W=[255,255,255], A, B, ink, white;
-  /* a grey brand keeps the whole page grey: its hue reads as 0, which would tint everything pink */
-  var grey=q[1]<8, n=grey?0:1, dark=hslRgb(H,60*n,9);
-  if(ratio(W,c)>=4.5){white=true;A=c;B=hslRgb(H,S,Math.max(8,L-10))}
-  else if(ratio(dark,c)>=4.5){white=false;B=c;A=hslRgb(H,S,Math.min(92,L+6))}
-  else{white=true;var l2=L;A=c;while(ratio(W,A)<4.5&&l2>6){l2-=2;A=hslRgb(H,S,l2)}B=hslRgb(H,S,Math.max(6,l2-10))}
-  ink=white?W:dark;
-  var accL=Math.min(L,46), accS=grey?0:Math.max(S,35), acc=hslRgb(H,accS,accL), tabL=hslRgb(H,30*n,90);
-  while(ratio(acc,tabL)<4.6&&accL>8){accL-=2;acc=hslRgb(H,accS,accL)}
-  var adL=Math.max(L,62), adS=grey?0:Math.max(S,40), accD=hslRgb(H,adS,adL), tabD=hslRgb(H,28*n,24);
-  while(ratio(accD,tabD)<4.6&&adL<94){adL+=2;accD=hslRgb(H,adS,adL)}
-  /* the brand fill in each appearance. A chromatic colour is kept as chosen and gets an edge where it is weak.
-     A grey has no hue to lose, so its lightness is moved until the fill itself is 3:1 on what is behind it. */
-  var base=white?A:B, bgL=hslRgb(H,35*n,96.5), bgD=hslRgb(H,40*n,5), cellD=hslRgb(H,28*n,13);
-  function fit(b,bgs,step){var l=rgbHsl(b)[2];while(weakOn(b,bgs)&&l+step>=4&&l+step<=96){l+=step;b=hslRgb(H,0,l)}return b}
-  function fills(b,bgs,accent){var k=grey?(ratio(W,b)>=4.5?W:dark):ink;
-    return "--brand:"+css3(b)+";--on-brand:"+css3(k)+";--tile:"+css3(b)+";--on-tile:"+css3(k)+";--edge:"+(weakOn(b,bgs)?css3(accent):"transparent")+";"}
-  var p=function(v){return (v*n)+"%"};
-  var hero="--hero-a:"+css3(A)+";--hero-b:"+css3(B)+";--hero-ink:"+css3(ink)+";--hero-ink2:"+(white?"rgba(255,255,255,.9)":css3(hslRgb(H,55*n,17)))+";--hero-tile:"+(white?"rgba(0,0,0,.22)":"rgba(255,255,255,.55)")+";--hero-track:"+(white?"rgba(255,255,255,.28)":"rgba(0,0,0,.16)")+
-    ";--hero-p:"+(white?"#FFB3B8":"#A3151B")+";--hero-c:"+(white?"#A9D6FF":"#00459A")+";--hero-f:"+(white?"#9BEBC6":"#055A36")+";--hero-over:"+(white?"#FFD0C9":"#8E1509")+
-    ";--mascot-ink:"+css3(hslRgb(H,45*n,17))+";";
-  var light=fills(grey?fit(base,[bgL,W],-2):base,[bgL,W],acc)+"--bg:hsl("+H+" "+p(35)+" 96.5%);--label:hsl("+H+" "+p(40)+" 9%);--label-2:hsl("+H+" "+p(16)+" 33%);--sep:hsla("+H+","+p(30)+",35%,.18);--fill:hsla("+H+","+p(40)+",50%,.12);--fill-strong:hsla("+H+","+p(40)+",50%,.2);--bar:hsla("+H+","+p(45)+",98%,.74);--bar-solid:hsl("+H+" "+p(45)+" 98%);--accent-text:"+css3(acc)+";--bar-fill:"+css3(acc)+";";
-  var dk=fills(grey?fit(base,[bgD,cellD],2):base,[bgD,cellD],accD)+"--bg:hsl("+H+" "+p(40)+" 5%);--cell:hsl("+H+" "+p(28)+" 13%);--label:#FFFFFF;--label-2:hsla("+H+","+p(40)+",94%,.68);--sep:hsla("+H+","+p(25)+",54%,.42);--fill:hsla("+H+","+p(45)+",65%,.22);--fill-strong:hsla("+H+","+p(45)+",65%,.36);--bar:hsla("+H+","+p(40)+",9%,.74);--bar-solid:hsl("+H+" "+p(40)+" 9%);--accent-text:"+css3(accD)+";--bar-fill:"+css3(accD)+";";
-  return ":root{"+hero+light+"}@media (prefers-color-scheme: dark){:root:not([data-theme=\"light\"]){"+dk+"}}:root[data-theme=\"dark\"]{"+dk+"}";
+/* A macro colour used for TEXT: moved toward the ink, a step at a time, until it reads 4.5:1 on the page and on a card.
+   The fill keeps the colour as chosen. */
+function textTone(hex,g){
+  var c=hexRgb(hex), k=hexRgb(g.ink), bgs=[hexRgb(g.bg),hexRgb(g.cell)], o=c, t=0;
+  while(t<1&&bgs.some(function(b){return ratio(o,b)<4.6})){t+=0.02;o=c.map(function(x,i){return x+(k[i]-x)*t})}
+  return rgbHex(o);
+}
+/* the tick drawn on an accent fill: the page colour where that stands out 3:1, otherwise white or ink, whichever is stronger */
+function onTone(hex,g){
+  var c=hexRgb(hex);
+  if(ratio(c,hexRgb(g.bg))>=3)return g.bg;
+  return ratio(c,[255,255,255])>=ratio(c,hexRgb(g.ink))?"#FFFFFF":g.ink;
+}
+/* a saved palette name that is not in the list (any name from an older version) reads as sunset. Nothing is written back. */
+function palName(v){v=typeof v==="string"?v.trim().toLowerCase():"";return Object.prototype.hasOwnProperty.call(PALS,v)?v:"sunset"}
+function palCss(name){
+  var v=PALS[name];
+  function set(a,g){return "--p:"+a[0]+";--c:"+a[1]+";--f:"+a[2]+";--p-text:"+textTone(a[0],g)+";--c-text:"+textTone(a[1],g)+";--f-text:"+textTone(a[2],g)+";--on-p:"+onTone(a[0],g)+";"}
+  var dk=set(v.slice(0,3),GROUND.d);
+  return ":root{"+set(v.slice(3),GROUND.l)+"}@media (prefers-color-scheme: dark){:root:not([data-theme=\"light\"]){"+dk+"}}:root[data-theme=\"dark\"]{"+dk+"}";
 }
 var TITLE="Chonk: Calorie & Macro Tracker";
-var themeKey=null, PET="Chonk", SEC={today:"Fuel",stack:"Stack",trends:"Trends",profile:"Me"};
+var themeKey=null, SEC={today:"Fuel",stack:"Stack",trends:"Trends",profile:"Me"};
 function applyTheme(){
   var th=cfg.theme||{}, key=JSON.stringify(th); if(key===themeKey)return; themeKey=key;
-  PET=String(th.petName||"Chonk").slice(0,18);
   var an0=String(th.appName||"").trim().slice(0,18);
   try{document.title=(an0&&an0.toLowerCase()!=="chonk")?an0.charAt(0).toUpperCase()+an0.slice(1):TITLE}catch(_){}
   var sn=th.sections||{}; SEC={today:"Fuel",stack:"Stack",trends:"Trends",profile:"Me"};
   Object.keys(SEC).forEach(function(k){if(typeof sn[k]==="string"&&sn[k].trim())SEC[k]=sn[k].trim().slice(0,12)});
   document.querySelectorAll("[data-go]").forEach(function(el){var sp=el.querySelector("span");if(sp&&SEC[el.getAttribute("data-go")])sp.textContent=SEC[el.getAttribute("data-go")]});
   if(typeof curView==="string"&&SEC[curView])$("title").textContent=SEC[curView];
-  var hex=PALETTES[th.palette]||(/^#[0-9a-fA-F]{6}$/.test(th.brand||"")?th.brand:null), el=document.getElementById("pal");
+  var name=palName(th.palette), el=document.getElementById("pal");
   if(!el){el=document.createElement("style");el.id="pal";document.head.appendChild(el)}
-  var np=NEWPAL[th.palette];
-  el.textContent=np?newPalCss(np):hex?paletteCss(hex):"";
+  el.textContent=palCss(name);
+  try{document.documentElement.setAttribute("data-palette",name)}catch(_){}
 }
-function pet(str){return PET==="Chonk"?str:String(str).replace(/Chonk/g,PET)}
 
-/* the mascot: a round animal with a veggie bowl; it fills out as the day's calories come in */
-function pick(list,seed){var h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;return list[h%list.length]}
-function mood(t,T,date,td){
-  var f=T.kcal?t.kcal/T.kcal:0, left=Math.max(0,T.kcal-t.kcal), pl=Math.max(0,T.p-t.p);
-  if(minorNow)return {m:"sleep",f:0,line:t.any?"Logged: "+eK(t.kcal)+" and "+r0(t.p)+" g protein.":"Chonk sets targets for adults only, so none are shown here."};
-  if(targetsBad())return {m:"sleep",f:0,line:"Your saved targets can't be read. Tell your AI assistant: fix my Chonk targets."};
-  if(!(num(T.kcal)>0))return {m:"sleep",f:0,line:"Chonk is not set up yet. Tell your AI assistant: set up Chonk."};
-  if(date>td)return {m:"sleep",f:0,line:"Chonk cannot eat the future. Come back on the day."};
-  /* log-only mode: plain lines, no jokes about eating more or less */
-  if(logOnly()){
-    if(!t.any)return {m:"sleep",f:0,line:date===td?"Nothing logged yet today.":"Nothing was logged here."};
-    return {m:f>=0.95?"fed":f>=0.6?"happy":"ok",f:Math.min(f,1),line:"Logged: "+eK(t.kcal)+" and "+r0(t.p)+" g protein."};
-  }
-  var an=(cfg.theme||{}).animal||"unicorn", aw={unicorn:"unicorn",cat:"cat",panda:"panda",frog:"frog"}[an]||"";
-  if(!t.any)return {m:"sleep",f:0,line:date===td?pick(["The veggie bowl is full and Chonk is asleep. Feed Chonk.","Zero "+eU()+" so far. Even "+(aw?"a "+aw:"Chonk")+" has to eat.","Nothing logged. Chonk is "+(aw?"a very flat "+aw:"very flat")+" today."],date):"Nothing was logged here. Chonk remembers."};
-  if(f>1.1)return {m:"stuffed",f:f,line:pick(["Very round today. "+eK(t.kcal-T.kcal)+" over target.","Chonk went "+eK(t.kcal-T.kcal)+" past the target today."],date)};
-  if(f>=0.95)return {m:"fed",f:f,line:pl>5?"Calories done. Protein is still "+r0(pl)+" g short.":pick(["Bowl clean. Certified chonk. Target hit.","Full Chonk. Calories and protein, both done."],date)};
-  if(f>=0.6)return {m:"happy",f:f,line:pl>T.p*0.4?"Good pace. Protein has "+r0(pl)+" g to go.":pick(["Almost a full Chonk. "+eK(left)+" to go.","Chonk is rounding out nicely. "+eK(left)+" left."],date)};
-  if(f>=0.2)return {m:"ok",f:f,line:pick(["Warm-up bites done. "+eK(left)+" to go.","Chonk has started. "+eK(left)+" and "+r0(pl)+" g protein left."],date)};
-  return {m:"ok",f:f,line:pick(["First bites are in. "+eK(left)+" to go.","Chonk felt that. "+eK(left)+" left."],date)};
+/* The one status line under the ring: a plain fact about the day. */
+function statusLine(t,T,date,td){
+  var left=eShow(T.kcal)-eShow(t.kcal), pl=Math.round(num(T.p)-t.p);
+  if(minorNow)return t.any?"Logged: "+eK(t.kcal)+" and "+r0(t.p)+" g protein.":"Chonk sets targets for adults only, so none are shown here.";
+  if(targetsBad())return "Your saved targets can't be read. Tell your AI assistant: fix my Chonk targets.";
+  if(!(num(T.kcal)>0))return "Chonk is not set up yet. Tell your AI assistant: set up Chonk.";
+  if(date>td)return "This day has not started yet.";
+  if(!t.any)return date===td?"Nothing logged yet today.":"Nothing was logged on this day.";
+  /* log-only mode: what was logged, with nothing about eating more or less */
+  if(logOnly())return "Logged: "+eK(t.kcal)+" and "+r0(t.p)+" g protein.";
+  if(left<0)return nf(-left,0)+" "+eU()+" over the calorie target.";
+  if(num(T.p)>0&&pl>=1)return "Protein has "+r0(pl)+" g to go.";
+  if(left>0)return (num(T.p)>0?"Protein target reached. ":"")+nf(left,0)+" "+eU()+" left.";
+  return num(T.p)>0?"Calorie and protein targets reached.":"Calorie target reached.";
 }
-/* the first whole character of a string as a person sees it: an emoji can be several code units, and cutting one in half shows a broken box */
-function firstGlyph(v){
-  var s=String(v==null?"":v).trim();
-  try{if(typeof Intl!=="undefined"&&Intl.Segmenter){var it=new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(s)[Symbol.iterator]().next();return it.done?"":it.value.segment}}catch(_){}
-  return Array.from(s)[0]||"";
-}
-function chonkSvg(m,f){
-  var th=cfg.theme||{}, an=th.animal||"unicorn", rx=30+Math.min(1.2,Math.max(0,f))*15, K="var(--mascot-ink)", eyes, mouth, extra="", cheeks="";
-  var S='stroke="'+K+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
-  var eating=(m==="ok"||m==="happy"), veg=(m==="sleep"||eating);
-  var ey=an==="frog"?31:53, gap=an==="frog"?14:12, L=60-gap, R=60+gap, ES=an==="panda"?'stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"':S, EF=an==="panda"?"#FFFFFF":K;
-  if(m==="sleep"){eyes='<path d="M'+(L-5)+' '+(ey-1)+'q5 5 10 0M'+(R-5)+' '+(ey-1)+'q5 5 10 0" fill="none" '+ES+'/>';mouth='<path class="mouth" d="M56 63h8" fill="none" '+S+'/>';
-    extra='<text class="zz" x="'+(60+rx-2)+'" y="24" font-size="13" font-weight="800" fill="var(--label)" font-family="ui-rounded,system-ui,sans-serif">z</text>'}
-  else if(m==="fed"){eyes='<path d="M'+(L-5)+' '+(ey+1)+'q5-7 10 0M'+(R-5)+' '+(ey+1)+'q5-7 10 0" fill="none" '+ES+'/>';mouth='<path class="mouth" d="M53 61q7 9 14 0z" fill="#FF7FA8" '+S+'/>';
-    extra='<path class="spark" d="M'+(60+rx+4)+' 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD86B"/><path class="spark" d="M'+(60-rx-6)+' 60l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#FFD86B"/>'}
-  else if(m==="stuffed"){eyes='<path d="M'+(L-4)+' '+(ey-4)+'l8 8m0-8l-8 8M'+(R-4)+' '+(ey-4)+'l8 8m0-8l-8 8" fill="none" '+ES+'/>';mouth='<path class="mouth" d="M52 64q4-5 8 0t8 0" fill="none" '+S+'/>'}
-  else{eyes='<circle cx="'+L+'" cy="'+ey+'" r="3.4" fill="'+EF+'"/><circle cx="'+R+'" cy="'+ey+'" r="3.4" fill="'+EF+'"/>'+(an==="panda"?'':'<circle cx="'+(L+1.2)+'" cy="'+(ey-1.2)+'" r="1" fill="#fff"/><circle cx="'+(R+1.2)+'" cy="'+(ey-1.2)+'" r="1" fill="#fff"/>');
-    mouth='<ellipse class="mouth" cx="60" cy="64" rx="4.2" ry="3.6" fill="'+K+'"/>'}
-  if(m!=="sleep"&&m!=="stuffed")cheeks='<circle cx="'+(60-21)+'" cy="62" r="4.2" fill="#FFB3CC"/><circle cx="'+(60+21)+'" cy="62" r="4.2" fill="#FFB3CC"/>';
-  var veggies=veg?'<circle cx="49" cy="85" r="5" fill="#5FCB7A" '+S+'/><circle cx="70" cy="85" r="5" fill="#7ADB8F" '+S+'/><circle cx="59" cy="83" r="6" fill="#4DBF6B" '+S+'/><rect x="72" y="76" width="4.5" height="12" rx="2.2" transform="rotate(28 74 82)" fill="#FF9F45" '+S+'/><circle cx="43.5" cy="86" r="3.2" fill="#FF6B6B" '+S+'/>':'';
-  var bite=eating?'<circle class="bite" cx="60" cy="80" r="3.6" fill="#5FCB7A" '+S+'/>':'';
-  var bowl=veggies+'<path d="M38 88h44a22 15 0 0 1-44 0z" fill="#F4F1FA" '+S+'/>'+bite+extra;
-  var open='<svg class="m-'+(eating?"eat":m)+'" viewBox="0 0 120 108" role="img" aria-label="'+esc(PET)+' the mascot with a bowl of vegetables"><ellipse cx="60" cy="103" rx="'+(rx*0.95)+'" ry="4" fill="rgba(0,0,0,.2)"/>';
-  if(an==="emoji"&&th.emoji){
-    return open+'<text x="60" y="'+(74)+'" text-anchor="middle" font-size="'+Math.round(52+Math.min(1.2,Math.max(0,f))*18)+'">'+esc(firstGlyph(th.emoji))+'</text>'+bowl+'</svg>';
-  }
-  var body="#FFFFFF", feet="#D9CEFF", back="", top="", face="";
-  if(an==="cat"){body="#FFE8C7";feet="#F5B971";
-    back='<path d="M'+(60+rx-5)+' 78q18-2 14-22q-2 12-11 10" fill="#F5B971" '+S+'/>';
-    top='<path d="M'+(60-rx*0.78)+' 40l-2-20 16 10zM'+(60+rx*0.78)+' 40l2-20-16 10z" fill="#FFE8C7" '+S+'/><path d="M56 30v6M60 29v7M64 30v6" fill="none" stroke="#F5B971" stroke-width="2.4" stroke-linecap="round"/>';
-    face='<path d="M'+(60-rx+4)+' 58h-9M'+(60-rx+4)+' 64l-8 3M'+(60+rx-4)+' 58h9M'+(60+rx-4)+' 64l8 3" fill="none" stroke="'+K+'" stroke-width="1.6" stroke-linecap="round"/>'}
-  else if(an==="panda"){feet="#2B2B33";
-    top='<circle cx="'+(60-rx*0.66)+'" cy="31" r="8.5" fill="#2B2B33" '+S+'/><circle cx="'+(60+rx*0.66)+'" cy="31" r="8.5" fill="#2B2B33" '+S+'/>';
-    face='<ellipse cx="'+L+'" cy="'+ey+'" rx="7.5" ry="9" transform="rotate(18 '+L+' '+ey+')" fill="#2B2B33"/><ellipse cx="'+R+'" cy="'+ey+'" rx="7.5" ry="9" transform="rotate(-18 '+R+' '+ey+')" fill="#2B2B33"/>'}
-  else if(an==="frog"){body="#A8E6A1";feet="#7CCB7A";
-    top='<circle cx="'+L+'" cy="31" r="10" fill="#A8E6A1" '+S+'/><circle cx="'+R+'" cy="31" r="10" fill="#A8E6A1" '+S+'/>';
-    face='<circle cx="'+L+'" cy="31" r="6.2" fill="#FFFFFF"/><circle cx="'+R+'" cy="31" r="6.2" fill="#FFFFFF"/>'}
-  else{
-    back='<path d="M'+(60+rx-5)+' 76q17-3 13-20q-1 11-11 9" fill="#FF9ECF" '+S+'/>';
-    top='<path d="M'+(60-rx*0.7)+' 36l-3-15 13 8M'+(60+rx*0.7)+' 36l3-15-13 8" fill="#FFFFFF" '+S+'/>';
-    face='<path d="M54.5 27L60 5l5.5 22z" fill="#FFD86B" '+S+'/><path d="M57 18l5-2M56 23.5l7.5-3" fill="none" stroke="'+K+'" stroke-width="1.6" stroke-linecap="round"/>'+
-      '<g class="mane"><circle cx="'+(60-rx*0.5)+'" cy="30" r="7" fill="#B79CFF" '+S+'/><circle cx="'+(60-rx*0.78)+'" cy="40" r="6.5" fill="#FF9ECF" '+S+'/><circle cx="'+(60-rx*0.93)+'" cy="52" r="6" fill="#8EE3C8" '+S+'/></g>'}
-  var under=an==="frog"||an==="unicorn"||!an;   /* parts that sit behind the body */
-  return open+back+(an==="frog"?"":top)+(an==="frog"?top:"")+
-    '<ellipse cx="60" cy="60" rx="'+rx+'" ry="35" fill="'+body+'" '+S+'/>'+(an==="frog"?top:"")+
-    '<ellipse cx="'+(60-rx*0.62)+'" cy="99" rx="7" ry="4.2" fill="'+feet+'" '+S+'/><ellipse cx="'+(60+rx*0.62)+'" cy="99" rx="7" ry="4.2" fill="'+feet+'" '+S+'/>'+
-    face+cheeks+eyes+mouth+bowl+'</svg>';
+/* the hero ring: three segments with gaps, clockwise from 12 o'clock. Each has a wide faint track and a narrow fill. */
+var RING=[["p",8,112],["c",128,232],["f",248,352]], RING_R=78, RING_STUB=0.04;
+function ringPt(a){var q=(a-90)*Math.PI/180;return (100+RING_R*Math.cos(q)).toFixed(2)+" "+(100+RING_R*Math.sin(q)).toFixed(2)}
+function ringArc(a0,a1){return "M"+ringPt(a0)+"A"+RING_R+" "+RING_R+" 0 "+(a1-a0>180?1:0)+" 1 "+ringPt(a1)}
+/* how much of its segment a macro fills: eaten over target, at most 1. No target (0) fills nothing: never a division by zero.
+   Anything above 0 shows at least a small stub. */
+function ringFrac(v,tg){v=num(v);tg=num(tg);if(!(tg>0)||!(v>0))return 0;return Math.max(RING_STUB,Math.min(1,v/tg))}
+function ringSvg(fr){
+  return '<svg viewBox="0 0 200 200" aria-hidden="true">'+RING.map(function(q,i){
+    var k=q[0], a=q[1], b=q[2], f=fr[i];
+    return '<path class="rt" data-k="'+k+'" d="'+ringArc(a,b)+'" fill="none" stroke="var(--'+k+')" stroke-opacity=".28" stroke-width="30" stroke-linecap="round"/>'+
+      (f>0?'<path class="rf" data-k="'+k+'" data-frac="'+(Math.round(f*1000)/1000)+'" d="'+ringArc(a,a+(b-a)*f)+'" fill="none" stroke="var(--'+k+')" stroke-width="14" stroke-linecap="round"/>':'');
+  }).join("")+'</svg>';
 }
 
 var sel = today();
@@ -1019,12 +968,16 @@ function canEdit(){return sampleOn||dbState==="off"||(dbState==="on"&&daysLoaded
 function barFit(){
   var m=$("main"), top=document.querySelector(".topbar"), tab=document.querySelector(".tabbar"); if(!m||!top)return;
   /* measured with the full header and the full sample banner, so the answer does not depend on the last one */
-  top.classList.remove("flow","tight"); document.body.classList.remove("tight"); $("range").classList.remove("vh");
+  top.classList.remove("flow","tight"); document.body.classList.remove("tight");
+  /* measured as the first screen, whose header is the tallest (it has the week strip): the answer is the same on every
+     screen, so the title keeps its place and size when the section changes */
+  var sh=$("shell"), cur=sh.getAttribute("data-cur"), other=cur!=="today", ti=$("title"), su=$("sub"), t0=ti.textContent, s0=su.textContent;
+  if(other){sh.setAttribute("data-cur","today");ti.textContent=SEC.today;su.textContent=SUB.today}
   var H=m.clientHeight, under=0;
   if(tab&&tab.offsetHeight){under=Math.max(0,m.getBoundingClientRect().bottom-tab.getBoundingClientRect().top)}
   var tight=H>0&&H-top.offsetHeight-under<H*0.4;
+  if(other){sh.setAttribute("data-cur",cur);ti.textContent=t0;su.textContent=s0}
   top.classList.toggle("flow",tight); top.classList.toggle("tight",tight); document.body.classList.toggle("tight",tight);
-  $("range").classList.toggle("vh",tight);      /* the date range stays for screen readers */
 }
 /* Text that must not break inside a word or a number (the big protein figure, tile titles and values, section names):
    the size steps down until the longest word fits its box. */
@@ -1041,11 +994,46 @@ function stripFit(){
   var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
   wk.classList.toggle("one",rem*0.8125*2.7>wk.clientWidth/7);
 }
+/* The number in the ring has to sit inside the hole, which is round: the size steps down until the corners of the
+   number and of the line under it are inside the inner edge of the tracks (radius 63 of 100). */
+function ringFit(){
+  document.querySelectorAll(".ring-c b").forEach(function(b){
+    b.style.fontSize="";
+    var ring=b.closest(".ring"), sp=b.nextElementSibling; if(!ring||!ring.clientWidth)return;
+    var g=ring.getBoundingClientRect(), R=g.width*0.315-1, cx=g.left+g.width/2, cy=g.top+g.height/2;
+    function far(){var m=0;[b,sp].forEach(function(el,i){if(!el)return;var r=document.createRange();r.selectNodeContents(el);var q=r.getBoundingClientRect();if(!q.width)return;
+      /* the box of a line of text is taller than its digits: the outer edge is taken a little inside it */
+      var y=i?q.bottom-q.height*0.2:q.top+q.height*0.2;m=Math.max(m,Math.hypot(q.left-cx,y-cy),Math.hypot(q.right-cx,y-cy))});return m}
+    var s=parseFloat(getComputedStyle(b).fontSize)||20, n=0;
+    while(far()>R&&s>13&&n++<60){s-=1;b.style.fontSize=s+"px"}
+  });
+}
+/* The four tab names are one size. Where they do not fit at full size the tabs first give up their side padding
+   (.packed), then the size steps down for all four together; a word still too wide at the smallest size may break. */
+function tabFit(){
+  var bar=document.querySelector(".tabbar"); if(!bar||!bar.clientWidth)return;
+  var sp=[].slice.call(bar.querySelectorAll(".tab span"));
+  bar.classList.remove("packed"); sp.forEach(function(el){el.style.fontSize="";el.classList.remove("brk")});
+  var over=function(){return bar.scrollWidth>bar.clientWidth+1||sp.some(function(el){return el.scrollWidth>el.clientWidth+1})};
+  if(!over())return;
+  bar.classList.add("packed");
+  var s=parseFloat(getComputedStyle(sp[0]).fontSize)||13, n=0;
+  while(over()&&s>9&&n++<60){s=Math.max(9,s-1);sp.forEach(function(el){el.style.fontSize=s+"px"})}
+  sp.forEach(function(el){if(el.scrollWidth>el.clientWidth+1)el.classList.add("brk")});
+}
+/* a ticked supplement whose text runs past four lines beside its stepper: the stepper moves under the text */
+function suppFit(){
+  document.querySelectorAll(".supp.taken").forEach(function(r){
+    r.classList.remove("drop"); var i=r.querySelector(".info"); if(!i||!i.clientWidth)return;
+    if(i.offsetHeight>(parseFloat(getComputedStyle(i).fontSize)||15)*1.3*4.6)r.classList.add("drop");
+  });
+}
 function fitAll(){
   try{
     stripFit();
-    document.querySelectorAll(".ptile .pv,.t-val,.t-title,.tab span,.side-item span").forEach(function(el){if(el.clientWidth)fitWords(el,el.closest(".tab,.side-item")?9:13)});
+    document.querySelectorAll(".big-num,.t-val,.t-title,.side-item span").forEach(function(el){if(el.clientWidth)fitWords(el,el.closest(".side-item")?9:13)});
   }catch(_){}
+  [ringFit,tabFit,suppFit].forEach(function(f){try{f()}catch(_){}});
 }
 window.addEventListener("resize",function(){fitAll();barFit()});
 /* text size changed while the page is open (browser zoom, a larger system font): the header changes height, so fit again */
@@ -1065,6 +1053,8 @@ function render(){
   renderNow();
   if(keep&&!$("main").contains(document.activeElement)){
     var again=$("main").querySelector(keep);
+    /* a supplement whose last serving was just removed has no stepper any more: focus goes to its check circle */
+    if(!again&&keep.indexOf("[data-supp=")===0)again=$("main").querySelector(keep.slice(0,keep.indexOf("]")+1));
     /* a stepper button that has just reached its limit is disabled: focus moves to the other button of the pair */
     if(again&&again.disabled&&again.parentNode)again=again.parentNode.querySelector("button:not([disabled])");
     if(again&&!again.disabled){try{again.focus({preventScroll:true})}catch(_){}}
@@ -1089,65 +1079,77 @@ function renderNow(){
     h+='<button type="button" class="day'+(d===sel?" sel":"")+(d===td?" is-today":"")+(d>td?" future":"")+'" data-day="'+d+'"'+
        (d===sel?' aria-current="date"':'')+' aria-label="'+WD[i]+" "+dt.getDate()+" "+MON[dt.getMonth()]+", "+eK(t.kcal)+((t.any&&T.kcal&&lv[1])?", "+lv[1]:"")+(gym?", gym day":"")+'">'+
        '<span class="wd" data-s="'+WD[i].charAt(0)+'">'+WD[i].toUpperCase()+'</span><span class="dn">'+dt.getDate()+'</span>'+
-       '<span class="meter"><i class="'+lv[0]+'" style="width:'+pct+'%"></i></span>'+
+       '<span class="meter"><i'+(plainDay?' class="plain"':'')+' style="width:'+pct+'%"></i></span>'+
        '<span class="gym'+(gym?" on":"")+'"></span></button>';
   }
   $("week").innerHTML=h;
 
   /* selected day */
-  var sd=parse(sel), si=(sd.getDay()+6)%7;
-  $("h-day").textContent=(sel===td?"Today, ":"")+WD[si]+" "+sd.getDate()+" "+MON[sd.getMonth()];
-  $("day-tag").textContent=((cfg.gymDays||[]).indexOf(sd.getDay())>=0)?"Gym day":"Rest day";
-  var t=dayTotals(sel), left=T.kcal-t.kcal, over=left<0;
+  var sd=parse(sel), si=(sd.getDay()+6)%7, dayName=(sel===td?"Today, ":"")+WD[si]+" "+sd.getDate()+" "+MON[sd.getMonth()];
+  $("h-day").textContent=dayName; SUB.today=dayName;
+  var dayKind=((cfg.gymDays||[]).indexOf(sd.getDay())>=0)?"Gym day":"Rest day";
+  var t=dayTotals(sel);
   /* ed: what was logged beside the target, with no "left" or "over". No readable target: only what was logged. */
-  var ed=edGate(), lo=logOnly();
-  function line(lbl,v,tg,unit){
-    var has=num(tg)>0, d=Math.round(tg-v), ov=has&&!ed&&d<0;
-    return '<div class="ln'+(ov?" over":"")+'"><div class="cap"><span>'+lbl+'</span><b>'+(!has?r0(v)+unit+" logged":ed?r0(v)+" of "+r0(tg)+unit:r0(Math.abs(d))+unit+(ov?" over":" left"))+'</b></div>'+
-      '<div class="bar" role="img" aria-label="'+lbl+": "+r0(v)+(has?" of "+r0(tg):unit+" logged")+'"><i style="width:'+Math.min(100,tg?v/tg*100:0)+'%"></i></div></div>';
-  }
-  var md=mood(t,T,sel,td);md.line=pet(md.line);
-  var pPlain=ed||!(num(T.p)>0), pLeft=Math.round(T.p-t.p), pHit=!pPlain&&pLeft<=0;
+  var ed=edGate(), lo=logOnly(), hasK=num(T.kcal)>0, kLeft=eShow(T.kcal)-eShow(t.kcal);
+  var MAC=[["p","Protein",t.p,T.p],["c","Carbs",t.c,T.c],["f","Fats",t.f,T.f]];
+  var legend=MAC.map(function(q){
+    var has=num(q[3])>0, ov=has&&!ed&&Math.round(q[2])>Math.round(q[3]);
+    return '<div class="lg'+(ov?" over":"")+'"><i style="--k:var(--'+q[0]+')"></i><span class="ln">'+q[1]+'</span><span class="lv"><b>'+r0(q[2])+'</b>'+(has?'/'+r0(q[3])+' g'+(ov?' <span class="nw">· <span class="ov">over</span></span>':''):' g logged')+'</span></div>';
+  }).join("");
+  var centre=!hasK?[e0(t.kcal),eU()+" logged"]:ed?[e0(t.kcal),"of "+eK(T.kcal)]:kLeft<0?[nf(-kLeft,0),eU()+" over"]:[nf(kLeft,0),eU()+" left"];
+  var ringSay=(hasK&&!ed?centre[0]+" "+centre[1]+". ":"")+(eU()==="kJ"?"Energy":"Calories")+": "+e0(t.kcal)+(hasK?" of "+eK(T.kcal):" "+eU()+" logged")+". "+
+    MAC.map(function(q){return q[1]+": "+r0(q[2])+(num(q[3])>0?" of "+r0(q[3])+" g":" g logged")}).join(". ")+".";
   var sAll=suppList().filter(function(x){return !x.weekly}), sDay=(days[sel]&&days[sel].supps)||{}, sDone=sAll.filter(function(x){return num(sDay[x.id])>0}).length;
-  $("day-tag").textContent=$("day-tag").textContent+(t.any?" · "+eK(t.kcal):"");
+  /* ed: what was taken, never what is left */
+  var stackLine=sAll.length?(sDone>=sAll.length?"Stack done":ed?sDone+" of "+sAll.length+" in the stack taken":(sAll.length-sDone)+" of "+sAll.length+" in the stack to go"):"";
   $("totals").innerHTML=
-    '<div class="hero-row"><div class="ptile'+(pHit?" hit":"")+'"><div class="pl">'+(pHit?CHECK_SVG:"")+'<span>'+(pPlain?"Protein":pHit?"Protein hit":"Protein left")+'</span></div>'+
-    '<div class="pv">'+r0((pHit||pPlain)?t.p:Math.max(0,pLeft))+' g</div><div class="po">'+(num(T.p)>0?((pHit||pPlain)?"of ":r0(t.p)+" of ")+r0(T.p)+' g':"logged")+'</div><div class="grow"></div>'+
-    '<div class="bar"><i style="width:'+Math.min(100,T.p?t.p/T.p*100:0)+'%"></i></div>'+
-    '<div class="ps">'+(sAll.length?(sDone>=sAll.length?"Stack done":(sAll.length-sDone)+" in the stack to go"):"&nbsp;")+'</div></div>'+
-    '<div class="card lines">'+line(eU()==="kJ"?"kJ":"Kcal",eShow(t.kcal),eShow(T.kcal),"")+line("Carbs",t.c,T.c," g")+line("Fat",t.f,T.f," g")+'</div></div>'+
-    ((lo&&num(T.kcal)>0)?'<p class="group-note">'+CLINIC+'</p>':'')+
-    (cfg.macrosBad?'<p class="group-note">'+MACROS_BAD+'</p>':'')+
-    '<div class="card say"><div class="chonk">'+chonkSvg(md.m,md.f)+'</div><div class="line">'+esc(md.line)+'</div></div>';
+    '<div class="card"><div class="hero"><div class="leg">'+legend+'</div>'+
+    '<div class="ring" role="img" aria-label="'+esc(ringSay)+'">'+ringSvg(MAC.map(function(q){return ringFrac(q[2],q[3])}))+
+    '<div class="ring-c" aria-hidden="true"><b>'+centre[0]+'</b><span>'+esc(centre[1])+'</span></div></div></div>'+
+    '<div class="coach"><b class="line">'+esc(statusLine(t,T,sel,td))+'</b><span class="s"><span id="day-tag">'+dayKind+(t.any?" · "+eK(t.kcal):"")+'</span>'+(stackLine?" · "+stackLine:"")+'</span></div></div>'+
+    ((lo&&hasK)?'<p class="group-note">'+CLINIC+'</p>':'')+
+    (cfg.macrosBad?'<p class="group-note">'+MACROS_BAD+'</p>':'');
 
   /* supplements */
-  var s=(days[sel]&&days[sel].supps)||{}, ok=canEdit(), out="", done=0, total=0, slotIds={};
+  var s=(days[sel]&&days[sel].supps)||{}, sNut=(days[sel]&&days[sel].nut)||{}, ok=canEdit(), out="", done=0, total=0, slotIds={}, segOn=[], weekly=[], sKcal=0, sProt=0;
+  var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>', PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+  /* A row starts with a check circle. Not taken: the circle is the button that adds one. Taken: the circle is ticked and
+     a small stepper beside the name removes one or adds another serving. */
   function suppRow(x){
-    var n=num(s[x.id]); if(!x.weekly){total++; if(n>0)done++}
+    var n=num(s[x.id]); if(!x.weekly){total++; segOn.push(n>0); if(n>0)done++}else weekly.push(x);
+    if(n>0){var q=sNut[x.id]||x;sKcal+=n*num(q.kcal);sProt+=n*num(q.p)}
     var bits=[esc(x.dose)];
     if(num(x.kcal)>0)bits.push(eK(num(x.kcal)));
     if(num(x.p)>=1)bits.push(r1(num(x.p))+" g protein");
     if(x.weekly)bits.push(weekCount(x.id)+" of "+num(x.weekly)+" this week");
-    return '<div class="supp'+(n>0?" taken":"")+'"><div class="info"><div class="n">'+esc(x.name)+'</div><div class="d">'+bits.join(" · ")+'</div></div>'+
-      '<div class="stepper"><button type="button" data-supp="'+esc(x.id)+'" data-delta="-1" aria-label="Remove one '+esc(x.name)+'"'+((!ok||n<=0)?" disabled":"")+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>'+
-      '<span class="count" aria-live="polite">'+n+'</span>'+
-      '<button type="button" class="plus" data-supp="'+esc(x.id)+'" data-delta="1" aria-label="Add one '+esc(x.name)+'"'+((!ok||n>=9)?" disabled":"")+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>';
+    return '<div class="supp'+(n>0?" taken":"")+'">'+
+      (n>0?'<span class="ck on" aria-hidden="true"><i>'+CHECK_SVG+'</i></span>':
+        '<button type="button" class="ck" data-supp="'+esc(x.id)+'" data-delta="1" aria-label="Add one '+esc(x.name)+'"'+(!ok?" disabled":"")+'><i>'+CHECK_SVG+'</i></button>')+
+      '<div class="info"><div class="n">'+(n>0?'<span class="vh">Taken: </span>':'')+esc(x.name)+'</div><div class="d">'+bits.join(" · ")+'</div></div>'+
+      (n>0?'<div class="stepper"><button type="button" data-supp="'+esc(x.id)+'" data-delta="-1" aria-label="Remove one '+esc(x.name)+'"'+(!ok?" disabled":"")+'>'+MINUS+'</button>'+
+        '<span class="count" aria-live="polite">'+n+'</span>'+
+        '<button type="button" class="plus" data-supp="'+esc(x.id)+'" data-delta="1" aria-label="Add one '+esc(x.name)+'"'+((!ok||n>=9)?" disabled":"")+'>'+PLUS+'</button></div>':'')+'</div>';
   }
   (cfg.slots||[]).forEach(function(sl){
     if(slotIds[sl.id])return; slotIds[sl.id]=1;
     var items=suppList().filter(function(x){return x.slot===sl.id});
     if(!items.length)return;
-    out+='<div class="slot"><div class="slot-name"><span>'+esc(sl.label)+'</span><span>'+esc(fmtTime(sl.time))+'</span></div>'+items.map(suppRow).join("")+'</div>';
+    out+='<div class="slot"><div class="slot-name"><span>'+esc(sl.label)+'</span><span>'+esc(fmtTime(sl.time))+'</span></div><div class="card list">'+items.map(suppRow).join("")+'</div></div>';
   });
   /* a supplement whose slot is not in the list is counted in the totals, so it has to be listed and tappable too */
   var loose=suppList().filter(function(x){return !slotIds[x.slot]});
-  if(loose.length)out+='<div class="slot"><div class="slot-name"><span>Any time</span><span></span></div>'+loose.map(suppRow).join("")+'</div>';
-  if(!out)out='<div class="empty"><b>No supplements yet</b>Tell your assistant what you take, for example "Add creatine to my stack, 3 g every morning". A photo of the label works best.</div>';
+  if(loose.length)out+='<div class="slot"><div class="slot-name"><span>Any time</span><span></span></div><div class="card list">'+loose.map(suppRow).join("")+'</div></div>';
+  if(!out)out='<div class="card list"><div class="empty"><b>No supplements yet</b>Tell your assistant what you take, for example "Add creatine to my stack, 3 g every morning". A photo of the label works best.</div></div>';
   $("supps").innerHTML=out;
   $("supp-count").textContent=total?done+" of "+total+" taken":"";
+  SUB.stack=total?done+" of "+total+(sel===td?" today":" taken"):"";
   var allDone=total>0&&done>=total;
-  $("stack-hero").innerHTML=total?'<div class="stile'+(allDone?" done":"")+'"><div class="ck">'+(allDone?CHECK_SVG:done)+'</div><div class="sx"><div class="st">'+(allDone?"Stack done":(total-done)+" to go")+'</div>'+
-    '<div class="ss">'+done+" of "+total+" taken"+(sel===td?" today":"")+'</div>'+(allDone?"":'<div class="bar"><i style="width:'+(done/total*100)+'%"></i></div>')+'</div></div>':"";
+  /* the progress card: one segment for each supplement due on the day, then the count of each weekly item */
+  $("stack-hero").innerHTML=(total||weekly.length)?'<div class="card stack-card'+(allDone?" done":"")+'"><div class="card-head"><span class="h">'+(sel===td?"Today's stack":"Stack for "+WD[si]+" "+sd.getDate()+" "+MON[sd.getMonth()])+'</span>'+
+    '<span>'+((sKcal>0||sProt>=0.05)?"+"+eK(sKcal)+" · "+r1(sProt)+" g protein":"")+'</span></div>'+
+    (total?'<div class="segs" role="img" aria-label="'+done+" of "+total+' taken">'+segOn.map(function(on){return '<i'+(on?' class="on"':'')+'></i>'}).join("")+'</div>'+
+      '<div class="stack-s">'+(allDone?"Stack done · ":ed?"":(total-done)+" to go · ")+done+" of "+total+" taken"+(sel===td?" today":"")+'</div>':'')+
+    weekly.map(function(x){return '<div class="wk"><span>Weekly · '+esc(x.name)+'</span><b>'+weekCount(x.id)+" of "+num(x.weekly)+'</b></div>'}).join("")+'</div>':"";
 
   /* next up (today only) */
   var nx="";
@@ -1164,13 +1166,13 @@ function renderNow(){
     if(slot){
       var mm=/^(\d{1,2}):(\d{2})$/.exec(slot.time), due=mm&&rel(nowMin)>=rel(+mm[1]*60+ +mm[2]);
       nx='<div class="next'+(due?" due":"")+'"><span class="dot"></span><div><div class="t">'+pend.map(function(x){return esc(x.name)}).join(", ")+'</div>'+
-         '<div class="s">'+(due?pet("Chonk says now"):"Up next")+' · '+esc(slot.label)+', '+esc(fmtTime(slot.time))+'</div></div></div>';
+         '<div class="s">'+(due?"Due now":"Up next")+' · '+esc(slot.label)+', '+esc(fmtTime(slot.time))+'</div></div></div>';
     }else if(total){
-      nx='<div class="next"><span class="dot"></span><div><div class="t">Stack complete</div><div class="s">'+esc(pet("Chonk approves."))+' Nothing else is due today.</div></div></div>';
+      nx='<div class="next"><span class="dot"></span><div><div class="t">Stack complete</div><div class="s">Nothing else is due today.</div></div></div>';
     }
   }
   var Eb=energy();
-  if(sel===td&&Eb.ready&&Eb.due&&!lo&&num(T.kcal)>0)nx='<button type="button" class="next" data-go="profile" style="width:100%;text-align:left"><span class="dot" style="background:var(--brand)"></span><span><span class="t" style="display:block">Weekly check-in is ready</span><span class="s">Review your new targets in '+esc(SEC.profile)+'.</span></span></button>'+nx;
+  if(sel===td&&Eb.ready&&Eb.due&&!lo&&num(T.kcal)>0)nx='<button type="button" class="next" data-go="profile" style="width:100%;text-align:left"><span class="dot"></span><span><span class="t" style="display:block">Weekly check-in is ready</span><span class="s">Review your new targets in '+esc(SEC.profile)+'.</span></span></button>'+nx;
   if(Eb.below&&num(T.kcal)>0)nx='<button type="button" class="next due" data-go="profile" style="width:100%;text-align:left"><span class="dot"></span><span><span class="t" style="display:block">'+(Eb.bmr!=null?"Your calorie target is below your resting burn":"Your calorie target is very low")+'</span><span class="s">'+
     (Eb.bmr!=null?"The target is "+eK(T.kcal)+" and your body uses about "+eK(Eb.bmr)+" at rest. "+(Eb.plan?"Raise it in "+esc(SEC.profile)+".":"Tell your assistant: check my Chonk targets."):"The saved target is "+eK(T.kcal)+" a day. Tell your assistant: check my Chonk targets.")+'</span></span></button>'+nx;
   $("next").innerHTML=nx;
@@ -1208,7 +1210,7 @@ function renderNow(){
   ms.forEach(function(m){
     var items=(Array.isArray(m.items)?m.items:[]).filter(isObj);
     mh+='<div class="meal"><div class="meal-top"><div class="n">'+esc(m.name||"Meal")+'</div><div class="k">'+(m.bad?'<small>Not counted</small>':e0(num(m.kcal))+' <small>'+eU()+'</small>')+'</div></div>'+
-      '<div class="m">'+(KINDS[m.type]?'<span class="kind">'+KINDS[m.type]+'</span>':'')+(fmtTime(m.time)?esc(fmtTime(m.time))+' · ':'')+'<b class="p">P '+r0(num(m.p))+'</b> · <b class="c">C '+r0(num(m.c))+'</b> · <b class="f">F '+r0(num(m.f))+'</b></div>';
+      '<div class="m">'+(fmtTime(m.time)?esc(fmtTime(m.time))+' · ':'')+(KINDS[m.type]?'<span class="kind">'+KINDS[m.type]+'</span> · ':'')+'<b class="p">P '+r0(num(m.p))+'</b> · <b class="c">C '+r0(num(m.c))+'</b> · <b class="f">F '+r0(num(m.f))+'</b></div>';
     if(items.length){
       mh+='<ul>'+items.map(function(it){return '<li><span>'+esc(txt(it.name,80)||"Item")+(txt(it.qty,40)?' · '+esc(txt(it.qty,40)):'')+'</span><span>'+eK(lim(it.kcal,0,MEAL_MAX))+'</span></li>'}).join("")+'</ul>';
     }
@@ -1217,9 +1219,10 @@ function renderNow(){
     mh+='</div>';
   });
   if(!ms.length){
-    mh='<div class="empty"><b>'+(sel===td?"Nothing logged yet":"Nothing logged")+'</b>Send your assistant a photo or a description of anything you eat or drink: meals, snacks, drinks, desserts. Your assistant works out the macros and '+esc(PET)+' gets rounder.</div>';
+    mh='<div class="empty"><b>'+(sel===td?"Nothing logged yet":"Nothing logged")+'</b>Send your assistant a photo or a description of anything you eat or drink: meals, snacks, drinks, desserts. Your assistant works out the macros and the day fills in here.</div>';
   }
   $("meals").innerHTML=mh;
+  $("h-meals").textContent=sel===td?"Eaten today":"Eaten on "+WD[si]+" "+sd.getDate()+" "+MON[sd.getMonth()];
   $("meal-count").textContent=ms.length?ms.length+(ms.length===1?" entry":" entries"):"";
 
   /* week numbers */
@@ -1229,15 +1232,19 @@ function renderNow(){
   /* profile: personal numbers, the goal, and how the targets are built */
   var P=cfg.person||{}, E=energy(), ws=weightSeries(), w=E.w, hc=num(P.heightCm), yrs=ageOn(td), wu=wU(), setUp=num(T.kcal)>0;
   function row(k,v,cls){return '<div class="row'+(cls?" "+cls:"")+'"><span class="k">'+esc(k)+'</span><span class="v">'+v+'</span></div>'}
-  function group(title,tag,rows,note){return '<section><div class="sec-head"><h2>'+esc(title)+'</h2><span>'+esc(tag||"")+'</span></div><div class="card list">'+rows.join("")+'</div>'+(note?'<p class="group-note">'+esc(note)+'</p>':'')+'</section>'}
-  var body=[], goal=[], tg=[], en=[], ci=[];
-  if(ws){var ld=parse(ws.last);body.push(row("Scale weight","<b>"+w1(ws.lastKg)+"</b> "+wu+" · "+ld.getDate()+" "+MON[ld.getMonth()]));body.push(row("Trend weight","<b>"+w1(ws.now)+"</b> "+wu+" · "+ws.count+(ws.count===1?" weigh-in":" weigh-ins")))}
-  else if(w)body.push(row("Weight","<b>"+w1(w)+"</b> "+wu+" · no weigh-ins yet"));
+  function group(title,tag,rows,note){return '<section aria-label="'+esc(title)+'"><div class="sec-head"><h2>'+esc(title)+'</h2><span>'+esc(tag||"")+'</span></div><div class="card list">'+rows.join("")+'</div>'+(note?'<p class="group-note">'+esc(note)+'</p>':'')+'</section>'}
+  var body=[], goal=[], en=[], ci=[];
+  /* two tiles at the top: the last scale weight and the height */
+  function ptile(k,v,unit,sub){return '<div class="card tile"><span class="t-title">'+esc(k)+'</span><span class="t-val">'+v+(unit?' <small>'+esc(unit)+'</small>':'')+'</span><span class="t-sub">'+esc(sub)+'</span></div>'}
+  var pt=[];
+  if(ws){var ld=parse(ws.last);pt.push(ptile("Weight",w1(ws.lastKg),wu,"Scale · "+ld.getDate()+" "+MON[ld.getMonth()]));body.push(row("Trend weight","<b>"+w1(ws.now)+"</b> "+wu+" · "+ws.count+(ws.count===1?" weigh-in":" weigh-ins")))}
+  else if(w)pt.push(ptile("Weight",w1(w),wu,"No weigh-ins yet"));
   var leftOut=(ws&&ws.outLast&&ws.outLast>=addDays(td,-21))?ws.outLast:null, wOutNote="";
   if(leftOut){var od=parse(leftOut), odl=od.getDate()+" "+MON[od.getMonth()];
     body.push(row("Left out","<b>"+w1(weights[leftOut])+"</b> "+wu+" · "+odl));
     wOutNote="The weigh-in of "+w1(weights[leftOut])+" "+wu+" on "+odl+" is more than 10% away from your trend, so it is not counted. If it is a typing slip, log that day again. If it is right, it counts once two more weigh-ins agree with it.";}
-  if(hc)body.push(row("Height",cfg.units?(U().h==="ft"?"<b>"+esc(ftIn(hc))+"</b>":"<b>"+r0(hc)+"</b> cm"):(P.heightLabel&&!/cm/i.test(P.heightLabel)?"<b>"+esc(P.heightLabel)+"</b> · "+r0(hc)+" cm":"<b>"+r0(hc)+"</b> cm")));
+  if(hc){var hFt=cfg.units?U().h==="ft":!!(P.heightLabel&&!/cm/i.test(P.heightLabel));
+    pt.push(hFt?ptile("Height",esc(cfg.units?ftIn(hc):P.heightLabel),"",r0(hc)+" cm"):ptile("Height",r0(hc),"cm",""))}
   /* a weigh-in left out of the trend in the last three weeks is shown, with what to do about it */
   var bornOff=bornBad();
   if(yrs!=null)body.push(row("Age","<b>"+yrs+"</b> years"));
@@ -1268,10 +1275,17 @@ function renderNow(){
   goal.push(row("Day starts","<b>"+esc(fmtTime(String(num(cfg.dayStartHour))+":00"))+"</b>"));
   if(cfg.timezone)goal.push(row("Time zone","<b>"+esc(String(cfg.timezone).replace(/_/g," "))+"</b>"));
   var perW=wu==="lb"?" g per lb":" g per kg";
-  tg.push(row(eU()==="kJ"?"Energy":"Calories","<b>"+e0(T.kcal)+"</b> "+eU()+(E.below?(E.bmr!=null?" · below your resting burn":" · very low"):"")));
-  tg.push(row("Protein","<b>"+r0(T.p)+"</b> g"+(w?" · "+r1(T.p/wOut(w))+perW:"")));
-  tg.push(row("Carbs","<b>"+r0(T.c)+"</b> g"));
-  tg.push(row("Fat","<b>"+r0(T.f)+"</b> g"+(w?" · "+r1(T.f/wOut(w))+perW:"")));
+  /* Daily targets: the calories, one bar split by each macro's share of them, and the grams */
+  var mk=[["p",4*num(T.p),"protein"],["c",4*num(T.c),"carbs"],["f",9*num(T.f),"fats"]], mkSum=mk[0][1]+mk[1][1]+mk[2][1];
+  var tgNote=[lo?CLINIC:"",cfg.macrosBad?MACROS_BAD:""].filter(Boolean).join(" ");
+  var tgCard='<section aria-labelledby="h-tg"><div class="card"><div class="card-head"><h2 id="h-tg">Daily targets</h2><span>'+(lo?"Log only":"")+'</span></div>'+
+    '<div class="big-num">'+e0(T.kcal)+' <small>'+eU()+'</small></div>'+
+    (mkSum>0?'<div class="mbar" role="img" aria-label="Share of '+(eU()==="kJ"?"energy":"calories")+": "+mk.map(function(q){return q[2]+" "+Math.round(q[1]/mkSum*100)+"%"}).join(", ")+'">'+
+      mk.map(function(q){return q[1]>0?'<i style="flex:'+q[1]+' 1 0;background:var(--'+q[0]+')"></i>':''}).join("")+'</div>':'')+
+    '<div class="mrow"><span><b>'+r0(T.p)+' g</b> protein</span><span><b>'+r0(T.c)+' g</b> carbs</span><span><b>'+r0(T.f)+' g</b> fats</span></div>'+
+    (w?'<p class="tg-s">Protein '+r1(T.p/wOut(w))+perW+' · Fats '+r1(T.f/wOut(w))+perW+'</p>':'')+
+    (E.below?'<p class="tg-s warn">'+(E.bmr!=null?"This target is below your resting burn.":"This target is very low.")+'</p>':'')+
+    '</div>'+(tgNote?'<p class="group-note">'+esc(tgNote)+'</p>':'')+'</section>';
   if(E.bmr!=null)en.push(row("Resting burn","<b>"+e0(E.bmr)+"</b> "+eU()));
   if(E.formula!=null)en.push(row("Formula estimate","<b>"+e0(E.formula)+"</b> "+eU()+" · × "+E.act));
   en.push(row("Measured, last 21 days",E.measured!=null?"<b>"+e0(E.measured)+"</b> "+eU()+(E.from?" · from the last "+(E.span+1)+" days":""):"Needs more data"));
@@ -1304,13 +1318,17 @@ function renderNow(){
     if(E.plan&&E.floored)st2+=" The proposal was raised to your resting burn ("+eK(E.bmr)+"). Chonk never sets a target below it.";
     ci.push('<div class="row stack"><span class="v" style="text-align:left">'+esc(st2)+'</span>'+(E.fix?'<span class="acts"><button type="button" class="btn-primary" data-checkin="accept">Raise Target Now</button></span>':E.ready&&E.due?'<span class="acts"><button type="button" class="btn-primary" data-checkin="accept">Accept New Targets</button><button type="button" class="btn-quiet" data-checkin="skip">Skip This Week</button></span>':'')+'</div>');
   }
+  var tilesHtml=pt.length?'<div class="tiles ptiles">'+pt.join("")+'</div>':"";
+  SUB.profile=!setUp?"":lo?"Log only":(blocked||clash)?"Hold my weight":goalLabel();
   if(setUp){
-    $("profile-a").innerHTML=(body.length?group("Body","",body,bodyNote):"")+group("Goal","",goal,goalNote||(lo?"Log-only mode: no gain or loss rate. "+CLINIC:""));
-    $("profile-b").innerHTML=group("Weekly Check-In",(lo||E.since==null)?"":"Last: "+E.since+(E.since===1?" day ago":" days ago"),ci)+group("Daily Targets",lo?"Log only":"",tg,[lo?CLINIC:"",cfg.macrosBad?MACROS_BAD:""].filter(Boolean).join(" "))+group("Maintenance",Math.round(E.conf*100)+"% measured",en,enNote);
+    $("profile-top").innerHTML=tilesHtml+tgCard;
+    $("profile-a").innerHTML=group("Goal","",goal,goalNote||(lo?"Log-only mode: no gain or loss rate. "+CLINIC:""))+(body.length?group("Body","",body,bodyNote):bodyNote?'<p class="group-note">'+esc(bodyNote)+'</p>':"");
+    $("profile-b").innerHTML=group("Weekly Check-In",(lo||E.since==null)?"":"Last: "+E.since+(E.since===1?" day ago":" days ago"),ci)+group("Maintenance",Math.round(E.conf*100)+"% measured",en,enNote);
   }else{
     /* nothing to adjust until setup has saved targets, or while the saved ones cannot be read */
     ciShown=null;
-    $("profile-a").innerHTML=(body.length?group("Body","",body,bodyNote):"")+'<section><div class="sec-head"><h2>Targets</h2><span></span></div><div class="card list"><div class="empty">'+(minorNow?
+    $("profile-top").innerHTML=tilesHtml;
+    $("profile-a").innerHTML=(body.length?group("Body","",body,bodyNote):bodyNote?'<p class="group-note">'+esc(bodyNote)+'</p>':"")+'<section aria-label="Targets"><div class="sec-head"><h2>Targets</h2><span></span></div><div class="card list"><div class="empty">'+(minorNow?
       '<b>Targets are for adults</b>The saved date of birth gives an age under 18, so Chonk shows no calorie targets, goal or check-in. How much to eat while growing is a question for a parent, a doctor or a dietitian. Meals and weigh-ins are still listed. If the date is wrong, tell your assistant: fix my date of birth.':targetsBad()?
       '<b>Targets need fixing</b>The saved calorie target can\'t be read, so the goal, daily targets and weekly check-in are not shown. Your meals and weigh-ins are still here. Tell your assistant: fix my Chonk targets.':
       '<b>Not set up yet</b>Goal, daily targets and the weekly check-in appear here after setup. Tell your assistant: set up Chonk.')+'</div></div></section>';
@@ -1321,7 +1339,7 @@ function renderNow(){
   if(curView==="profile")rulerInit();
 
   /* each of these draws its own part of the page: a fault in one must not blank the rest */
-  [function(){renderHome(td)},renderTrends,renderExplain,fitAll,barFit].forEach(function(f){try{f()}catch(_){}});
+  [function(){renderHome(td)},renderTrends,renderExplain,setSub,fitAll,barFit].forEach(function(f){try{f()}catch(_){}});
 
   var st=$("status"), msg="";
   if(sampleOn)msg="";
@@ -1334,6 +1352,10 @@ function renderNow(){
   if(st.textContent!==msg)st.textContent=msg;
   st.hidden=!msg; st.className="note"+((!sampleOn&&!notice&&(saveError||slow))?" warn":"");
 }
+
+/* the secondary line beside the title: the day on Fuel, the count on Stack, the range on Trends, the goal on Me */
+var SUB={today:"",stack:"",trends:"",profile:""};
+function setSub(){var el=$("sub"), v=SUB[curView]||"";if(el&&el.textContent!==v)el.textContent=v}
 
 /* weigh-ins: one per day, smoothed into a trend with an exponential average (each weigh-in that counts moves the trend 20% of the way) */
 var weights={}, wCache=null;
@@ -1577,7 +1599,19 @@ $("ruler").addEventListener("scroll",function(){
   var v=Math.round((R.min+this.scrollLeft/100)*10)/10; R.v=v; $("w-val").value=v.toFixed(1);
   clearTimeout(R.timer);R.timer=setTimeout(function(){rulerSet(R.v,true)},140);
 });
-$("ruler").addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowUp"?0.1:e.key==="ArrowLeft"||e.key==="ArrowDown"?-0.1:0;if(d){e.preventDefault();R.touched=true;rulerSet(R.v+d,false)}});
+/* arrows move a tenth, Page Up and Page Down a whole unit, Home and End go to the ends of the scale */
+$("ruler").addEventListener("keydown",function(e){
+  var k=e.key, d=k==="ArrowRight"||k==="ArrowUp"?0.1:k==="ArrowLeft"||k==="ArrowDown"?-0.1:k==="PageUp"?1:k==="PageDown"?-1:0;
+  var to=k==="Home"?R.min:k==="End"?R.max:d?R.v+d:null;
+  if(to!=null){e.preventDefault();R.touched=true;rulerSet(to,false)}
+});
+/* a mouse drags the scale, as a finger does */
+(function(){
+  var el=$("ruler"), d=null;
+  el.addEventListener("mousedown",function(e){if(e.button!==0)return;d={x:e.clientX,l:el.scrollLeft};el.classList.add("drag");e.preventDefault();try{el.focus({preventScroll:true})}catch(_){}});
+  window.addEventListener("mousemove",function(e){if(!d)return;R.lock=false;el.scrollLeft=d.l-(e.clientX-d.x)});
+  window.addEventListener("mouseup",function(){if(!d)return;d=null;el.classList.remove("drag")});
+})();
 $("w-minus").addEventListener("click",function(){R.touched=true;rulerSet(R.v-0.1,false)});
 $("w-plus").addEventListener("click",function(){R.touched=true;rulerSet(R.v+0.1,false)});
 /* typed entry: the ruler follows while typing, and the text is tidied when the field is left */
@@ -1684,42 +1718,73 @@ function totalsAny(date){return inWeek(date)?dayTotals(date):totalsFor(dayAny(da
 
 /* charts: one series and one axis each; dashed line is the target */
 function niceMax(v){var st=Math.pow(10,Math.floor(Math.log10(v/3))),n=v/3/st,k=n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10;return {step:k*st,max:Math.ceil(v/(k*st))*k*st}}
-function frame(W,H,PL,PR,PT,PB,target,maxV,tname){
+/* chart text follows the user's text size, up to 1.45 times: the paddings that hold the labels grow with it */
+function chartK(el){var k=1;try{k=Math.max(1,Math.min(1.45,(parseFloat(getComputedStyle(document.documentElement).fontSize)||16)/16))}catch(_){}
+  try{el.style.setProperty("--ck",String(k))}catch(_){}return k}
+function frame(W,H,PL,PR,PT,PB,target,maxV,k){
   var sc=niceMax(Math.max(target*1.12,maxV*1.05,1)), y=function(v){return PT+(H-PT-PB)*(1-v/sc.max)}, g="";
-  for(var v=0;v<=sc.max+1e-6;v+=sc.step){g+='<line class="grid" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(PL-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+r0(v)+'</text>'}
-  var ref=target?'<line class="ref" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(target)+'" y2="'+y(target)+'"/><text x="'+(W-PR)+'" y="'+(y(target)-5)+'" text-anchor="end">'+tname+' '+r0(target)+'</text>':"";
-  return {y:y,grid:g,ref:ref,max:sc.max};
+  for(var v=0;v<=sc.max+1e-6;v+=sc.step){g+='<line class="grid" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(PL-6)+'" y="'+(y(v)+4*k)+'" text-anchor="end">'+r0(v)+'</text>'}
+  return {y:y,grid:g,max:sc.max};
 }
-function drawCols(id,items,target,color,unit,empty){
-  var el=$(id), W=Math.max(260,el.clientWidth||320), H=170, PL=40, PR=6, PT=16, PB=22;
-  var maxV=Math.max.apply(null,items.map(function(i){return i.v}).concat([0]));
-  var f=frame(W,H,PL,PR,PT,PB,target,maxV,"Target"), band=(W-PL-PR)/items.length, bw=Math.min(24,band*0.6), out="";
-  items.forEach(function(it,i){
-    var cx=PL+band*(i+.5), y0=f.y(0), y1=f.y(it.v), h=y0-y1;
-    if(it.v>0){var r=Math.min(4,h,bw/2);out+='<path fill="'+color+'"'+(it.dim?' opacity=".32"':'')+' d="M'+(cx-bw/2)+' '+y0+'V'+(y1+r)+'q0-'+r+' '+r+'-'+r+'h'+(bw-2*r)+'q'+r+' 0 '+r+' '+r+'V'+y0+'z"/>';
-      if(it.on&&band>=26)out+='<text class="on" x="'+cx+'" y="'+(y1-5)+'" text-anchor="middle">'+r0(it.v)+'</text>'}
-    out+='<text'+(it.on?' class="on"':'')+' x="'+cx+'" y="'+(H-6)+'" text-anchor="middle">'+esc(it.label)+'</text>';
-    out+='<rect class="hit" x="'+(PL+band*i)+'" y="'+PT+'" width="'+band+'" height="'+(H-PT-PB)+'" data-tip="'+esc(it.tip)+'" data-x="'+cx+'" data-y="'+(it.v>0?y1:y0)+'"/>';
+/* The target's label ("2,600 target") goes at one end of its dashed line, above or below it: the place where the fewest
+   of the given points (the data line, or the tops of bars) fall inside its box. places: [x, anchor, -1 above | 1 below]. */
+function refLabel(target,ty,x0,x1,k,places,pts){
+  var text=r0(target)+" target", lw=text.length*6.3*k+6, lh=13*k, best=null;
+  places.forEach(function(c){
+    var l=c[1]==="end"?c[0]-lw:c[0], t=c[2]<0?ty-5-lh:ty+3, n=0;
+    pts.forEach(function(p){if(p[0]>=l-5&&p[0]<=l+lw+5&&p[1]>=t-4&&p[1]<=t+lh+4)n+=(p[2]||1)});
+    if(!best||n<best.n)best={n:n,c:c};
   });
-  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(empty.aria)+'">'+f.grid+out+f.ref+'</svg>'+(maxV>0?'':'<div class="none">'+esc(empty.text)+'</div>');
+  var c=best.c;
+  return '<line class="ref" x1="'+x0+'" x2="'+x1+'" y1="'+ty+'" y2="'+ty+'"/><text x="'+c[0]+'" y="'+(c[2]<0?ty-6:ty+3+10*k)+'" text-anchor="'+c[1]+'" class="tl">'+text+'</text>';
+}
+/* columns: rounded bars on a bare ground, the target as one dashed line with its number. The selected day is solid,
+   the other days lighter, and a day without a logged meal fainter still. */
+function drawCols(id,items,target,color,unit,empty){
+  var el=$(id), k=chartK(el), W=Math.max(260,el.clientWidth||320), PL=2, PR=2, PT=30*k, PB=24*k, H=136+PT+PB;
+  var maxV=Math.max.apply(null,items.map(function(i){return i.v}).concat([0]));
+  var sc=niceMax(Math.max(target*1.12,maxV*1.05,1)), Yv=function(v){return PT+(H-PT-PB)*(1-v/sc.max)};
+  var band=(W-PL-PR)/items.length, bw=Math.max(2,Math.min(28,band*0.66)), out="", anyOn=items.some(function(i){return i.on}), onAt=-1, tops=[];
+  items.forEach(function(it,i){
+    var cx=PL+band*(i+.5), y0=Yv(0), y1=Yv(it.v), h=Math.max(it.v>0?4:0,y0-y1);
+    if(it.on)onAt=i;
+    /* where the target's label must not sit: the top of each bar (both corners), and the number over the selected one */
+    if(it.v>0){tops.push([cx-bw/2,y0-h+3],[cx+bw/2,y0-h+3],[cx,y0-h+3]);if(it.on&&band>=26)tops.push([cx-14*k,y0-h-10*k,4],[cx+14*k,y0-h-10*k,4],[cx,y0-h-10*k,4])}
+    if(it.v>0){var r=Math.min(9,bw/2,h/2);out+='<rect class="col" x="'+(cx-bw/2)+'" y="'+(y0-h)+'" width="'+bw+'" height="'+h+'" rx="'+r+'" fill="'+color+'" fill-opacity="'+(it.dim?.35:(it.on||!anyOn)?1:.7)+'"/>';
+      if(it.on&&band>=26)out+='<text class="on" x="'+cx+'" y="'+(y0-h-6)+'" text-anchor="middle">'+r0(it.v)+'</text>'}
+    else out+='<rect x="'+(cx-bw/2)+'" y="'+(y0-3)+'" width="'+bw+'" height="3" rx="1.5" fill="'+color+'" fill-opacity=".25"/>';
+    out+='<text'+(it.on?' class="on"':'')+' x="'+cx+'" y="'+(H-6*k)+'" text-anchor="middle">'+esc(it.label)+'</text>';
+    out+='<rect class="hit" x="'+(PL+band*i)+'" y="'+PT+'" width="'+band+'" height="'+(H-PT-PB)+'" data-tip="'+esc(it.tip)+'" data-x="'+cx+'" data-y="'+(it.v>0?y0-h:y0)+'"/>';
+  });
+  /* the target's number sits above its line, at the end with fewer bars reaching it; on a tie, at the end away from the
+     selected day. A bar taller than the label's place counts too: every column under the label that rises past it. */
+  var right=onAt>=0&&onAt<items.length/2, ty=Yv(target);
+  items.forEach(function(it,i){if(it.v>0&&Yv(it.v)<ty-6-13*k){var cx=PL+band*(i+.5);tops.push([cx-bw/2,ty-6-6*k],[cx+bw/2,ty-6-6*k],[cx,ty-6-6*k])}});
+  /* nothing in the range: the message stands alone, without a target line under it */
+  var ref=(target&&maxV>0)?refLabel(target,ty,0,W,k,right?[[W,"end",-1],[0,"start",-1]]:[[0,"start",-1],[W,"end",-1]],tops):"";
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(empty.aria)+'">'+out+ref+'</svg>'+(maxV>0?'':'<div class="none">'+esc(empty.text)+'</div>');
 }
 function drawCurve(id,pts,target,color,months,empty){
-  var el=$(id), W=Math.max(260,el.clientWidth||320), H=170, PL=40, PR=6, PT=16, PB=22;
+  var el=$(id), k=chartK(el), W=Math.max(260,el.clientWidth||320), PL=40*k, PR=6, PT=16*k, PB=22*k, H=132+PT+PB;
   var maxV=Math.max.apply(null,pts.map(function(p){return p.v}).concat([0]));
-  var f=frame(W,H,PL,PR,PT,PB,target,maxV,"Target"), X=function(t){return PL+(W-PL-PR)*t}, out="", hits="";
-  months.forEach(function(m){out+='<text x="'+X(m.t)+'" y="'+(H-6)+'" text-anchor="middle">'+m.l+'</text>'});
+  var f=frame(W,H,PL,PR,PT,PB,target,maxV,k), X=function(t){return PL+(W-PL-PR)*t}, out="", hits="";
+  months.forEach(function(m){out+='<text x="'+X(m.t)+'" y="'+(H-6*k)+'" text-anchor="middle">'+m.l+'</text>'});
   var P=pts.map(function(p){return {x:X(p.t),y:f.y(p.v),b:p.b,tip:p.tip}}), runs=[], cur=[];
   P.forEach(function(p,i){if(i&&p.b-P[i-1].b>1){runs.push(cur);cur=[]}cur.push(p)}); if(cur.length)runs.push(cur);
   runs.forEach(function(r){
     if(r.length===1){out+='<circle cx="'+r[0].x+'" cy="'+r[0].y+'" r="4" fill="'+color+'"/>';return}
     var m=r.map(function(p,i){var a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)];return (b.y-a.y)/((b.x-a.x)||1)}), d="M"+r[0].x+" "+r[0].y;
     for(var i=0;i<r.length-1;i++){var dx=(r[i+1].x-r[i].x)/3;d+="C"+(r[i].x+dx)+" "+(r[i].y+m[i]*dx)+" "+(r[i+1].x-dx)+" "+(r[i+1].y-m[i+1]*dx)+" "+r[i+1].x+" "+r[i+1].y}
-    out+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    out+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   });
   if(P.length){var last=P[P.length-1];out+='<circle cx="'+last.x+'" cy="'+last.y+'" r="4" fill="'+color+'" stroke="var(--cell)" stroke-width="2"/>'}
   P.forEach(function(p,i){var l=i?(P[i-1].x+p.x)/2:PL, r=i<P.length-1?(p.x+P[i+1].x)/2:W-PR;
     hits+='<rect class="hit" x="'+l+'" y="'+PT+'" width="'+Math.max(1,r-l)+'" height="'+(H-PT-PB)+'" data-tip="'+esc(p.tip)+'" data-x="'+p.x+'" data-y="'+p.y+'" data-line="1" data-c="'+color+'"/>'});
-  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(empty.aria)+'">'+f.grid+f.ref+out+'<g class="hover"></g>'+hits+'</svg>'+(P.length?'':'<div class="none">'+esc(empty.text)+'</div>');
+  /* the target's label keeps clear of the data line: sampled along each stretch between two points */
+  var along=[];
+  P.forEach(function(p,i){along.push([p.x,p.y,i===P.length-1?6:1]);var q=P[i+1];if(q&&q.b-p.b<=1)for(var j=1;j<8;j++)along.push([p.x+(q.x-p.x)*j/8,p.y+(q.y-p.y)*j/8])});
+  var ref=(target&&P.length)?refLabel(target,f.y(target),PL,W-PR,k,[[W-PR,"end",-1],[PL+4,"start",-1],[W-PR,"end",1],[PL+4,"start",1]],along):"";
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(empty.aria)+'">'+f.grid+ref+out+'<g class="hover"></g>'+hits+'</svg>'+(P.length?'':'<div class="none">'+esc(empty.text)+'</div>');
 }
 var detail="kcal", range="week";
 var MONFULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -1731,13 +1796,14 @@ function mealsAny(date){return inWeek(date)?meals.filter(function(m){return m.da
 var CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var CHEV='<svg class="t-chev" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>';
 function tile(o){
-  var inner='<span class="t-title">'+esc(o.title)+'</span><span class="t-sub">'+esc(o.sub)+'</span><span class="t-mini">'+o.mini+'</span><span class="t-foot"><span class="t-val">'+esc(o.val)+' <small>'+esc(o.unit)+'</small></span>'+(o.detail?CHEV:'')+'</span>';
-  return o.detail?'<button type="button" class="card tile'+(detail===o.detail?" on":"")+'" data-detail-go="'+o.detail+'" aria-pressed="'+(detail===o.detail)+'">'+inner+'</button>':'<div class="card tile">'+inner+'</div>';
+  var inner='<span class="t-top"><span class="t-title">'+esc(o.title)+'</span><span class="t-sub">'+esc(o.sub)+'</span></span><span class="t-foot"><span class="t-val">'+esc(o.val)+' <small>'+esc(o.unit)+'</small></span>'+(o.detail?CHEV:'')+'</span><span class="t-mini">'+o.mini+'</span>';
+  var cls="card tile"+(o.span?" span":"");
+  return o.detail?'<button type="button" class="'+cls+(detail===o.detail?" on":"")+'" data-detail-go="'+o.detail+'" aria-pressed="'+(detail===o.detail)+'">'+inner+'</button>':'<div class="'+cls+'">'+inner+'</div>';
 }
 function miniBars(v,color){
   var W=140,H=52,n=v.length,band=W/n,bw=Math.max(2,Math.min(14,band-(n>10?1.5:4))),mx=Math.max.apply(null,v.concat([0])),o="";
   v.forEach(function(x,i){var h=mx?Math.max(x>0?3:0,x/mx*H):0,cx=band*(i+.5);
-    o+=x>0?'<rect x="'+(cx-bw/2)+'" y="'+(H-h)+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+color+'"/>':'<rect x="'+(cx-bw/2)+'" y="'+(H-2)+'" width="'+bw+'" height="2" rx="1" fill="var(--fill-strong)"/>'});
+    o+=x>0?'<rect x="'+(cx-bw/2)+'" y="'+(H-h)+'" width="'+bw+'" height="'+h+'" rx="'+Math.min(3,bw/2,h/2)+'" fill="'+color+'"/>':'<rect x="'+(cx-bw/2)+'" y="'+(H-2)+'" width="'+bw+'" height="2" rx="1" fill="var(--fill-strong)"/>'});
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>';
 }
 function miniLine(v,color){
@@ -1745,14 +1811,14 @@ function miniLine(v,color){
   if(!v.length)return '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+(H/2)+'" y2="'+(H/2)+'" stroke="var(--fill-strong)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/></svg>';
   var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),sp=(mx-mn)||1;
   var pt=v.map(function(x,i){return [v.length===1?W-P:P+(W-2*P)*i/(v.length-1),H-P-(H-2*P)*((x-mn)/sp)*(mx===mn?0:1)-(mx===mn?(H-2*P)/2:0)]});
-  var o=pt.length>1?'<polyline points="'+pt.map(function(q){return q[0]+","+q[1]}).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':"";
-  var show=pt.length<=8?pt:[pt[pt.length-1]];
-  show.forEach(function(q){o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="var(--cell)" stroke="'+color+'" stroke-width="2"/>'});
+  var o=pt.length>1?'<polyline points="'+pt.map(function(q){return q[0]+","+q[1]}).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':"";
+  var lastPt=pt[pt.length-1];
+  o+='<circle cx="'+lastPt[0]+'" cy="'+lastPt[1]+'" r="5" fill="'+color+'"/>';
   return '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+o+'</svg>';
 }
 function miniDots(flags,color){
   var c=10,g=4,o="";
-  flags.forEach(function(f,i){o+='<rect x="'+((i%10)*(c+g))+'" y="'+(Math.floor(i/10)*(c+g))+'" width="'+c+'" height="'+c+'" rx="2.5" fill="'+(f?color:"var(--fill-strong)")+'"/>'});
+  flags.forEach(function(f,i){o+='<rect x="'+((i%10)*(c+g))+'" y="'+(Math.floor(i/10)*(c+g))+'" width="'+c+'" height="'+c+'" rx="5" fill="'+(f?color:"var(--fill-strong)")+'"/>'});
   return '<svg viewBox="0 0 136 38" preserveAspectRatio="xMinYMax meet" aria-hidden="true">'+o+'</svg>';
 }
 document.addEventListener("click",function(e){
@@ -1767,28 +1833,28 @@ function weightTile(dates){
   var ws=weightSeries(), v=[];
   if(ws)dates.forEach(function(d){if(ws.trend[d]!=null)v.push(ws.trend[d])});
   if(v.length>40){var st=Math.ceil(v.length/40);v=v.filter(function(_,i){return i%st===0||i===v.length-1})}
-  return tile({title:"Weight",sub:"Trend",mini:miniLine(v.length>8?v:v,"var(--series-3)"),val:ws?w1(ws.now):"None",unit:ws?wU()+" trend":"yet",detail:"w"});
+  return tile({title:"Weight trend",sub:ws?ws.count+(ws.count===1?" weigh-in":" weigh-ins"):"",mini:miniLine(v,"var(--c)"),val:ws?w1(ws.now):"None",unit:ws?wU()+" trend":"yet",detail:"w",span:true});
 }
 function drawWeight(id,dates,range,label){
-  var el=$(id), ws=weightSeries(), W=Math.max(260,el.clientWidth||320), H=190, PL=40, PR=8, PT=14, PB=22, td=today();
+  var el=$(id), k=chartK(el), ws=weightSeries(), W=Math.max(260,el.clientWidth||320), PL=40*k, PR=range==="week"?14*k:8, PT=14*k, PB=22*k, H=154+PT+PB, td=today();
   var wu=wU(), pts=[];dates.forEach(function(d,i){if(d>td)return;var tr=ws?ws.trend[d]:null,kg=weights[d],off=!!(ws&&ws.out[d]&&kg!=null);if(tr!=null||kg!=null)pts.push({i:i,d:d,tr:tr==null?null:wOut(tr),kg:(kg==null||off)?null:wOut(kg),off:off?wOut(kg):null})});
   if(!pts.length){el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weight chart, no data"></svg><div class="none">No weigh-ins in this range.'+(edGate()?'':' Log one in '+esc(SEC.profile)+'.')+'</div>';return '<tbody><tr><td>No weigh-ins yet</td></tr></tbody>'}
   var vals=[];pts.forEach(function(p){if(p.tr!=null)vals.push(p.tr);if(p.kg!=null)vals.push(p.kg)});
   var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),sp0=hi-lo,step=sp0>60?20:sp0>30?10:sp0>12?5:sp0>6?2:sp0>3?1:0.5; lo=Math.floor((lo-0.2)/step)*step; hi=Math.ceil((hi+0.2)/step)*step; if(hi-lo<step*2)hi=lo+step*2;
   var n=dates.length, X=function(i){return n>1?PL+(W-PL-PR)*i/(n-1):(PL+W-PR)/2}, Yv=function(v){return PT+(H-PT-PB)*(1-(v-lo)/(hi-lo))}, g="", o="", hits="";
-  for(var v=lo;v<=hi+1e-6;v+=step)g+='<line class="grid" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'"/><text x="'+(PL-6)+'" y="'+(Yv(v)+4)+'" text-anchor="end">'+(step<1?nf(v,1):r0(v))+'</text>';
-  dates.forEach(function(d,i){var dt=parse(d),dn=dt.getDate(),l=range==="week"?WD[i]:range==="month"?((dn===1||dn%5===0)?String(dn):""):(dn===15?MON[dt.getMonth()].charAt(0):"");if(l)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+l+'</text>'});
+  for(var v=lo;v<=hi+1e-6;v+=step)g+='<line class="grid" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'"/><text x="'+(PL-6)+'" y="'+(Yv(v)+4*k)+'" text-anchor="end">'+(step<1?nf(v,1):r0(v))+'</text>';
+  dates.forEach(function(d,i){var dt=parse(d),dn=dt.getDate(),l=range==="week"?WD[i]:range==="month"?((dn===1||dn%5===0)?String(dn):""):(dn===15?MON[dt.getMonth()].charAt(0):"");if(l)g+='<text x="'+X(i)+'" y="'+(H-6*k)+'" text-anchor="middle">'+l+'</text>'});
   var line=pts.filter(function(p){return p.tr!=null});
   if(line.length>1)o+='<path class="wline" d="'+line.map(function(p,j){return (j?"L":"M")+X(p.i)+" "+Yv(p.tr)}).join("")+'"/>';
   pts.forEach(function(p){if(p.kg!=null)o+='<circle cx="'+X(p.i)+'" cy="'+Yv(p.kg)+'" r="3.5" fill="var(--label-2)" stroke="var(--cell)" stroke-width="1.5"/>'});
-  if(line.length){var lp=line[line.length-1];o+='<circle cx="'+X(lp.i)+'" cy="'+Yv(lp.tr)+'" r="4.5" fill="var(--series-3)" stroke="var(--cell)" stroke-width="2"/>'}
+  if(line.length){var lp=line[line.length-1];o+='<circle cx="'+X(lp.i)+'" cy="'+Yv(lp.tr)+'" r="4.5" fill="var(--c)" stroke="var(--cell)" stroke-width="2"/>'}
   var rows="";
   pts.forEach(function(p,j){var dt=parse(p.d),nm=WD[(dt.getDay()+6)%7]+" "+dt.getDate()+" "+MON[dt.getMonth()],l=j?(X(pts[j-1].i)+X(p.i))/2:PL,r=j<pts.length-1?(X(p.i)+X(pts[j+1].i))/2:W-PR;
-    hits+='<rect class="hit" x="'+l+'" y="'+PT+'" width="'+Math.max(1,r-l)+'" height="'+(H-PT-PB)+'" data-tip="'+esc("<b>"+nm+"</b><br>"+(p.kg!=null?"Scale "+nf(p.kg,1)+" "+wu+" · ":p.off!=null?"Scale "+nf(p.off,1)+" "+wu+", left out · ":"")+(p.tr!=null?"Trend "+nf(p.tr,1)+" "+wu:""))+'" data-x="'+X(p.i)+'" data-y="'+Yv(p.tr!=null?p.tr:p.kg)+'" data-line="1" data-c="var(--series-3)"/>';
+    hits+='<rect class="hit" x="'+l+'" y="'+PT+'" width="'+Math.max(1,r-l)+'" height="'+(H-PT-PB)+'" data-tip="'+esc("<b>"+nm+"</b><br>"+(p.kg!=null?"Scale "+nf(p.kg,1)+" "+wu+" · ":p.off!=null?"Scale "+nf(p.off,1)+" "+wu+", left out · ":"")+(p.tr!=null?"Trend "+nf(p.tr,1)+" "+wu:""))+'" data-x="'+X(p.i)+'" data-y="'+Yv(p.tr!=null?p.tr:p.kg)+'" data-line="1" data-c="var(--c)"/>';
     if(p.kg!=null)rows+='<tr><td>'+nm+'</td><td>'+nf(p.kg,1)+'</td><td>'+(p.tr!=null?nf(p.tr,1):"–")+'</td></tr>';
     else if(p.off!=null)rows+='<tr><td>'+nm+'</td><td>'+nf(p.off,1)+' · left out</td><td>'+(p.tr!=null?nf(p.tr,1):"–")+'</td></tr>'});
   el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line chart of trend weight with scale weigh-ins as dots, '+esc(label)+'">'+g+o+'<g class="hover"></g>'+hits+'</svg>'+
-    '<div class="chart-legend"><span><i style="width:16px;height:2px;background:var(--series-3)"></i>Trend</span><span><i style="width:8px;height:8px;border-radius:50%;background:var(--label-2)"></i>Scale weight</span></div>';
+    '<div class="chart-legend"><span><i style="width:16px;height:2px;background:var(--c)"></i>Trend</span><span><i style="width:8px;height:8px;border-radius:50%;background:var(--label-2)"></i>Scale weight</span></div>';
   return '<thead><tr><th>Day</th><th>Scale '+wu+'</th><th>Trend '+wu+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">No weigh-ins in this range</td></tr>')+'</tbody>';
 }
 function renderTrends(){
@@ -1810,13 +1876,13 @@ function renderTrends(){
   /* ed: what was logged, with no lowest day, no hit count and no share of the target. Under 18: no targets, no prompts. */
   var plainT=edGate(), noTarget=!(num(T.kcal)>0);
   $("tiles-main").innerHTML=
-    tile({title:eu==="kJ"?"Energy":"Calories",sub:sub,mini:mini("k","var(--series-1)"),val:e0(avgK),unit:eu+" avg",detail:"kcal"})+
-    tile({title:"Protein",sub:sub,mini:mini("p","var(--series-2)"),val:r0(avgP),unit:"g avg",detail:"p"})+
+    tile({title:eu==="kJ"?"Energy":"Calories",sub:sub,mini:mini("k","var(--p)"),val:e0(avgK),unit:eu+" avg",detail:"kcal"})+
+    tile({title:"Protein",sub:sub,mini:mini("p","var(--p)"),val:r0(avgP),unit:"g avg",detail:"p"})+
     weightTile(dates)+
-    tile({title:"By Weekday",sub:eu==="kJ"?"Average energy":"Average calories",mini:miniBars(wd.map(function(e){return e.n?e.k/e.n:0}),"var(--series-1)"),val:plainT?String(lows.length):lows.length?WD[lows[0].i]:"None",unit:plainT?(lows.length===1?"weekday logged":"weekdays logged"):lows.length?"lowest, "+e0(lows[0].v):"yet",detail:"wd"});
+    tile({title:"By Weekday",sub:eu==="kJ"?"Average energy":"Average calories",mini:miniBars(wd.map(function(e){return e.n?e.k/e.n:0}),"var(--p)"),val:plainT?String(lows.length):lows.length?WD[lows[0].i]:"None",unit:plainT?(lows.length===1?"weekday logged":"weekdays logged"):lows.length?"lowest, "+e0(lows[0].v):"yet",detail:"wd",span:true});
   var pHits=lg.filter(function(r){return r.t.p>=num(T.p)}).length, pLow=lg.slice().sort(function(x,y){return x.t.p-y.t.p})[0], ins="";
   if(lg.length&&num(T.p)>0&&!plainT){var ld=parse(pLow.d);
-    ins='<div class="next"><span class="dot"'+(pHits<lg.length?' style="background:var(--lvl-mid)"':'')+'></span><div><div class="t">Protein hit on '+pHits+" of "+lg.length+(lg.length===1?" full day":" full days")+'</div>'+
+    ins='<div class="next'+(pHits<lg.length?" due":"")+'"><span class="dot"></span><div><div class="t">Protein hit on '+pHits+" of "+lg.length+(lg.length===1?" full day":" full days")+'</div>'+
       '<div class="s">'+(pHits<lg.length?"Lowest: "+WD[(ld.getDay()+6)%7]+" "+ld.getDate()+" "+MON[ld.getMonth()]+", "+r0(pLow.t.p)+" of "+r0(T.p)+" g":"Every full day reached "+r0(T.p)+" g")+" · "+esc(label)+'</div>'+(logOnly()?'<div class="s">'+CLINIC+'</div>':'')+'</div></div>'}
   $("insight").innerHTML=ins;
   $("h-range").textContent=label;
@@ -1828,7 +1894,7 @@ function renderTrends(){
   function cnt(date,id){return num(suppsAny(date)[id])}
   function habit(title,test,goal){
     var inWeek=0;for(var z=0;z<7;z++){var dz=addDays(week,z);if(dz<=td&&test(dz))inWeek++}
-    return tile({title:title,sub:"Last 30 days",mini:miniDots(d30.map(test),"var(--lvl-hit)"),val:inWeek+(goal?"/"+goal:""),unit:"this week"});
+    return tile({title:title,sub:"Last 30 days",mini:miniDots(d30.map(test),"var(--p)"),val:inWeek+(goal?"/"+goal:""),unit:"this week"});
   }
   /* An item is part of the Full Stack from the first day it was taken (in the days loaded), so adding one today
      does not turn the earlier days into misses. An item never taken yet counts from today. */
@@ -1846,18 +1912,20 @@ function renderTrends(){
     weeklyTiles+
     (edGate()?"":habit("Weigh-Ins",function(d){return weights[d]!=null},0));   /* ed: no weigh-in prompts */
   $("t-wlog").hidden=edGate()||minorNow;
-  var lgd=$("t-legend"); if(lgd)lgd.hidden=plainT||noTarget;
-  var lgn=$("t-legend-note"); if(lgn)lgn.textContent=((plainT||noTarget)?"":"Colours of the day bars in the week strip, by share of the calorie target. ")+"Averages count full days only: a day with no meal logged (only snacks, drinks or supplements) is left out and drawn faded.";
+  var lgn=$("t-legend-note"); if(lgn)lgn.textContent=((plainT||noTarget)?"":"The bar under each day in the week strip fills with its share of the calorie target. ")+"Averages count full days only: a day with no meal logged (only snacks, drinks or supplements) is left out and drawn faded.";
+  /* beside the title: the dates the charts cover */
+  var d0=parse(dates[0]), d1=parse(dates[dates.length-1]);
+  SUB.trends=range==="week"?d0.getDate()+(d0.getMonth()!==d1.getMonth()?" "+MON[d0.getMonth()]:"")+" to "+d1.getDate()+" "+MON[d1.getMonth()]:label;
 
   /* the one chart: metric from the tile, span from the switch. Energy is drawn in the chosen unit. */
-  var isP=detail==="p", f=isP?"p":"k", ev=function(v){return isP?v:eShow(v)}, tgt=ev(isP?T.p:T.kcal), color=isP?"var(--series-2)":"var(--series-1)", unit=isP?"g protein":eu, name=isP?"Protein":(eu==="kJ"?"Energy":"Calories");
+  var isP=detail==="p", f=isP?"p":"k", ev=function(v){return isP?v:eShow(v)}, tgt=ev(isP?T.p:T.kcal), color=isP?"var(--p)":"var(--p)", unit=isP?"g protein":eu, name=isP?"Protein":(eu==="kJ"?"Energy":"Calories");
   var none={text:loading?"Loading…":"Nothing logged in this range yet."}, tb="";
   if(detail==="w"){
     $("h-detail").textContent="Weight";
     tb=drawWeight("ch-main",dates,range,label);
   }else if(detail==="wd"){
     $("h-detail").textContent=(eu==="kJ"?"Average Energy":"Average Calories")+" by Weekday";
-    drawCols("ch-main",wd.map(function(e,i){var v=e.n?eShow(e.k/e.n):0;return {label:WD[i],v:v,tip:"<b>"+WD[i]+"</b><br>"+(e.n?r0(v)+" "+eu+" · "+r0(e.p/e.n)+" g protein · "+e.n+(e.n===1?" day":" days"):"No days logged")}}),eShow(T.kcal),"var(--series-1)",eu,{aria:"Column chart of average "+eu+" by weekday, "+label+", against the target",text:none.text});
+    drawCols("ch-main",wd.map(function(e,i){var v=e.n?eShow(e.k/e.n):0;return {label:WD[i],v:v,tip:"<b>"+WD[i]+"</b><br>"+(e.n?r0(v)+" "+eu+" · "+r0(e.p/e.n)+" g protein · "+e.n+(e.n===1?" day":" days"):"No days logged")}}),eShow(T.kcal),"var(--p)",eu,{aria:"Column chart of average "+eu+" by weekday, "+label+", against the target",text:none.text});
     tb='<thead><tr><th>Weekday</th><th>Avg '+eu+'</th><th>Avg protein</th><th>Days</th></tr></thead><tbody>'+wd.map(function(e,i){return '<tr><td>'+WD[i]+'</td><td>'+(e.n?e0(e.k/e.n):"–")+'</td><td>'+(e.n?r0(e.p/e.n):"–")+'</td><td>'+e.n+'</td></tr>'}).join("")+'</tbody>';
   }else if(range==="year"){
     $("h-detail").textContent=name+", Weekly Average";
@@ -1874,7 +1942,7 @@ function renderTrends(){
   /* log-only: wherever a target is drawn (the Target line of these charts), the line that says where targets should come from */
   $("t-clinic").hidden=!(logOnly()&&detail!=="w"&&num(T.kcal)>0);
   $("tbl-main").querySelector(".card").innerHTML='<table>'+tb+'</table>';
-  fitAll();
+  setSub();fitAll();
 }
 /* one tooltip for all charts: hover, touch and keyboard-free tap */
 var tipEl=null;
@@ -1882,7 +1950,7 @@ function hideTip(){if(tipEl){tipEl.remove();tipEl=null}document.querySelectorAll
 function showTip(r){
   var ch=r.closest(".chart"), svg=ch.querySelector("svg"), k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width, x=+r.getAttribute("data-x"), yy=+r.getAttribute("data-y");
   hideTip();
-  if(r.getAttribute("data-line")){var vb=svg.viewBox.baseVal;ch.querySelector(".hover").innerHTML='<line class="cross" x1="'+x+'" x2="'+x+'" y1="16" y2="'+(vb.height-22)+'"/><circle cx="'+x+'" cy="'+yy+'" r="5" fill="'+r.getAttribute("data-c")+'" stroke="var(--cell)" stroke-width="2"/>'}
+  if(r.getAttribute("data-line")){var vb=svg.viewBox.baseVal;ch.querySelector(".hover").innerHTML='<line class="cross" x1="'+x+'" x2="'+x+'" y1="16" y2="'+(vb.height-22)+'"/><circle cx="'+x+'" cy="'+yy+'" r="6" fill="'+r.getAttribute("data-c")+'" stroke="var(--cell)" stroke-width="2"/>'}
   tipEl=document.createElement("div");tipEl.className="tip";tipEl.innerHTML=r.getAttribute("data-tip");ch.appendChild(tipEl);
   var half=tipEl.offsetWidth/2, left=Math.max(half,Math.min(ch.clientWidth-half,x*k));
   tipEl.style.left=left+"px";tipEl.style.top=Math.max(tipEl.offsetHeight+2,yy*k-10)+"px";
@@ -1907,8 +1975,8 @@ function satChart(S){
   [0,7,14,21,28,35].forEach(function(t){g+='<text x="'+X(t)+'" y="'+(H-5)+'" text-anchor="middle">'+(t===0?"Day 0":t)+'</text>'});
   var tt=Math.min(35,-9*Math.log(Math.max(1e-6,1-Math.min(.98,S)))), lx=X(tt), ly=Yp(S), right=lx<W-90;
   return '<div class="sat"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curve of estimated muscle creatine saturation over 35 days of daily use. You are at '+Math.round(S*100)+' percent.">'+g+
-    '<path d="'+d+'" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+
-    '<circle cx="'+lx+'" cy="'+ly+'" r="5" fill="var(--series-1)" stroke="var(--cell)" stroke-width="2"/>'+
+    '<path d="'+d+'" fill="none" stroke="var(--p)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<circle cx="'+lx+'" cy="'+ly+'" r="5" fill="var(--p)" stroke="var(--cell)" stroke-width="2"/>'+
     '<text class="on" x="'+(right?lx+9:lx-9)+'" y="'+(ly+(S>.8?14:4))+'" text-anchor="'+(right?"start":"end")+'">You: '+Math.round(S*100)+'%</text></svg></div>';
 }
 function renderExplain(){
@@ -1923,13 +1991,13 @@ function renderExplain(){
   var noEv=logOnly();
   /* under 18: no "how it helps" cards at all (references/logic.md, Safety rules: no coaching) */
   if(minorNow){el.innerHTML="";var sec0=$("h-how").parentNode.parentNode;if(sec0)sec0.hidden=true;return}
-  function card(id,one,ev,evc,body){drawn[id]=1;out+='<details class="ex" data-ex="'+esc(id)+'"'+(open[id]?" open":"")+'><summary><span class="sw"><span class="sx"><span class="sn">'+esc(by[id].name)+'</span><br><span class="so">'+esc(one)+'</span></span>'+(noEv?'':'<span class="ev" style="--c:var(--'+evc+')">'+esc(ev)+'</span>')+'</span>'+CHEV+'</summary><div class="ex-body">'+body+'</div></details>'}
+  function card(id,one,ev,evc,body){drawn[id]=1;out+='<details class="ex" data-ex="'+esc(id)+'"'+(open[id]?" open":"")+'><summary><span class="sw"><span class="sx"><span class="sn">'+esc(by[id].name)+'</span><br><span class="so">'+esc(one)+'</span></span>'+(noEv?'':'<span class="ev" style="--k:var(--'+evc+')">'+esc(ev)+'</span>')+'</span>'+CHEV+'</summary><div class="ex-body">'+body+'</div></details>'}
   if(by.creatine){var S=creatineSaturation(td);
-    card("creatine","More fuel for short, hard sets","Strong","lvl-hit",
+    card("creatine","More fuel for short, hard sets","Strong","p",
       satChart(S)+fx(["taken:&nbsp;&nbsp; S = S + (1 − S) × 0.105","skipped: S = S × 0.905","last 60 days → <b>"+Math.round(S*100)+"%</b> saturated"])+
       '<p class="src">Works by daily saturation, not timing. Model estimate.</p>')}
   if(by.whey){var pw=num(by.whey.p), per=w?0.4*w:0;
-    card("whey","Protein toward the day's target","Strong","lvl-hit",
+    card("whey","Protein toward the day's target","Strong","p",
       (per?meter("One meal's protein dose",r0(pw)+" of "+r1(per)+" g",pw/per*100):"")+
       meter("Share of daily target",Math.round(T.p?pw/T.p*100:0)+"%",T.p?pw/T.p*100:0)+
       fx((per?["0.4 g per kg × "+r1(w)+" kg = <b>"+r1(per)+" g</b> per meal"]:[]).concat([r0(pw)+" g ÷ "+r0(T.p)+" g = <b>"+Math.round(T.p?pw/T.p*100:0)+"%</b> of the day"]))+
@@ -1942,11 +2010,11 @@ function renderExplain(){
   function refLine(rf){return rf.t?'<p class="src">Reference: '+esc(rf.t)+'</p>':''}
   var NOVAL='<p class="src">No label values yet, so nothing is counted.</p>';
   if(by.fishoil){var fo=by.fishoil, epa=act(fo,"epa"), dha=act(fo,"dha"), o3=act(fo,"omega3")||(epa+dha), rf3=refOf("omega3"), o3lo=num(rf3.lo), o3d=actD(fo,"omega3")||((epa&&dha&&!act(fo,"omega3"))?r0(epa)+" EPA + "+r0(dha)+" DHA":"");
-    if(o3||!isObj(fo.help))card("fishoil","Supplies the omega-3s EPA and DHA","General health","lvl-mid",
+    if(o3||!isObj(fo.help))card("fishoil","Supplies the omega-3s EPA and DHA","General health","c",
       o3?(o3lo?meter("EPA + DHA against "+r0(o3lo)+" mg a day",r0(o3)+" mg",o3/o3lo*100):"")+
         fx([(o3d?esc(o3d)+" = ":"EPA + DHA per serving = ")+"<b>"+r0(o3)+" mg</b>"].concat(o3lo?[r0(o3)+" ÷ "+r0(o3lo)+" = <b>"+r1(o3/o3lo)+"×</b> the reference"]:[]))+(o3lo?refLine(rf3):""):NOVAL)}
   if(by.magnesium){var mx=by.magnesium, mg=act(mx,"magnesium"), rfm=refOf("magnesium"), mref=num(rfm.hi);
-    if(mg||!isObj(mx.help))card("magnesium","Tops up what food misses","Depends on diet","lvl-mid",
+    if(mg||!isObj(mx.help))card("magnesium","Tops up what food misses","Depends on diet","c",
       mg?(mref?meter("Against "+r0(mref)+" mg a day",Math.round(mg/mref*100)+"%",mg/mref*100):"")+
         fx(["<b>"+r0(mg)+" mg</b> elemental magnesium per serving"].concat(mref?[r0(mg)+" mg ÷ "+r0(mref)+" mg = <b>"+Math.round(mg/mref*100)+"%</b>"]:[]))+(mref?refLine(rfm):""):NOVAL)}
   if(by.collagen){
@@ -1958,7 +2026,7 @@ function renderExplain(){
       (cg?fx(goal?[r1(cg)+" g × "+goal+" = <b>"+r1(cg*goal)+" g</b> a week"]:["<b>"+r1(cg)+" g</b> a serving, taken daily"]):"")+
       '<p class="src">Studies use 5 to 15 g per dose, daily.</p>')}
   /* any other supplement, and any of the above that drew no row: an explainer written by the assistant and saved with the supplement */
-  var EV={strong:["Strong","lvl-hit"],moderate:["Moderate","lvl-mid"],general:["General health","lvl-mid"],diet:["Depends on diet","lvl-mid"],limited:["Limited","label-2"],food:["Food","lvl-hit"],unknown:["Not measured","label-2"]};
+  var EV={strong:["Strong","p"],moderate:["Moderate","c"],general:["General health","c"],diet:["Depends on diet","c"],limited:["Limited","label-2"],food:["Food","p"],unknown:["Not measured","label-2"]};
   function rich(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")}
   suppList().forEach(function(x){
     var h=x.help; if(drawn[x.id]||!h||typeof h!=="object")return;
@@ -2187,7 +2255,7 @@ function showView(v){
   if(VIEWS.indexOf(v)<0)v="today";
   curView=v;
   document.querySelector(".shell").setAttribute("data-cur",v);
-  $("title").textContent=SEC[v]||"";
+  $("title").textContent=SEC[v]||""; setSub();
   document.querySelectorAll("[data-view]").forEach(function(el){el.hidden=el.getAttribute("data-view")!==v});
   document.querySelectorAll("[data-go]").forEach(function(el){if(el.getAttribute("data-go")===v)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
   fitAll();barFit();
@@ -2288,7 +2356,7 @@ function sampleData(){
     supplements:[{id:"creatine",name:"Creatine",dose:"1 scoop (3 g) in water",slot:"am",kcal:0,p:0,c:0,f:0,actives:[{k:"creatine",n:"Creatine monohydrate",a:3,u:"g"}]},
                  {id:"vitd",name:"Vitamin D",dose:"1 tablet",slot:"am",kcal:0,p:0,c:0,f:0,actives:[{k:"vitd",n:"Vitamin D3",a:25,u:"µg"}],help:{one:"Covers short winter days",level:"diet",note:"Sample entry. Your assistant writes these from the label."}}],
     refs:{creatine:{lo:3,hi:5,t:"3 to 5 g a day",days:true}},
-    theme:{appName:"chonk",petName:"Chonk",animal:"unicorn",palette:"grape"},units:guessUnits()}};
+    theme:{appName:"chonk",palette:"sunset"},units:guessUnits()}};
 }
 function clearData(){cfg=DEFAULTS;minorNow=false;days={};stored={};meals=[];weights={};wCache=null;Y={year:null,days:{},meals:{},loading:false,at:0};RC={days:{},meals:{},from:"",to:"",loading:false,at:0,failed:false};wAsk=null;rateAsk=null;ciShown=null;dirty={};nutMem={};sealQ={};SW={days:{},state:0};everMeal=false;themeKey=null;R.touched=false;rateNote="";notice="";saveError=false}
 function sampleStart(){
@@ -2325,8 +2393,14 @@ var SOURCE=(function(){
   return {zip:"https://github.com/"+r+"/releases/latest",repo:r};
 })();
 var FIRST_MSG="Use Chonk. My app is already set up in my artifact (link: paste it here). Log this meal: 2 eggs, toast and a coffee.";
-/* the same request as the skill's references/widget-setup.md, so the widget reads the file the skill sends */
-var WIDGET_MSG='Make me a Home Screen widget called Chonk Fuel for my Chonk nutrition tracker. Show today\'s calories eaten against my target as a ring, protein eaten against my protein target, a tick for each supplement, and a small bar chart of the week. It should read everything from a data.json file inside the widget, which my Chonk skill will update. The file has exactly these keys: at, day, dayStartHour, target {kcal, p, c, f}, eaten {kcal, p, c, f}, mealCount, supps [{name, done}], week [{day, kcal, p}]. Show "as of" and the time from at. If day is not today, show an empty ring and "Nothing logged yet today". Use the look of my Chonk app.';
+/* the same request as the skill's references/widget-setup.md, so the widget reads the file the skill sends. The <...> marks
+   are filled with the six colours of the saved palette by widgetMsg(), as the skill does in chat. */
+var WIDGET_MSG='Make me a Home Screen widget called Chonk Fuel for my Chonk nutrition tracker. The card is neutral: card #1C1C1E, text #FFFFFF, secondary text #9A9AA0 in dark appearance; card #FFFFFF, text #17171A, secondary text #6B6B70 in light appearance. No gradient, no glow, no character or animal. Draw one ring with three segments and gaps between them, clockwise from the top: protein, carbs, fats. Each segment is a wide track in its macro colour at 28% opacity with round ends, and on it a thinner line in the full colour whose length is eaten divided by target, at most the whole segment, and nothing at 0. In the centre show the calories left as a large number with "kcal left" under it; when eaten is above the target show the amount over and "kcal over". Beside the ring put a legend: a colour dot, the macro name, and "eaten/target g" for each of the three, with the word "over" when eaten is above target. Under it put one plain status line, the first of these that is true: nothing eaten yet, "Nothing logged yet today."; calories eaten above the target, "N kcal over the calorie target."; protein below its target, "Protein has N g to go."; calories still left, "Protein target reached. N kcal left."; otherwise "Calorie and protein targets reached." Where the size has room, add "N of M supplements taken" and a small bar chart of the week\'s calories in the protein colour. Macro colours in dark appearance: protein <P dark>, carbs <C dark>, fats <F dark>; in light appearance: protein <P light>, carbs <C light>, fats <F light>. Read everything from a data.json file inside the widget, which my Chonk skill will update. The file has exactly these keys: at, day, dayStartHour, target {kcal, p, c, f}, eaten {kcal, p, c, f}, mealCount, supps [{name, done}], week [{day, kcal, p}]. Show "as of" and the time from at. If day is not today, show empty tracks and "Nothing logged yet today". If a target is 0, show "not set" for it and never divide by it.';
+function widgetMsg(){
+  var v=PALS[palName((cfg.theme||{}).palette)], m=WIDGET_MSG;
+  ["<P dark>","<C dark>","<F dark>","<P light>","<C light>","<F light>"].forEach(function(k,i){m=m.split(k).join(v[i])});
+  return m;
+}
 var PREVIEW_MSG="This is the shared preview. Changes aren't saved here. Make your own copy.";
 var DISCLAIMER="Personal tracking tool, not medical or dietetic advice. Numbers are AI estimates. For adults 18+. Saved in your own private copy.";
 var STEPS=["safety","logonly","units","height","weight","born","sex","goal","pace","train","job","daystart","zone","review"];
@@ -2419,21 +2493,21 @@ function fillTargets(force){
 
 var SCREENS={
   loading:function(){
-    var sk='<div class="fx-skel" aria-hidden="true"><i style="height:44px;width:40%"></i><div class="two"><i style="height:168px"></i><i style="height:168px"></i></div><i style="height:88px"></i><i style="height:120px"></i></div>';
+    var sk='<div class="fx-skel" aria-hidden="true"><i style="height:44px;width:40%"></i><i style="height:64px"></i><i style="height:260px"></i><i style="height:120px"></i></div>';
     if(!stillLoading)return sk+'<p class="vh" role="status">Loading saved data</p>';
-    return '<div class="fx-form"><div class="fx-hero"><div class="chonk">'+chonkSvg("sleep",0)+'</div></div><h1 class="fx-h" id="fx-h" tabindex="-1">Still loading</h1>'+
+    return '<div class="fx-form"><h1 class="fx-h" id="fx-h" tabindex="-1">Still loading</h1>'+
       '<p class="fx-lead" role="status">Saved data has not answered yet. Nothing is lost; the page is still waiting.</p>'+
       '<div class="fx-foot"><button type="button" class="btn-primary" data-act="retry">Retry</button></div></div>';
   },
   error:function(){
-    return '<div class="fx-form"><div class="fx-hero"><div class="chonk">'+chonkSvg("sleep",0)+'</div></div><h1 class="fx-h" id="fx-h" tabindex="-1">Saved data can\'t be reached</h1>'+
+    return '<div class="fx-form"><h1 class="fx-h" id="fx-h" tabindex="-1">Saved data can\'t be reached</h1>'+
       '<p class="fx-lead">This page could not open its saved data. It may be your connection, or saving may not be available on your plan or in this app.</p>'+
       '<div class="fx-note"><p><b>Nothing is lost.</b> Anything already saved is untouched, and you can keep logging in chat. Tap Retry to load it here.</p></div>'+
       '<div class="fx-foot col"><button type="button" class="btn-primary" data-act="retry">Retry</button><button type="button" class="btn-quiet" data-act="sample">See it with sample data</button></div></div>';
   },
   welcome:function(){
     var pv=state==="preview-signed-out", vis=state==="preview-visitor";
-    return '<div class="fx-form"><div class="fx-hero"><div class="chonk">'+chonkSvg("happy",0.7)+'</div><h1 class="fx-h big" id="fx-h" tabindex="-1">Chonk</h1><p class="fx-lead">You talk, Claude logs, this page shows it.</p></div>'+
+    return '<div class="fx-form"><div class="fx-hero"><h1 class="fx-h big" id="fx-h" tabindex="-1">Chonk</h1><p class="fx-lead">You talk, Claude logs, this page shows it.</p></div>'+
       '<div class="card list"><ol class="fx-steps">'+
         '<li><span class="nb" aria-hidden="true">1</span><span><span class="t">Set up</span><span class="s">About 2 minutes: units, body, goal and your daily targets.</span></span></li>'+
         '<li><span class="nb" aria-hidden="true">2</span><span><span class="t">Tell Claude what you ate</span><span class="s">Send a photo or a few words in chat.</span></span></li>'+
@@ -2445,7 +2519,7 @@ var SCREENS={
       '</div><p class="fx-legal">'+esc(DISCLAIMER)+'</p></div>';
   },
   stop:function(){
-    return '<div class="fx-form"><div class="fx-hero"><div class="chonk">'+chonkSvg("sleep",0)+'</div></div><h1 class="fx-h" id="fx-h" tabindex="-1">Chonk is for adults</h1>'+
+    return '<div class="fx-form"><h1 class="fx-h" id="fx-h" tabindex="-1">Chonk is for adults</h1>'+
       '<p class="fx-lead">Chonk sets calorie targets, and its numbers are built for adults. Under 18, the right amount to eat depends on how you are growing, so it should come from a parent, a doctor or a dietitian, not from an app.</p>'+
       '<div class="fx-note"><p><b>Nothing was saved.</b> Setup has stopped here.</p></div>'+
       '<div class="fx-foot"><button type="button" class="btn-quiet" data-act="back-stop">Back</button><button type="button" class="btn-primary" data-act="home">Close</button></div></div>';
@@ -2574,7 +2648,7 @@ var SCREENS={
     var first=postFrom==="setup";
     return '<div class="fx-form"><span class="fx-tag">Optional</span><h1 class="fx-h" id="fx-h" tabindex="-1">Add the widget</h1>'+
       '<p class="fx-lead">A Home Screen widget shows today\'s calories and protein without opening this page. Claude builds it for you, on your phone.</p>'+
-      copyCard("cp-widget","Ask for it from the Claude app on your phone","Send this yourself, after the skill is installed. You can change the name or the look.",WIDGET_MSG+(U().e==="kJ"?" Show energy in kJ: multiply the kcal values by 4.184.":""),"Copy request")+
+      copyCard("cp-widget","Ask for it from the Claude app on your phone","Send this yourself, after the skill is installed. You can change the name or the look.",widgetMsg()+(U().e==="kJ"?" Show energy in kJ: multiply the kcal values by 4.184 and write kJ in place of kcal.":""),"Copy request")+
       '<div class="fx-note"><p><b>What you need</b></p><ul class="req"><li>A Pro, Max or Ultra plan</li><li>iOS 26.4 or later, or Android 12 or later</li><li>The Chonk skill, from the step before</li></ul></div>'+
       '<p class="fx-small">The widget refreshes within about 15 to 60 minutes after you log, not instantly. This page is always current.</p>'+
       '<p class="vh" role="status" id="fx-said"></p>'+
@@ -2727,7 +2801,7 @@ function buildConfig(){
     person:{weightKg:F.units.weight==="lb"?Math.round(pl.kg*100)/100:Math.round(pl.kg*10)/10,heightCm:cm,heightLabel:ft?ftIn(cm):plain(cm,1)+" cm",
       born:pl.born,sex:F.sex,goal:pl.goal,gainRatePct:pl.rate,proteinPerKg:pl.ppk,activity:pl.act},
     notes:"",slots:[],supplements:[],refs:{},
-    theme:{appName:"chonk",petName:"Chonk",animal:"unicorn",palette:"grape"},
+    theme:{appName:"chonk",palette:"sunset"},
     units:{weight:F.units.weight==="lb"?"lb":"kg",height:ft?"ft":"cm",energy:kj?"kJ":"kcal"},
     setup:{by:"page",at:new Date().toISOString(),version:1,gate:F.gate.filter(function(g){return g==="pregnant"||g==="medical"||g==="ed"}),mode:lo?"log-only":"full"}
   };
@@ -2797,6 +2871,8 @@ function saveSetup(){
     if(cur){  /* an unfinished record: keep anything already filled in that setup does not ask about */
       out=Object.assign({},cur,built);
       ["notes","slots","supplements","refs","theme","widget"].forEach(function(k){var v=cur[k];if(v&&(typeof v==="string"||Object.keys(v).length))out[k]=v});
+      /* the character fields of older versions are never written, not even back as they were */
+      if(isObj(out.theme)){out.theme=Object.assign({},out.theme);["petName","animal","emoji"].forEach(function(k){delete out.theme[k]})}
     }
     return ref.set(out).then(function(){
       if(raced){var keep=raced;return ref.set(keep).then(function(){theirs(keep)},function(){theirs(keep)})}

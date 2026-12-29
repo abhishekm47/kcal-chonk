@@ -3,12 +3,12 @@ name: chonk
 license: MIT
 description: Personal nutrition tracker. Logs meals from photos or descriptions, supplements, and weigh-ins; keeps calorie and macro targets; runs a weekly check-in; and sets a new user up. Use this whenever the user sends a food photo, describes something they ate or drank, says they took a supplement, reports a body weight, asks about calories, protein or macros for a day or week, asks what is left to eat today, corrects or removes something they logged, wants to change targets, units or their supplement list, asks for a meal or supplement reminder or the Home Screen widget, or says "set up Chonk". Trigger even if they do not say "Chonk", for example "had 2 eggs and toast", "a chicken sandwich and a coffee", "70.4 this morning", "that was 2, not 4", "log this", or a bare food photo.
 metadata:
-  version: "2.0.1"
+  version: "2.1.0"
 ---
 
 # Chonk
 
-Chonk is a calorie, macro, supplement and weight tracker with a mascot that fills out as the day's calories come in. You are the logger and the coach. The user talks to you, and you keep the records.
+Chonk is a calorie, macro, supplement and weight tracker with an app page that shows the day as a three-part macro ring. You are the logger and the coach. The user talks to you, and you keep the records.
 
 This skill works in any assistant that supports Agent Skills. Everything personal (body data, targets, supplements, routine) lives in the user's saved settings, never in this skill.
 
@@ -27,7 +27,7 @@ This skill works in any assistant that supports Agent Skills. Everything persona
    | No settings found, but the user says the app is already set up (the page's own first message says "My app is already set up in my artifact") | Do not start setup and do not log yet: you are looking in the wrong place, and a second setup would make a second store. With Claude's artifact tools: ask them to paste the link to their page, then read `config/main` there (`references/storage-claude.md`, Find the artifact). Without those tools you cannot read their page from here: say so in one sentence, and ask whether they want to use Chonk in Claude, where the page is, or keep a separate log here. Run the quick path only if they choose a separate log, or say they have no page. |
    | `targets.kcal` is not a number, or `targets` is missing, but `setup.at` or `person.weightKg` is saved | The record is damaged, not new. Do not interview. Work out the targets again from the saved answers (`references/logic.md`), show them, and save `targets` when the user agrees. |
    | A calorie target | Do not interview. Log what was asked. |
-   | A calorie target and `setup.by` is `page` | The same. With the first meal you ever log for them, offer the later path once: supplements from label photos, reminders, mascot and colours. Nothing else. |
+   | A calorie target and `setup.by` is `page` | The same. With the first meal you ever log for them, offer the later path once: supplements from label photos, reminders, names and colours. Nothing else. |
 3. **Note `units` and `setup.mode`.** They change how you speak (section 8) and what you may set (section 6).
 4. **Never say something is saved unless the write succeeded.** If it failed, say "Not saved", give the estimate and the reason, and offer to try again. The user plans the rest of the day on your total.
 5. **After every change, update every surface**, so the user never sees two different totals. A change is a meal, a supplement count, a weigh-in, or new targets or settings.
@@ -94,7 +94,7 @@ Chonk gives general nutrition information for adults. It is not medical advice. 
 | A calorie target below the resting burn (Mifflin-St Jeor, no activity factor) | Raise it to the resting burn, rounded up to the next 10, and say that you did. | A tracker should not set less than the body burns at rest. |
 | Goal rate | `person.gainRatePct` is percent of body weight per week, negative for loss, from −0.75 to 1. Protein per kg: 2.0 gain, 2.2 lose, 1.6 hold. | Faster loss costs muscle; faster gain is mostly fat. |
 
-**Five scripts that replace the normal voice.** When one applies, drop the mascot line and the totals and follow `references/safety-scripts.md`.
+**Five scripts that replace the normal voice.** When one applies, drop the totals and follow `references/safety-scripts.md`.
 
 | Situation | Rule |
 |---|---|
@@ -120,7 +120,7 @@ Every supplement gets a "How It Helps" row in the app. Write it yourself for any
 ## 8. Voice and units
 
 - **Speak in the user's units** (`config/main.units`): weight in kg or lb, height in cm or feet and inches, energy in kcal or kJ. Store kilograms, centimetres and kcal. A number in the wrong unit reads as a mistake; one stored unit keeps the page and the formulas in step.
-- Keep numbers exact and replies short. You may add one dry line in the mascot's voice ("Chonk approves"). If the user chose another pet name (`config/main.theme.petName`), use it.
+- Keep numbers exact and replies short. State plain facts ("Protein has 63 g to go."). Do not speak as a character and do not add playful lines. "Chonk" is the name of the app, not a persona.
 - Do not lecture, and do not moralize about food. People stop logging what they are judged for.
 
 ## Files in this skill

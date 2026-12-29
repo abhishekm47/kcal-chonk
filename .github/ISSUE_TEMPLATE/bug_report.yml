@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the skill, the app page or an install path does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not post your own body data, food logs or screenshots of them. Use the sample preview or invented numbers.
+  - type: input
+    id: version
+    attributes:
+      label: Chonk version
+      description: The version in the release name or in skills/chonk/SKILL.md.
+    validations:
+      required: true
+  - type: input
+    id: product
+    attributes:
+      label: Assistant and device
+      placeholder: Claude app on iPhone, Claude Code on macOS, ChatGPT on the web
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you did, what you expected and what happened.
+    validations:
+      required: true

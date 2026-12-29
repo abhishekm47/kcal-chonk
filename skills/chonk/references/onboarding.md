@@ -1,6 +1,6 @@
 # Setup
 
-Setup has two parts. The **quick path** produces targets and a saved `config/main`: it asks the same questions, with the same defaults, as the setup screens on the app page. The **later path** adds what the page does not ask: supplements, reminders, and the mascot, names and colours.
+Setup has two parts. The **quick path** produces targets and a saved `config/main`: it asks the same questions, with the same defaults, as the setup screens on the app page. The **later path** adds what the page does not ask: supplements, reminders, and names and colours.
 
 ## Which part to run
 
@@ -116,7 +116,7 @@ Ask: "Do these look right, or do you want to change one?" Every number can be ch
 ### When to offer it
 
 - Right after the quick path.
-- When `setup.by` is `page`: once, in the reply to the first meal you ever log for this user (no `meals` documents existed before it). One line is enough: "Your targets are set. I can also add your supplements from label photos, set reminders, or change the mascot and colours. Want any of those?"
+- When `setup.by` is `page`: once, in the reply to the first meal you ever log for this user (no `meals` documents existed before it). One line is enough: "Your targets are set. I can also add your supplements from label photos, set reminders, or change the name and colours. Want any of those?"
 - Whenever the user asks for one of the steps.
 
 Do not repeat the offer in later sessions. Run only the steps the user picks, in any order. Each step ends with one write to `config/main`.
@@ -144,39 +144,32 @@ Ask once: "Any allergies, or foods you don't eat?" "None" is a fine answer. Save
 
 "Do you want reminders for supplements or meals?" If yes, and your app can schedule messages, set them at the slot times in the user's time zone. If it cannot, say so and suggest a phone reminder. A reminder checks `days/<today>` first and names only what is still at zero.
 
-### Mascot, names and colours
+### Names and colours
 
-Explain: "The app has a mascot that gets rounder as you eat, a name, and a colour. Pick a set or build your own." The app name shows as the window title; the screens show their own names.
+Explain: "The app has a name and a colour palette. Each palette is three colours, one each for protein, carbs and fats. The background stays neutral: near-black in dark appearance, off-white in light." The app name shows as the window title; the screens show their own names. Do not ask the user to choose an animal or to name a character; the app has none.
 
-| Option | Mascot | Pet name | App name |
-|---|---|---|---|
-| 1 | Unicorn | Chonk | chonk |
-| 2 | Cat | Biscuit | biscuit |
-| 3 | Panda | Dumpling | dumpling |
-| 4 | Frog | Pesto | pesto |
-| Build your own | Any of the four animals, or any single emoji | Their own word | Their own word |
+**App name.** Default `chonk`. The user may pick their own word, at most 18 characters.
 
-The user can mix: a panda named "Tank" in an app called "fuel" is fine. Names are at most 18 characters. For an emoji mascot, set `animal` to `emoji` and store the emoji.
-
-| Palette | Colour |
+| Palette | Protein, carbs, fats |
 |---|---|
-| `grape` | Violet tile on lavender (the default) |
-| `lime` | Acid lime tile on graphite and off-white |
-| `cobalt` | Cobalt blue tile on cool white |
-| `coral` | Coral tile on warm white |
-| Build your own | Any colour as a six-digit hex code, for example `#C2410C`. If they name a colour in words, pick a hex and tell them which. |
+| `sunset` | Coral red, amber and sand (the default) |
+| `orchard` | Leaf green, honey amber and pale straw |
+| `matcha` | Soft green, caramel brown and cream |
+| `berry` | Raspberry pink, apricot and pale blush |
+| `grape` | Violet, orchid pink and pale lavender |
+| `lagoon` | Teal, sky blue and pale ice blue |
 
-Each palette has fixed, tested colours for light and dark appearance. For a custom hex the app works out readable colours itself. The older names `mango`, `mint`, `ocean`, `rose` and `slate` still work; do not offer them to new users.
+Each palette has fixed, tested colours for light and dark appearance. The protein colour is also the accent for bars and ticks. Offer only these six names. A stored name that is not in the list, such as a palette from an older version, shows as `sunset`; leave the stored value alone unless the user picks a new palette.
 
 **Screen names (optional).** The four screens are called Fuel, Stack, Trends and Me. Offer other words only if the user shows interest in naming things, and store them as `theme.sections`.
 
 Store the answer as `theme` in `config/main`:
 
 ```json
-{"theme": {"appName": "dumpling", "petName": "Dumpling", "animal": "panda", "palette": "cobalt"}}
+{"theme": {"appName": "fuel", "palette": "orchard"}}
 ```
 
-For a custom colour use `"brand": "#C2410C"` in place of `palette`. For an emoji mascot add `"emoji": "🦊"`. From here on, use the pet name in your replies where this skill says "Chonk".
+Write only `appName`, `palette` and `sections`. A saved `theme` from an older version may hold fields that are no longer used (`data-model.md` lists them): ignore them and never write them.
 
 ### Home Screen widget
 

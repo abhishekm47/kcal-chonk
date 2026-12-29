@@ -4,7 +4,7 @@ Setup is not finished until the user is looking at their own app with their own 
 
 If the user set up on the app page itself (`config/main.setup.by` is `page`), they already have the app. Find it (`storage-claude.md`) and give them its link; do not publish a second one.
 
-The app is `assets/app/index.html` in this skill: one self-contained page with four screens (Fuel, Stack, Trends, Me), its own first-run setup screens, the mascot, and the user's chosen name and colours. Do not redesign it, rebuild it from a description, or restyle it. Use the file as it is and only put the data in.
+The app is `assets/app/index.html` in this skill: one self-contained page with four screens (Fuel, Stack, Trends, Me), its own first-run setup screens, and the user's chosen name and colours. Do not redesign it, rebuild it from a description, or restyle it. Use the file as it is and only put the data in.
 
 ## Which way to use
 

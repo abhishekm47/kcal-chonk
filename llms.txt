@@ -1,0 +1,25 @@
+# Chonk: Calorie & Macro Tracker
+
+> Chonk is an open-source Agent Skill (MIT) that makes an AI assistant work as a calorie counter, macro tracker, food diary, supplement tracker and weight tracker. It works in Claude and Claude Code, and uses the open Agent Skills format (SKILL.md) that ChatGPT, Codex, Cursor, Gemini CLI and other clients read. There is no server, account or API key: data stays in the assistant the user already has.
+
+Install for coding agents: `npx skills add abhishekm47/kcal-chonk --skill chonk`
+Install for chat apps: upload a zip from https://github.com/abhishekm47/kcal-chonk/releases/latest
+First use: start a new chat and say "set up Chonk".
+
+What it does:
+- Logs a meal, drink or snack from a photo or a sentence, with calories, protein, carbs and fat for each item.
+- Keeps daily calorie and macro targets from body data and a goal (lose, maintain, gain), in kcal or kJ, kg or lb.
+- Tracks a supplement list and body weight, with a weight trend and a maintenance estimate.
+- Runs a weekly check-in that proposes new targets from the log and the weight trend.
+- Shows the day in a one-file app page with four screens (Fuel, Stack, Trends, Me). In Claude the page is a live private artifact, with an optional Home Screen widget.
+
+Limits: general nutrition information for adults 18 and over, not medical advice. Calorie figures are estimates. It does not read wearables or vital signs.
+
+## Docs
+
+- [README](https://github.com/abhishekm47/kcal-chonk/blob/main/README.md): install path for each product, data storage, safety rules
+- [SKILL.md](https://github.com/abhishekm47/kcal-chonk/blob/main/skills/chonk/SKILL.md): the instructions the assistant follows
+- [Formulas](https://github.com/abhishekm47/kcal-chonk/blob/main/skills/chonk/references/logic.md): how targets, trends and the weekly check-in are worked out
+- [Data model](https://github.com/abhishekm47/kcal-chonk/blob/main/skills/chonk/references/data-model.md): the stored records
+- [One-page prompt version](https://github.com/abhishekm47/kcal-chonk/blob/main/chonk-portable.md): for assistants with no skill installer
+- [Changelog](https://github.com/abhishekm47/kcal-chonk/blob/main/CHANGELOG.md)

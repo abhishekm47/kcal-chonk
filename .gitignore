@@ -10,3 +10,4 @@ ledger*.json
 notes.md
 __pycache__/
 *.pyc
+!docs/media/*.png

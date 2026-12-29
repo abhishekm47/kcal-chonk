@@ -156,8 +156,21 @@ function widgetRecipe() {
   try {
     const md = require("fs").readFileSync(require("path").resolve(__dirname, "../skills/chonk/references/widget-setup.md"), "utf8");
     const m = md.match(/^> (Make me a Home Screen widget.*)$/m);
-    return m ? m[1].trim() : null;
+    /* the skill fills the six colour marks from the saved palette; the page does the same. These scenarios use sunset. */
+    const fill = { "<P dark>": "#FF6B57", "<C dark>": "#FFC24D", "<F dark>": "#F3D9C2", "<P light>": "#E2452F", "<C light>": "#D9960A", "<F light>": "#B98F6B" };
+    return m ? m[1].trim().replace(/<[PCF] (?:dark|light)>/g, k => fill[k]) : null;
   } catch (_) { return null; }
+}
+/* the character of older versions is gone: no drawing, no voice, no wording about it, in what is shown or read out */
+const MASCOT_RE = /mascot|spirit animal|pet name|unicorn|panda|\bfrog\b|veggie|bowl of vegetables|Chonk says|Chonk approves|Feed Chonk|Certified chonk|gets rounder|Chonk remembers|Chonk felt|Chonk went|Full Chonk|Chonk is (?:asleep|rounding|very flat)|Chonk has started|eat the future|Too chonk/i;
+async function noMascot(t, label) {
+  const r = await t.page.evaluate(() => ({
+    els: [...document.querySelectorAll('.chonk, [class*="mascot"], [id*="mascot"], svg[class^="m-"], .zz, .mane, .bite, .spark, [name="animal"], [name="petName"], [name="pet"]')].map(e => e.tagName + "." + e.className),
+    text: document.title + " " + document.body.innerText + " " + [...document.querySelectorAll("[aria-label],[alt],[title],[placeholder]")].map(e => ["aria-label", "alt", "title", "placeholder"].map(a => e.getAttribute(a) || "").join(" ")).join(" ")
+  }));
+  t.equal(r.els, [], label + ": no mascot element");
+  const m = r.text.match(MASCOT_RE);
+  t.check(!m, label + ": no mascot wording" + (m ? " (found: " + m[0] + ")" : ""));
 }
 const state = t => t.page.evaluate(() => document.documentElement.getAttribute("data-state"));
 const layer = t => t.page.evaluate(() => { const f = document.getElementById("ftux"); return f.hidden ? null : ((f.querySelector("form[data-step]") || {}).getAttribute ? f.querySelector("form[data-step]").getAttribute("data-step") : (f.querySelector("#fx-h") || {}).textContent || "skeleton"); });
@@ -355,7 +368,7 @@ S["setup-lose-lb"] = {
     await p.click('[data-act="done"]'); await t.wait(200);
     await t.shot("15-home");
     await view(t, "profile"); await t.wait(200);
-    const me = await t.text("#profile-a");
+    const me = (await t.text("#profile-top")) + "\n" + (await t.text("#profile-a"));
     t.check(/Lose fat/.test(me) && /Weekly loss/.test(me) && /lb lost a week/.test(me) && /5 ft 10 in/.test(me), "Me speaks of loss, in lb and ft");
     t.check(/−0\.50%/.test(me), "stepper shows the minus sign");
     t.equal(await p.inputValue("#w-val"), "230.0", "ruler starts on the weight in lb");
@@ -751,10 +764,11 @@ S["unfinished-config"] = {
   async run(t) {
     await t.page.waitForSelector('[data-act="setup"]');
     t.equal(await state(t), "first-run", "kcal 0 is first run");
-    await t.shot("welcome-cat");
+    await t.shot("welcome-unfinished");
     await setup(t, A.gain, {});
     const cfg = (await t.store())["config/main"];
-    t.equal([cfg.theme.petName, cfg.supplements.length, cfg.targets.kcal > 0], ["Biscuit", 1, true], "theme and supplements kept, targets added");
+    t.equal([cfg.theme.appName, cfg.theme.palette, cfg.supplements.length, cfg.targets.kcal > 0], ["chonk", "lime", 1, true], "app name, saved palette name and supplements kept, targets added");
+    t.equal(["petName", "animal", "emoji"].filter(k => k in cfg.theme), [], "the character fields of older versions are not written back");
   }
 };
 
@@ -788,7 +802,7 @@ S["setup-kj-night-shift"] = {
     const want = await t.page.evaluate(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Sydney", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() - 6 * 3600e3)));
     t.equal(Object.keys(st).filter(k => k.startsWith("weights/")), ["weights/" + want], "the first weigh-in is filed under the user's own day");
     await t.page.click('[data-act="to-widget"]'); await t.wait(80);
-    t.check(/Show energy in kJ: multiply the kcal values by 4\.184\./.test(await t.text("#cp-widget")), "the widget request adds the kJ sentence");
+    t.check(/Show energy in kJ: multiply the kcal values by 4\.184 and write kJ in place of kcal\./.test(await t.text("#cp-widget")), "the widget request adds the kJ sentence");
     await t.page.click('[data-act="done"]'); await t.wait(200);
     t.check(/You seem to be in Europe\/Berlin\. Keep Australia\/Sydney or switch\?/.test(await t.text("#home-top")), "zone prompt, since the device is elsewhere");
     await t.shot("home");
@@ -1019,19 +1033,144 @@ S["localstorage-throws"] = {
   }
 };
 
-/* ---------- looks: palettes, dark, other sizes, custom theme ---------- */
-for (const pal of ["grape", "lime", "cobalt", "coral", "mango", "slate"]) {
+/* ---------- looks: the six palettes in both appearances, other sizes, a custom theme ---------- */
+/* protein, carbs, fats: dark, then light. Written out here, not read from the page. */
+const PAL = {
+  sunset: ["#FF6B57", "#FFC24D", "#F3D9C2", "#E2452F", "#D9960A", "#B98F6B"],
+  orchard: ["#86D162", "#EDB94A", "#EFE2AE", "#3E9A2B", "#C98A0C", "#B09A4A"],
+  matcha: ["#A8D672", "#C99A6B", "#EFE6D2", "#5C8F2A", "#9A6A3A", "#B3A27A"],
+  berry: ["#F0568C", "#FFB27A", "#F6D6DC", "#D42E6B", "#D9772E", "#C28A98"],
+  grape: ["#9B7BFF", "#F28BD0", "#D9CFFA", "#6B45E0", "#D94FA6", "#9C8CD9"],
+  lagoon: ["#3DD6C3", "#6AA8FF", "#CDE6F5", "#0E9E8C", "#2F73D9", "#7FA6BF"]
+};
+const GROUND = {
+  dark: { bg: "#0B0B0D", cell: "#1C1C1E", label: "#FFFFFF", "label-2": "#9A9AA0", sep: "#2E2E32" },
+  light: { bg: "#F3F2ED", cell: "#FFFFFF", label: "#17171A", "label-2": "#6B6B70", sep: "#E6E4DC" }
+};
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lumOf = c => { const v = c.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const contrast = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const near = (a, b) => !!a && !!b && a.every((x, i) => Math.abs(x - b[i]) <= 1);
+/* In the page: a CSS colour as [r, g, b, a], a custom property of the root, and for an element the colour its text is
+   painted in with the colour behind it (every background up the tree, laid over the page colour). */
+const PAGE_TOOLS = () => {
+  const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgba = v => { c.clearRect(0, 0, 1, 1); c.fillStyle = "#000"; c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+  const tok = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
+  const behind = el => {
+    const chain = []; for (let n = el; n && n.nodeType === 1; n = n.parentNode) chain.unshift(n);
+    let back = rgba(tok("bg")).slice(0, 3);
+    chain.forEach(n => { const b = rgba(getComputedStyle(n).backgroundColor), a = b[3] / 255; back = back.map((x, i) => a * b[i] + (1 - a) * x); });
+    return back;
+  };
+  const painted = sel => {
+    const el = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length); if (!el) return null;
+    const back = behind(el.parentNode), own = rgba(getComputedStyle(el).backgroundColor), oa = own[3] / 255, under = back.map((x, i) => oa * own[i] + (1 - oa) * x);
+    const tc = rgba(getComputedStyle(el).color), ta = tc[3] / 255;
+    return { text: tc.slice(0, 3).map((x, i) => Math.round(ta * x + (1 - ta) * under[i])), back: under.map(Math.round), px: parseFloat(getComputedStyle(el).fontSize) };
+  };
+  window.__look = { rgba, tok, painted };
+};
+const tools = t => t.page.evaluate(PAGE_TOOLS);
+const token = (t, n) => t.page.evaluate(k => window.__look.tok(k), n);
+const paintedAt = (t, sel) => t.page.evaluate(s => window.__look.painted(s), sel);
+const cssRgb = (t, sel, prop) => t.page.evaluate(([s, p]) => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); return e ? window.__look.rgba(getComputedStyle(e)[p]).slice(0, 3) : null; }, [sel, prop]);
+/* small text on screen must read 4.5:1 against what is painted behind it */
+async function readable(t, label, sels) {
+  for (const sel of sels) {
+    const q = await paintedAt(t, sel);
+    if (!t.check(!!q, label + ": " + sel + " is on screen")) continue;
+    const r = contrast(q.text, q.back);
+    t.check(r >= 4.5, label + ": " + sel + " reads " + r.toFixed(2) + ":1, at least 4.5:1 is needed");
+  }
+}
+for (const pal of Object.keys(PAL)) {
   for (const dark of [false, true]) {
-    if (dark && (pal === "mango" || pal === "slate")) continue;
     S["palette-" + pal + (dark ? "-dark" : "")] = {
       dark, db: { seed: "existing", seedConfig: { theme: { palette: pal }, setup: { by: "chat", at: new Date().toISOString(), version: 1, gate: [], mode: "full" } } },
       async run(t) {
-        await t.page.waitForFunction(() => document.documentElement.getAttribute("data-state") === "ready"); await t.wait(300);
+        const p = t.page, mode = dark ? "dark" : "light", G = GROUND[mode], want = PAL[pal].slice(dark ? 0 : 3, dark ? 3 : 6), tag = pal + ", " + mode;
+        await p.waitForFunction(() => document.documentElement.getAttribute("data-state") === "ready"); await t.wait(300);
+        await tools(t);
+        t.equal(await p.evaluate(() => document.documentElement.getAttribute("data-palette")), pal, tag + ": the saved palette is the one applied");
+        /* the three macro colours, and the neutral ground that is the same for every palette */
+        t.equal([await token(t, "p"), await token(t, "c"), await token(t, "f")].map(v => v.toUpperCase()), want, tag + ": protein, carbs and fats colours");
+        for (const k of Object.keys(G)) t.equal((await token(t, k)).toUpperCase(), G[k], tag + ": ground colour --" + k);
+        /* where the colours are used: the ring's tracks and fills, the legend dots, the week strip */
+        for (const [i, k] of ["p", "c", "f"].entries()) {
+          t.check(near(await cssRgb(t, '#totals .ring .rt[data-k="' + k + '"]', "stroke"), hexRgb(want[i])), tag + ": the " + k + " track of the ring is in its colour");
+          t.check(near(await cssRgb(t, "#totals .lg:nth-child(" + (i + 1) + ") i", "backgroundColor"), hexRgb(want[i])), tag + ": the " + k + " legend dot is in its colour");
+        }
+        t.check(near(await cssRgb(t, '#totals .ring .rf[data-k="p"]', "stroke"), hexRgb(want[0])), tag + ": the protein fill of the ring is in the protein colour");
+        t.check(near(await cssRgb(t, "#week .day .meter i", "backgroundColor"), hexRgb(want[0])), tag + ": the week-strip bars use the protein colour");
+        /* the active section and primary buttons: ink fill, page-coloured text, whatever the palette */
+        const nav = t.mobile ? ".tab" : ".side-item";
+        const on = await paintedAt(t, nav + '[aria-current="page"]');
+        t.check(near(on.back, hexRgb(G.label)) && near(on.text, hexRgb(G.bg)), tag + ": the active section is an ink pill with page-coloured text " + JSON.stringify(on));
+        /* nothing decorative: no gradient, no blur, no glow */
+        const fx = await p.evaluate(() => [...document.querySelectorAll("body,.topbar,.tabbar,.sidebar,.card,.tab,.side-item,.day .dn,.icon-btn,.btn-primary,.next")].filter(e => {
+          const s = getComputedStyle(e); return s.backgroundImage !== "none" || (s.backdropFilter && s.backdropFilter !== "none") || s.filter !== "none"; }).map(e => e.className));
+        t.equal(fx, [], tag + ": no gradient, glow or blur on the shell or the cards");
+        /* text contrast. The macro colours as text tokens against the page and against a card. */
+        for (const k of ["p", "c", "f"]) {
+          const tx = hexRgb(await token(t, k + "-text")), r = Math.min(contrast(tx, hexRgb(G.bg)), contrast(tx, hexRgb(G.cell)));
+          t.check(r >= 4.5, tag + ": --" + k + "-text reads " + r.toFixed(2) + ":1 on the page and on a card");
+        }
+        t.check(contrast(hexRgb(G["label-2"]), hexRgb(G.bg)) >= 4.5 && contrast(hexRgb(G["label-2"]), hexRgb(G.cell)) >= 4.5, tag + ": secondary text reads 4.5:1 on the page and on a card");
+        await readable(t, tag + ", Fuel", [".top .sub", "#week .day .wd", "#week .day.sel .dn", "#totals .lg .ln", "#totals .lg .lv", "#totals .lg .lv b", "#totals .ring-c b", "#totals .ring-c span", "#totals .coach .line", "#totals .coach .s",
+          "#h-meals", "#meal-count", "#meals .meal .n", "#meals .meal .m", "#meals .meal .m b.p", "#meals .meal .m b.c", "#meals .meal .m b.f", "#meals .meal .k small", nav + '[aria-current="page"]', nav + ':not([aria-current])']);
         await t.shot("fuel");
-        if (pal === "grape" || pal === "lime") { await view(t, "profile"); await t.shot("profile"); await view(t, "trends"); await t.shot("trends"); await view(t, "stack"); await t.shot("stack"); }
+        /* Stack: a ticked circle is the protein colour, and its tick stands out from it (3:1, it is not text) */
+        await view(t, "stack"); await p.click('#supps [data-supp="creatine"][data-delta="1"]'); await t.wait(700);
+        t.check(near(await cssRgb(t, "#supps .ck.on i", "backgroundColor"), hexRgb(want[0])), tag + ": a ticked supplement is in the protein colour");
+        const tick = contrast(await cssRgb(t, "#supps .ck.on i", "color"), hexRgb(want[0]));
+        t.check(tick >= 3, tag + ": the tick stands out from its circle (" + tick.toFixed(2) + ":1)");
+        t.check(near(await cssRgb(t, "#stack-hero .segs i.on", "backgroundColor"), hexRgb(want[0])), tag + ": the stack card's segments use the protein colour");
+        await readable(t, tag + ", Stack", ["#stack-hero .card-head .h", "#stack-hero .card-head > span", "#stack-hero .stack-s", "#supps .slot-name span", "#supps .supp .n", "#supps .supp .d", "#supps .stepper .count", "#actives .act .s", "#explain .ex .so", "#explain .ex .ev"]);
+        if (pal === "sunset" || pal === "orchard") await t.shot("stack");
+        /* Trends: bars in the protein colour, the weight line in the carbs colour */
+        await view(t, "trends"); await t.wait(300);
+        t.check(near(await cssRgb(t, "#ch-main rect.col", "fill"), hexRgb(want[0])), tag + ": chart bars use the protein colour");
+        const seg = await paintedAt(t, '.seg button[aria-pressed="true"]');
+        t.check(near(seg.back, hexRgb(G.label)) && near(seg.text, hexRgb(G.bg)), tag + ": the chosen range is an ink pill");
+        await readable(t, tag + ", Trends", ['.seg button[aria-pressed="true"]', '.seg button[aria-pressed="false"]', "#h-detail", "#detail-unit", "#h-range", "#range-tag", "#tiles-main .t-title", "#tiles-main .t-val", "#tiles-main .t-val small", "#tiles-habits .t-sub", "#t-legend-note"]);
+        const axis = await p.evaluate(() => { const e = document.querySelector("#ch-main svg text"); return window.__look.rgba(getComputedStyle(e).fill).slice(0, 3); });
+        t.check(contrast(axis, hexRgb(G.cell)) >= 4.5, tag + ": chart labels read 4.5:1 on the card");
+        if (pal === "sunset" || pal === "orchard") await t.shot("trends");
+        await p.click('[data-detail-go="w"]'); await t.wait(300);
+        t.check(near(await cssRgb(t, "#ch-main .wline", "stroke"), hexRgb(want[1])), tag + ": the weight line uses the carbs colour");
+        /* Me: the bar of the daily targets is split in the three colours, and the save button is an ink pill */
+        await view(t, "profile"); await t.wait(300);
+        const bar = await p.evaluate(() => [...document.querySelectorAll("#profile-top .mbar i")].map(e => window.__look.rgba(getComputedStyle(e).backgroundColor).slice(0, 3)));
+        t.check(bar.length === 3 && bar.every((c, i) => near(c, hexRgb(want[i]))), tag + ": the targets bar is protein, carbs, fats " + JSON.stringify(bar));
+        const btn = await paintedAt(t, "#w-save");
+        t.check(near(btn.back, hexRgb(G.label)) && near(btn.text, hexRgb(G.bg)), tag + ": the primary button is an ink pill with page-coloured text");
+        await readable(t, tag + ", Me", ["#profile-top .t-title", "#profile-top .t-val small", "#profile-top .t-sub", "#profile-top .big-num small", "#profile-top .mrow", "#profile-top .tg-s", "#h-wlog", "#wlog-day", "#w-unit", "#profile-a .row .k", "#profile-a .row .v", "#profile-b .row .v", "#profile-b .group-note", "#w-save", ".btn-quiet"]);
+        if (pal === "sunset" || pal === "orchard") await t.shot("profile");
+        await t.noOverflow(tag, "#shell");
       }
     };
   }
+}
+/* text contrast of the first-run screens and their errors, for every palette, in both appearances */
+for (const dark of [false, true]) {
+  S["contrast-first-run" + (dark ? "-dark" : "")] = {
+    dark, sizes: [[390, 844]], db: {},
+    async run(t) {
+      const p = t.page, tag = "first run, " + (dark ? "dark" : "light");
+      await p.waitForSelector('[data-act="setup"]'); await tools(t);
+      await readable(t, tag + ", welcome", ["#fx-h", ".fx-lead", ".fx-steps .t", ".fx-steps .s", ".fx-steps .nb", '[data-act="setup"]', '[data-act="sample"]', ".fx-legal"]);
+      await p.click('[data-act="setup"]'); await at(t, "safety");
+      await p.check('input[name="gate"][value="none"]');
+      const mk = await p.evaluate(() => { const e = document.querySelector('.opt input:checked ~ .mk'), s = getComputedStyle(e); return [window.__look.rgba(s.backgroundColor).slice(0, 3), window.__look.rgba(s.color).slice(0, 3), window.__look.rgba(window.__look.tok("p")).slice(0, 3)]; });
+      t.check(near(mk[0], mk[2]) && contrast(mk[0], mk[1]) >= 3, tag + ": a ticked choice is the protein colour with a tick that stands out " + JSON.stringify(mk));
+      await readable(t, tag + ", safety", ["#fx-count", "#fx-h", ".fx-lead", ".opt .ot", '[data-act="back"]', "#fx-next"]);
+      await next(t); await at(t, "units");
+      await readable(t, tag + ", units", [".fgroup legend", ".segr input:checked + span", ".segr input:not(:checked) + span"]);
+      await next(t); await at(t, "height"); await next(t); await t.wait(80);
+      await readable(t, tag + ", height error", ["#fx-err", ".fld", ".inp .sfx"]);
+    }
+  };
 }
 S["dark-first-run"] = {
   dark: true, repo: "example-owner/chonk", db: {},
@@ -1044,6 +1183,7 @@ S["dark-first-run"] = {
     await t.page.click('[data-act="done"]'); await t.wait(200); await t.shot("17-home");
   }
 };
+/* a theme from an older version: its own app name and section names are honoured, everything about a character is ignored */
 S["custom-theme"] = {
   db: { seed: "existing", seedConfig: { theme: { appName: "macro mate", petName: "Sir Rounds-a-Lot", animal: "emoji", emoji: "🐻", palette: "", brand: "#FFE600", sections: { today: "Nourishment1", stack: "Supplements1", trends: "Progression1", profile: "MyProfile123" } },
         setup: { by: "chat", at: new Date().toISOString(), version: 1, gate: [], mode: "full" } } },
@@ -1051,22 +1191,41 @@ S["custom-theme"] = {
   async run(t) {
     await t.page.waitForFunction(() => document.documentElement.getAttribute("data-state") === "ready"); await t.wait(300);
     t.equal(await t.page.title(), "Macro mate", "a chosen app name is still the title");
+    t.equal(await t.page.evaluate(() => [...document.querySelectorAll(window.innerWidth < 900 ? ".tab span" : ".side-item span")].map(e => e.textContent)), ["Nourishment1", "Supplements1", "Progression1", "MyProfile123"], "custom section names are still used");
+    t.equal(await t.text("#title"), "Nourishment1", "and the title of the first section is the custom one");
     await t.noOverflow("fuel", "#shell");
     await t.shot("fuel");
-    t.check(!/unicorn/i.test(await t.text("#totals")), "no unicorn wording for another mascot");
+    await noMascot(t, "custom theme");
+    t.check(!/Sir Rounds|🐻/.test(await t.page.evaluate(() => document.body.innerText)), "the saved pet name and emoji are shown nowhere");
+    t.equal(await t.page.evaluate(() => document.documentElement.getAttribute("data-palette")), "sunset", "an empty palette name with a brand colour from an older version reads as sunset");
   }
 };
-S["mascot-words"] = {
+/* the one status line under the ring: a plain fact for each kind of day */
+S["status-words"] = {
   sizes: [[390, 844]],
   db: { seed: "setup", seedConfig: { theme: { animal: "frog", petName: "Chonk" } } },
   async run(t) {
-    await t.page.waitForFunction(() => document.documentElement.getAttribute("data-state") === "ready"); await t.wait(200);
-    /* walk back through empty days: every line the mascot can say on an empty day */
-    const lines = new Set();
-    for (let i = 0; i < 3; i++) { lines.add(await t.text("#totals .line")); await t.page.clock ? 0 : 0; }
-    const all = await t.page.evaluate(() => document.querySelector("#totals .line").innerText);
-    t.check(!/unicorn/i.test(all), "a frog is not called a unicorn: " + all);
-    await t.shot("frog");
+    const p = t.page;
+    await p.waitForFunction(() => document.documentElement.getAttribute("data-state") === "ready"); await t.wait(200);
+    const line = () => t.text("#totals .coach .line"), seen = [];
+    const td = await p.evaluate(() => window.__fake.ymd(0));
+    const meal = async (kcal, pr) => { await p.evaluate(([d, k, q]) => window.__fake.externalSet("meals/" + d + "-1200", { date: d, time: "12:00", type: "meal", name: "Lunch", kcal: k, p: q, c: 50, f: 10 }), [td, kcal, pr]); await t.wait(300); const l = await line(); seen.push(l); return l; };
+    seen.push(await line());
+    t.equal(await line(), "Nothing logged yet today.", "an empty today");
+    t.equal(await p.evaluate(() => [document.querySelectorAll("#totals .coach .line").length, document.querySelectorAll("#totals .coach .s").length]), [1, 1], "one status line and one secondary line under the ring");
+    t.equal(await meal(600, 30), "Protein has 110 g to go.", "protein short of the target (140 g)");
+    t.equal(await meal(1600, 150), "Protein target reached. 1,000 kcal left.", "protein reached, calories left");
+    t.equal(await meal(2600, 140), "Calorie and protein targets reached.", "exactly on both targets");
+    t.equal(await meal(2600, 100), "Protein has 40 g to go.", "calories reached, protein short");
+    t.equal(await meal(3000, 150), "400 kcal over the calorie target.", "over the calorie target");
+    /* a day before today with nothing logged, and a day that has not started */
+    await p.click("#btn-prev"); await t.wait(400);
+    seen.push(await line()); t.equal(await line(), "Nothing was logged on this day.", "an empty earlier day");
+    await p.click("#btn-next"); await t.wait(300); await p.click("#btn-next"); await t.wait(400);
+    seen.push(await line()); t.equal(await line(), "This day has not started yet.", "a day in the future");
+    const m = seen.join(" ").match(MASCOT_RE);
+    t.check(!m && seen.every(l => /\.$/.test(l)), "every line is a plain sentence with no character in it: " + JSON.stringify(seen));
+    await noMascot(t, "status lines");
   }
 };
 S["sizes-first-run"] = {
@@ -1124,6 +1283,10 @@ const rowText = (t, label) => t.page.evaluate(l => {
   const r = [...document.querySelectorAll("#main .row")].find(x => x.querySelector(".k") && x.querySelector(".k").textContent.trim() === l);
   return r ? r.querySelector(".v").innerText : null;
 }, label);
+const tileText = (t, label) => t.page.evaluate(l => {
+  const r = [...document.querySelectorAll("#profile-top .tile")].find(x => x.querySelector(".t-title") && x.querySelector(".t-title").textContent.trim() === l);
+  return r ? r.querySelector(".t-val").innerText : null;
+}, label);
 const n0 = s => { const m = s == null ? null : String(s).replace(/,/g, "").match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
 const dAdd = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const baseCfg = over => Object.assign({
@@ -1174,7 +1337,7 @@ const JAN = (() => {
       t.equal(n0(meas), e.measured, "measured maintenance on " + td);
       t.check(new RegExp(e.wi + " weigh-ins \\(8 needed\\)").test(await t.text("#profile-b")), "weigh-ins in the window: " + e.wi);
       await view(t, "trends"); await t.wait(300);
-      const lit = await t.page.evaluate(() => [...document.querySelectorAll("#tiles-habits .tile")].map(x => [x.querySelector(".t-title").textContent, x.querySelectorAll('rect[fill="var(--lvl-hit)"]').length]));
+      const lit = await t.page.evaluate(() => [...document.querySelectorAll("#tiles-habits .tile")].map(x => [x.querySelector(".t-title").textContent, x.querySelectorAll('rect[fill="var(--p)"]').length]));
       t.equal(lit.filter(x => x[0] !== "Weigh-Ins").map(x => x[1]), [e.last30, e.last30, e.last30], "30-day tiles (meals, full stack, creatine) keep the December days: " + JSON.stringify(lit));
       if (tag === "jan05") await t.shot("me");
     }
@@ -1188,7 +1351,7 @@ S["fix-unit-spellings"] = {
   db: { seed: "existing", seedConfig: { units: { weight: "lbs", height: "ft-in", energy: "kj" } } },
   async run(t) {
     await ready(t); await view(t, "profile");
-    const read = async () => (await t.text("#profile-a")) + (await t.text("#profile-b"));
+    const read = async () => (await t.text("#profile-top")) + (await t.text("#profile-a")) + (await t.text("#profile-b"));
     let me = await read();
     t.check(/ lb\b/.test(me) && /5 ft 9 in/.test(me) && /kJ/.test(me) && !/kcal/.test(me), "lbs, ft-in and kj are read as lb, ft and kJ");
     t.equal(await t.text("#w-unit"), "lb", "the ruler is in lb");
@@ -1245,7 +1408,7 @@ S["fix-birth-date-future"] = {
     t.check(!/Resting burn|Formula estimate/.test(b), "the formula does not run on a negative age");
     t.check(/needs your weight, height and date of birth/.test(b), "the check-in says why there is no proposal");
     t.equal(await t.page.evaluate(() => document.querySelectorAll("[data-checkin]").length), 0, "no Accept button");
-    t.check(/2,600/.test(b), "the saved daily targets stay on screen");
+    t.check(/2,600/.test(await t.text("#profile-top")), "the saved daily targets stay on screen");
     t.equal((await tapWrites(t)).length, 0, "nothing written");
     await t.shot("me");
   }
@@ -1256,7 +1419,7 @@ S["fix-birth-date-minor"] = {
     await ready(t);
     const fuel = await t.text("#totals");
     t.check(!/left|over|2,600/.test(fuel) && /logged/.test(fuel), "Fuel shows what was logged and no target: " + fuel.replace(/\s+/g, " ").slice(0, 90));
-    t.check(/adults only|Logged:/.test(await t.text("#totals .say")), "the mascot line is plain");
+    t.check(/adults only|Logged:/.test(await t.text("#totals .coach .line")), "the status line is plain");
     await t.shot("fuel");
     await view(t, "profile"); await t.wait(300);
     const a = await t.text("#profile-a");
@@ -1280,14 +1443,14 @@ S["fix-meal-numbers"] = {
     await t.wait(300);
     const neg = (await t.text("#totals")) + " " + (await t.text("#day-tag"));
     t.check(!/[-−]\s?\d/.test(neg), "no negative figure on Fuel: " + neg.replace(/\s+/g, " ").slice(0, 120));
-    t.check(/2,500 left/.test(neg) && /140 g/.test(neg), "a negative entry counts as 0, so nothing more than the target is left");
+    t.check(/2,500\s*kcal left/.test(neg) && /140 g/.test(neg), "a negative entry counts as 0, so nothing more than the target is left");
     await p.evaluate(d => window.__fake.externalSet("meals/" + d + "-huge", { date: d, time: "10:00", type: "meal", name: "Another slip", kcal: 1e21, p: 1e21, c: 1e21, f: 1e21 }), td);
     await t.wait(300);
     const big = (await t.text("#totals")) + " " + (await t.text("#day-tag")) + " " + (await t.text("#meals"));
     t.check(!/000,000,000/.test(big) && !/e\+/.test(big), "an absurd entry is capped: " + big.replace(/\s+/g, " ").slice(0, 140));
     t.check(!/20,000/.test(await t.text("#day-tag")) && /Not counted/.test(await t.text("#meals")), "an entry above 20,000 kcal is listed as not counted and left out of the total: " + await t.text("#day-tag"));
-    const pv = await p.evaluate(() => { const e = document.querySelector(".ptile .pv"), r = document.createRange(); r.selectNodeContents(e); return { lines: new Set([...r.getClientRects()].map(q => Math.round(q.top))).size, fits: e.scrollWidth <= e.clientWidth + 1 }; });
-    t.equal(pv, { lines: 1, fits: true }, "the big protein figure stays on one line inside its card");
+    const pv = await p.evaluate(() => { const e = document.querySelector("#totals .ring-c b"), r = document.createRange(); r.selectNodeContents(e); return { lines: new Set([...r.getClientRects()].map(q => Math.round(q.top))).size, fits: e.scrollWidth <= e.clientWidth + 1 }; });
+    t.equal(pv, { lines: 1, fits: true }, "the big figure in the ring stays on one line inside the ring");
     await t.noOverflow("fuel", "#main"); await t.shot("fuel");
     await view(t, "trends"); await t.wait(300);
     t.check(!/[-−]\d/.test(await t.text("#tiles-main")), "no negative average on Trends");
@@ -1364,12 +1527,12 @@ S["fix-preview-note-visible"] = {
     await t.shot("note");
   }
 };
-S["fix-sample-mascot-line"] = {
+S["fix-sample-status-line"] = {
   sizes: [[390, 844]],
   db: { mode: "null" },
   async run(t) {
     await t.page.waitForSelector('[data-act="sample"]'); await t.page.click('[data-act="sample"]'); await t.wait(300);
-    const line = await t.text("#totals .say .line");
+    const line = await t.text("#totals .coach .line");
     t.check(!/Fix the next plate|not a meal|No regrets|Too chonk/.test(line), "the first line a visitor reads carries no blame: " + line);
     await t.shot("fuel");
   }
@@ -1382,6 +1545,7 @@ S["fix-large-text-narrow"] = {
   async run(t) {
     const p = t.page;
     await ready(t);
+    const pvNormal = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#totals .ring-c b")).fontSize));
     await p.evaluate(() => { document.documentElement.style.fontSize = "200%"; }); await t.wait(400);
     const one = sel => p.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.clientWidth).map(e => {
       /* every text node of the element must sit on one line, and the element must not be wider than its box */
@@ -1389,8 +1553,8 @@ S["fix-large-text-narrow"] = {
       while ((n = w.nextNode())) { if (!n.nodeValue.trim()) continue; n.nodeValue.split(/\s+|(?<=-)/).filter(Boolean).forEach(word => { const i = n.nodeValue.indexOf(word), r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + word.length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) bad.push(word); }); }
       return { text: e.textContent.trim(), broken: bad, wide: e.scrollWidth > e.clientWidth + 1 };
     }).filter(x => x.broken.length || x.wide), sel);
-    t.equal(await one(".ptile .pv"), [], "Fuel: the protein figure is not broken inside the number");
-    const pvFont = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ptile .pv")).fontSize));
+    t.equal(await one("#totals .ring-c b, #totals .lg .lv b"), [], "Fuel: the figures in and beside the ring are not broken inside a number");
+    const pvFont = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#totals .ring-c b")).fontSize));
     t.check(pvFont >= 26, "and is still large (" + pvFont + " px)");
     const wd = await p.evaluate(() => { const e = document.querySelector("#week .wd"); return { one: document.getElementById("week").classList.contains("one"), px: parseFloat(getComputedStyle(e, "::after").fontSize), label: e.parentNode.getAttribute("aria-label") }; });
     t.check(wd.one && wd.px >= 24 && /^Mon /.test(wd.label), "week strip: one letter at the user's text size, full name for screen readers: " + JSON.stringify(wd));
@@ -1404,7 +1568,8 @@ S["fix-large-text-narrow"] = {
     t.check(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "no sideways scroll at 200%");
     await p.evaluate(() => { document.documentElement.style.fontSize = ""; }); await t.wait(400);
     await view(t, "today"); await t.wait(200);
-    t.equal(await p.evaluate(() => [document.getElementById("week").classList.contains("one"), document.querySelector(".ptile .pv").style.fontSize]), [false, ""], "back at normal text size the labels and sizes return");
+    /* the number in the ring is fitted to its round hole, so "as before" is its size before the text was enlarged */
+    t.equal(await p.evaluate(() => [document.getElementById("week").classList.contains("one"), parseFloat(getComputedStyle(document.querySelector("#totals .ring-c b")).fontSize)]), [false, pvNormal], "back at normal text size the labels and sizes return");
     /* Stack, How It Helps: the chevron stays at the right edge, level with the row */
     await view(t, "stack"); await t.wait(300);
     const chev = await p.evaluate(() => [...document.querySelectorAll("#explain details.ex summary")].map(s => { const a = s.getBoundingClientRect(), c = s.querySelector(".t-chev").getBoundingClientRect(); return { name: s.querySelector(".sn").textContent, fromRight: Math.round(a.right - c.right), offCentre: Math.round(Math.abs((c.top + c.bottom) / 2 - (a.top + a.bottom) / 2)) }; }));
@@ -1461,7 +1626,7 @@ S["fix-coral-contrast"] = {
     });
     const lum = c => { const v = c.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const ratio = (lum(px.back) + 0.05) / (lum(px.text) + 0.05);
-    t.check(ratio >= 4.6, "coral, light: quiet button text is at least 4.6:1 (" + ratio.toFixed(2) + ")");
+    t.check(ratio >= 4.6, "an older palette name, light: quiet button text is at least 4.6:1 (" + ratio.toFixed(2) + ")");
     await t.shot("welcome");
   }
 };
@@ -1475,11 +1640,12 @@ S["fix-long-section-names"] = {
     const look = () => p.evaluate(s => [...document.querySelectorAll(s)].map(b => {
       const sp = b.querySelector("span"), n = sp.firstChild, bad = [];
       sp.textContent.split(/\s+/).filter(Boolean).forEach(word => { const i = n.nodeValue.indexOf(word), r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + word.length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) bad.push(word); });
-      const a = b.getBoundingClientRect(), l = sp.getBoundingClientRect(), ic = b.querySelector("svg").getBoundingClientRect();
-      return { text: sp.textContent, broken: bad, inside: l.left >= a.left - 1 && l.right <= a.right + 1, icon: Math.round(ic.width), px: parseFloat(getComputedStyle(sp).fontSize) };
+      const a = b.getBoundingClientRect(), l = sp.getBoundingClientRect(), svg = b.querySelector("svg");
+      return { text: sp.textContent, broken: bad, inside: l.left >= a.left - 1 && l.right <= a.right + 1, icon: svg ? Math.round(svg.getBoundingClientRect().width) : null, px: parseFloat(getComputedStyle(sp).fontSize) };
     }), sel);
     let r = await look();
-    t.check(r.every(x => !x.broken.length && x.inside && x.icon >= 20), "12-character names show whole, inside their item, icon kept: " + JSON.stringify(r));
+    /* the side panel keeps its icons; the floating tab bar is words only */
+    t.check(r.every(x => !x.broken.length && x.inside && (t.mobile ? x.icon === null : x.icon >= 20)), "12-character names show whole, inside their item" + (t.mobile ? "" : ", icon kept") + ": " + JSON.stringify(r));
     await t.noOverflow("names", "#shell"); await t.shot("names");
     if (!t.mobile) {
       await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.theme.sections = { today: "WWWWWWWWWWWW", stack: "MMMMMMMMMMMM", trends: "WWWWWWWWWWWW", profile: "MMMMMMMMMMMM" }; window.__fake.externalSet("config/main", c); });
@@ -1556,7 +1722,7 @@ S["gate-trend-restart"] = {
     });
     await view(t, "profile"); await t.wait(400);
     t.equal(n0(await rowText(t, "Trend weight")), 70, "after a 26-day break the trend starts at the new weigh-ins, not between the two");
-    t.equal(n0(await rowText(t, "Scale weight")), 70, "scale weight is the last weigh-in");
+    t.equal(n0(await tileText(t, "Weight")), 70, "the weight tile is the last weigh-in");
     await t.shot("me");
     /* a break of 14 days or less keeps smoothing */
     await p.evaluate(() => { const f = window.__fake; for (let i = 17; i >= 15; i--) { const d = f.ymd(i); f.externalSet("weights/" + d, { date: d, kg: 74 }); } });
@@ -1713,7 +1879,7 @@ S["gate-supplement-history"] = {
     /* the supplement is edited afterwards, then removed */
     await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.supplements[0].kcal = 300; c.supplements[0].p = 60; window.__fake.externalSet("config/main", c); });
     await view(t, "today"); await t.wait(300);
-    t.check(/120 kcal/.test(await t.text("#day-tag")) && /24 of 140 g/.test(await t.text("#totals")), "editing the supplement does not rewrite the day already logged: " + await t.text("#day-tag"));
+    t.check(/120 kcal/.test(await t.text("#day-tag")) && /24\/140 g/.test(await t.text("#totals")), "editing the supplement does not rewrite the day already logged: " + await t.text("#day-tag"));
     await view(t, "stack"); await p.click('#supps [data-supp="whey"][data-delta="1"]'); await t.wait(900);
     t.equal((await t.store())["days/" + td].nut.whey.kcal, 120, "a second serving the same day keeps the day's saved value");
     await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.supplements = []; window.__fake.externalSet("config/main", c); });
@@ -2027,7 +2193,7 @@ S["gate-full-stack-history"] = {
   async run(t) {
     const p = t.page;
     await ready(t); await view(t, "trends"); await t.wait(400);
-    const lit = () => p.evaluate(() => { const x = [...document.querySelectorAll("#tiles-habits .tile")].find(e => e.querySelector(".t-title").textContent === "Full Stack"); return x ? x.querySelectorAll('rect[fill="var(--lvl-hit)"]').length : -1; });
+    const lit = () => p.evaluate(() => { const x = [...document.querySelectorAll("#tiles-habits .tile")].find(e => e.querySelector(".t-title").textContent === "Full Stack"); return x ? x.querySelectorAll('rect[fill="var(--p)"]').length : -1; });
     const before = await lit();
     t.check(before >= 20, "most of the last 30 days are full-stack days (" + before + ")");
     await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.supplements.push({ id: "vitd", name: "Vitamin D", dose: "1 tablet", slot: "wake", kcal: 0, p: 0, c: 0, f: 0 }); window.__fake.externalSet("config/main", c); });
@@ -2082,7 +2248,7 @@ function gHist(cfg, n, kcalFn, kgFn) {
   return docs;
 }
 const bigText = page => page.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = "200%"; }); });
-const meText = async t => { await view(t, "profile"); await t.wait(300); return (await t.text("#profile-a")) + "\n" + (await t.text("#profile-b")); };
+const meText = async t => { await view(t, "profile"); await t.wait(300); return (await t.text("#profile-top")) + "\n" + (await t.text("#profile-a")) + "\n" + (await t.text("#profile-b")); };
 
 /* B2: one weigh-in far from the trend is left out; three that agree start the trend again */
 S["gate2-weighin-outlier"] = {
@@ -2147,7 +2313,7 @@ S["gate2-target-below-resting"] = {
     await ready(t);
     t.check(/below your resting burn/.test(await t.text("#next")), "Fuel flags the target: " + (await t.text("#next")).replace(/\s+/g, " ").slice(0, 120));
     const me = await meText(t);
-    t.check(/below your resting burn/.test(await rowText(t, "Calories")), "Daily Targets flags it too: " + await rowText(t, "Calories"));
+    t.check(/800\s*kcal/.test(await t.text("#profile-top")) && /below your resting burn/.test(await t.text("#profile-top .tg-s.warn")), "Daily Targets flags it too: " + await t.text("#profile-top .tg-s.warn"));
     const prop = n0(await rowText(t, "Proposed target")), rest = n0(await rowText(t, "Resting burn")), formula = n0(await rowText(t, "Formula estimate"));
     t.check(Math.abs(prop - Math.round((formula - 70 * 0.75 / 100 * 1100) / 10) * 10) <= 10 && prop > rest, "the raise goes to the target for the saved rate, not one 150 kcal step (" + prop + ")");
     t.check(n0(await rowText(t, "Weekly loss")) <= 0.53, "the weekly loss shown is within the saved rate (" + await rowText(t, "Weekly loss") + ")");
@@ -2238,12 +2404,13 @@ S["gate2-minor-quiet"] = {
   async run(t) {
     const p = t.page;
     await ready(t);
-    const bars = await p.evaluate(() => [...document.querySelectorAll("#totals .bar[aria-label]")].map(b => b.getAttribute("aria-label")).join(" | "));
-    t.check(!/ of 0/.test(bars) && /logged/.test(bars), "Fuel's bars are labelled with what was logged, not 'of 0': " + bars);
+    const bars = await p.evaluate(() => document.querySelector("#totals .ring[aria-label]").getAttribute("aria-label") + " | " + document.querySelector("#totals .leg").innerText.replace(/\s+/g, " "));
+    t.check(!/ of 0|\/0/.test(bars) && /logged/.test(bars) && !/NaN|Infinity/.test(bars), "Fuel's ring and legend are labelled with what was logged, not 'of 0': " + bars);
+    t.equal(await p.evaluate(() => document.querySelectorAll("#totals .ring .rf").length), 0, "and with no target no part of the ring is filled");
     await view(t, "stack");
     t.check(!(await t.visible("#explain details")) && !/Strong|saturat/i.test(await t.text('[data-view="stack"]')), "Stack shows no evidence badges or how-it-helps cards");
     await view(t, "trends"); await t.wait(300);
-    t.check(!(await t.visible("#t-wlog")) && !(await t.visible("#t-legend")), "Trends has no weigh-in prompt and no target legend");
+    t.check(!(await t.visible("#t-wlog")) && !/target/i.test(await t.text("#t-legend-note")), "Trends has no weigh-in prompt and no word about a target under the charts");
     const tips = await p.evaluate(() => [...document.querySelectorAll("#ch-main [data-tip]")].map(x => x.getAttribute("data-tip")).join(" | "));
     t.check(!/% of target/.test(tips), "and no share of a target in the chart tips");
     t.equal((await t.writes()).length, 0, "the page wrote nothing");
@@ -2408,6 +2575,669 @@ S["gate2-visitor-note-large-text"] = {
     await p.waitForSelector("#fx-preview"); await t.wait(200);
     const top = await p.evaluate(() => Math.round(document.getElementById("fx-preview").getBoundingClientRect().top));
     t.check(top >= 0, "the top of the note is on screen (" + top + ")");
+  }
+};
+
+/* ---------- Sunset: no character anywhere, older themes, the ring ---------- */
+/* settings as an older version left them: a pet name, an animal, and a palette name that no longer exists */
+const OLD_THEME = { appName: "chonk", petName: "Biscuit", animal: "cat", emoji: "🐻", palette: "lime", brand: "#1F7AE0" };
+S["legacy-theme-no-write"] = {
+  db: { seed: "existing", seedConfig: { theme: OLD_THEME, setup: { by: "chat", at: new Date().toISOString(), version: 1, gate: [], mode: "full" } } },
+  async run(t) {
+    const p = t.page;
+    await ready(t); await t.wait(600); await tools(t);
+    t.equal(await state(t), "ready", "the app opens on settings that hold theme.animal, theme.petName and an old palette name");
+    t.equal(await p.evaluate(() => document.documentElement.getAttribute("data-palette")), "sunset", "a palette name that is not in the list reads as sunset");
+    const want = PAL.sunset.slice(3, 6);
+    t.equal([await token(t, "p"), await token(t, "c"), await token(t, "f")].map(v => v.toUpperCase()), want, "with the sunset colours");
+    t.check(near(await cssRgb(t, '#totals .ring .rt[data-k="p"]', "stroke"), hexRgb(want[0])), "drawn in the ring");
+    for (const v of ["today", "stack", "trends", "profile"]) { await view(t, v); await t.wait(200); await noMascot(t, "old theme, " + v); t.check(!/Biscuit|🐻/.test(await p.evaluate(() => document.body.innerText)), v + ": the saved pet name and emoji are shown nowhere"); }
+    await t.shot("me");
+    /* nothing is written because of it: not the settings, not anything else a tap did not ask for */
+    t.equal((await t.writes()).filter(w => /^config\//.test(w.path)), [], "no write to the settings");
+    t.equal((await tapWrites(t)).length, 0, "and no other write");
+    const themeNow = async () => { const th = (await t.store())["config/main"].theme, o = {}; Object.keys(th).sort().forEach(k => { o[k] = th[k]; }); return o; };
+    const themeWas = {}; Object.keys(OLD_THEME).sort().forEach(k => { themeWas[k] = OLD_THEME[k]; });
+    t.equal(await themeNow(), themeWas, "the saved theme is left exactly as it was");
+    /* a tap that does write settings (the weekly change) sends its own fields only */
+    await p.click('[data-rate="0.05"]'); await t.wait(400);
+    const w = (await t.writes()).filter(x => x.path === "config/main");
+    t.check(w.length === 1 && w[0].op === "update" && !("theme" in w[0].data), "a settings write made by a tap carries no theme: " + JSON.stringify(w.map(x => x.data)));
+    t.equal(await themeNow(), themeWas, "so the saved theme is still as it was");
+  }
+};
+/* the same for every other name an older version could have saved, and for values that are not names at all */
+S["legacy-palette-names"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup" },
+  async run(t) {
+    const p = t.page;
+    await ready(t); await tools(t);
+    for (const name of ["grape2", "lime", "cobalt", "coral", "mango", "mint", "ocean", "rose", "slate", "", null, 7, ["orchard"], { a: 1 }, "#FF6B57"]) {
+      await p.evaluate(n => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.theme = { appName: "chonk", palette: n }; window.__fake.externalSet("config/main", c); }, name);
+      await t.wait(150);
+      t.equal([await p.evaluate(() => document.documentElement.getAttribute("data-palette")), (await token(t, "p")).toUpperCase()], ["sunset", PAL.sunset[3]], "palette " + JSON.stringify(name) + " reads as sunset");
+    }
+    /* a name from the list is matched whatever its letter case or spacing */
+    await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.theme = { palette: " Lagoon " }; window.__fake.externalSet("config/main", c); }); await t.wait(150);
+    t.equal([await p.evaluate(() => document.documentElement.getAttribute("data-palette")), (await token(t, "p")).toUpperCase()], ["lagoon", PAL.lagoon[3]], "a known name is applied");
+    t.equal((await tapWrites(t)).length, 0, "none of this writes anything");
+  }
+};
+/* the page as it is shipped: no character code, drawing or wording left in the file */
+S["no-mascot-in-source"] = {
+  sizes: [[390, 844]],
+  db: { mode: "null" },
+  async run(t) {
+    const src = require("fs").readFileSync(require("path").resolve(__dirname, "../skills/chonk/assets/app/index.html"), "utf8");
+    for (const re of [/chonkSvg/, /class="chonk"|\.chonk\b/, /mascot/i, /spirit animal/i, /unicorn|panda|frog/i, /function pet\(/, /function mood\(/, /m-eat|m-fed|m-sleep/, /Chonk says/, /veggie/i]) t.check(!re.test(src), "index.html has no " + re);
+    t.check(!/https?:\/\/(?!github\.com\/)[a-z]/i.test(src.replace(/xmlns='http:\/\/www\.w3\.org\/2000\/svg'|http:\/\/www\.w3\.org\/2000\/svg/g, "")), "and still names no outside address but the repository's");
+    t.check(!/@font-face|fonts\.googleapis|url\(["']?https?:/i.test(src), "no web font and no outside stylesheet");
+    t.check(!/linear-gradient\((?!90deg,transparent,#000)(?!90deg,var\(--label)/.test(src.replace(/repeating-linear-gradient/g, "")) && !/backdrop-filter/.test(src), "no decorative gradient and no blur in the stylesheet");
+    await t.page.waitForSelector('[data-act="sample"]');
+    await noMascot(t, "welcome, signed out");
+    t.check(!/mascot/i.test(await t.page.evaluate(() => document.querySelector('meta[name="claude:search"]').getAttribute("content"))), "the search description does not promise a mascot");
+  }
+};
+/* every state the page can be in */
+S["no-mascot-loading"] = {
+  sizes: [[390, 844]], clock: true, db: { mode: "never" },
+  async run(t) {
+    await t.wait(50);
+    t.equal(await state(t), "loading", "loading"); await noMascot(t, "loading");
+    await t.page.clock.fastForward(10500); await t.wait(50);
+    t.check(/Still loading/.test(await t.text("#fx-h")), "still loading"); await noMascot(t, "still loading");
+    await t.shot("still-loading");
+  }
+};
+S["no-mascot-storage-error"] = {
+  sizes: [[390, 844]], db: { mode: "reject" },
+  async run(t) {
+    await t.page.waitForSelector('[data-act="retry"]');
+    t.equal(await state(t), "storage-error", "storage error"); await noMascot(t, "storage error");
+    await t.shot("error");
+  }
+};
+S["no-mascot-sample"] = {
+  db: { mode: "null" },
+  async run(t) {
+    const p = t.page;
+    await p.waitForSelector('[data-act="sample"]');
+    t.equal(await state(t), "preview-signed-out", "signed-out preview"); await noMascot(t, "preview, signed out");
+    await p.click('[data-act="sample"]'); await p.waitForSelector("#sample-bar:not([hidden])"); await t.wait(300);
+    for (const v of ["today", "stack", "trends", "profile"]) { await view(t, v); await t.wait(200); await noMascot(t, "sample preview, " + v); await t.noOverflow("sample, " + v, "#shell"); }
+    await view(t, "today");
+    t.check(await t.visible("#totals .ring svg") && /kcal (left|over)/.test(await t.text("#totals .ring-c")), "the sample preview opens on the ring");
+    t.equal(await p.evaluate(() => document.documentElement.getAttribute("data-palette")), "sunset", "in the sunset palette");
+    await t.shot("fuel");
+    await p.click("#sample-exit"); await t.wait(200); await noMascot(t, "after the sample");
+  }
+};
+S["no-mascot-snapshot"] = {
+  sizes: [[390, 844]], noHarness: true,
+  embed: { exportedAt: "2026-01-05 09:00", docs: {
+    "config/main": { dayStartHour: 0, gymDays: [1, 3, 5], targets: { kcal: 2600, p: 140, c: 340, f: 72 }, person: { weightKg: 70, heightCm: 175, heightLabel: "175 cm", born: "1995-01-01", sex: "male", goal: "gain", gainRatePct: 0.4, proteinPerKg: 2, activity: 1.55 }, slots: [], supplements: [], refs: {}, theme: { petName: "Biscuit", animal: "panda", palette: "mango" } } } },
+  async run(t) {
+    await t.wait(300);
+    t.equal(await state(t), "snapshot", "snapshot");
+    for (const v of ["today", "stack", "trends", "profile"]) { await view(t, v); await noMascot(t, "snapshot, " + v); }
+    t.check(!/Biscuit/.test(await t.page.evaluate(() => document.body.innerText)), "a pet name in the exported settings is not shown");
+    t.equal(await t.page.evaluate(() => document.documentElement.getAttribute("data-palette")), "sunset", "and its old palette name reads as sunset");
+  }
+};
+S["no-mascot-ready"] = {
+  db: { seed: "existing", seedConfig: { theme: { petName: "Biscuit", animal: "unicorn", palette: "grape" } } },
+  async run(t) {
+    await ready(t);
+    for (const v of ["today", "stack", "trends", "profile"]) { await view(t, v); await t.wait(200); await noMascot(t, "ready, " + v); }
+    await view(t, "today");
+    /* the reminder that used to speak for the character */
+    const nx = await t.text("#next");
+    t.check(/Up next|Due now|Stack complete/.test(nx) && !/Chonk/.test(nx.replace(/Chonk targets/g, "")), "the supplement reminder is labelled plainly: " + nx.replace(/\s+/g, " ").slice(0, 120));
+    t.equal(await t.page.evaluate(() => document.querySelectorAll("#shell button").length - [...document.querySelectorAll("#shell button")].filter(b => b.id || b.hasAttribute("data-go") || b.hasAttribute("data-day") || b.hasAttribute("data-supp") || b.hasAttribute("data-range") || b.hasAttribute("data-detail-go") || b.hasAttribute("data-rate") || b.hasAttribute("data-checkin") || b.hasAttribute("data-home") || b.hasAttribute("data-zone") || b.hasAttribute("data-rate-apply")).length), 0, "no button without a job: there is no add button, logging happens in chat");
+  }
+};
+/* a reminder that is due says "Due now" */
+S["reminder-due-now"] = {
+  sizes: [[390, 844]], clock: { time: new Date("2026-06-10T12:30:00+02:00") },
+  db: { docs: { "config/main": gCfg({ slots: [{ id: "am", label: "Morning", time: "08:00" }, { id: "pm", label: "Evening", time: "21:00" }], supplements: [{ id: "zinc", name: "Zinc", dose: "1 tablet", slot: "am", kcal: 0, p: 0, c: 0, f: 0 }, { id: "magnesium", name: "Magnesium", dose: "1 tablet", slot: "pm", kcal: 0, p: 0, c: 0, f: 0 }] }) } },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    t.check(/Zinc\s*Due now · Morning, 8:00 AM/.test(await t.text("#next")), "the morning item is due: " + (await t.text("#next")).replace(/\s+/g, " "));
+    await view(t, "stack"); await p.click('#supps [data-supp="zinc"][data-delta="1"]'); await t.wait(700); await view(t, "today");
+    t.check(/Magnesium\s*Up next · Evening, 9:00 PM/.test(await t.text("#next")), "then the evening item is up next: " + (await t.text("#next")).replace(/\s+/g, " "));
+    await view(t, "stack"); await p.click('#supps [data-supp="magnesium"][data-delta="1"]'); await t.wait(700); await view(t, "today");
+    t.equal((await t.text("#next")).replace(/\s+/g, " ").trim(), "Stack complete Nothing else is due today.", "and a finished stack is said plainly");
+    await noMascot(t, "reminders");
+  }
+};
+/* first run: the steps, their numbering and the progress bar. No step asks for an animal or a pet name. */
+S["setup-steps-numbering"] = {
+  sizes: [[390, 844]], db: {},
+  async before(page) {
+    await page.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => {
+      window.__steps = [];
+      const body = document.getElementById("ftux-body"), note = () => {
+        const f = body.querySelector("form[data-step]"); if (!f) return;
+        const bar = f.querySelector('[role="progressbar"]'), fill = bar.querySelector("i");
+        const s = { step: f.getAttribute("data-step"), count: f.querySelector("#fx-count").textContent, now: +bar.getAttribute("aria-valuenow"), max: +bar.getAttribute("aria-valuemax"), width: parseFloat(fill.style.width),
+          names: [...f.querySelectorAll("input,select")].map(e => e.name).filter((n, i, a) => a.indexOf(n) === i), text: f.innerText };
+        const last = window.__steps[window.__steps.length - 1];
+        if (!last || last.step !== s.step) window.__steps.push(s);
+      };
+      new MutationObserver(note).observe(body, { childList: true });
+    }); });
+  },
+  async run(t) {
+    const p = t.page;
+    await p.waitForSelector('[data-act="setup"]'); await noMascot(t, "welcome");
+    t.equal(await p.evaluate(() => document.querySelectorAll("#ftux svg:not(.t-chev)").length), 0, "no drawing on the welcome screen");
+    await setup(t, A.gain, { stopAt: "review" });
+    let seen = await p.evaluate(() => window.__steps);
+    const want = ["safety", "units", "height", "weight", "born", "sex", "goal", "pace", "train", "job", "daystart", "zone", "review"];
+    t.equal(seen.map(s => s.step), want, "the steps of a full setup, in order");
+    t.equal(seen.map(s => s.count), want.map((_, i) => "Step " + (i + 1) + " of " + want.length), "numbered 1 to 13 with no gap");
+    t.check(seen.every((s, i) => s.now === i + 1 && s.max === want.length && Math.abs(s.width - (i + 1) / want.length * 100) < 0.01), "the progress bar agrees with the number on every step: " + JSON.stringify(seen.map(s => [s.now, s.max, Math.round(s.width)])));
+    t.equal(seen.filter(s => /animal|pet|mascot|name|emoji|palette|theme/i.test(s.names.join(" "))).map(s => s.step), [], "no step has a field for an animal, a pet name or a look");
+    const m = seen.map(s => s.text).join(" ").match(MASCOT_RE);
+    t.check(!m, "no step mentions a character" + (m ? " (" + m[0] + ")" : ""));
+    await noMascot(t, "review");
+    await next(t); await p.waitForSelector("#cp-msg"); await noMascot(t, "connect");
+    const cfg = (await t.store())["config/main"];
+    t.equal(cfg.theme, { appName: "chonk", palette: "sunset" }, "setup saves the app name and the sunset palette, and no animal or pet name");
+    await p.click('[data-act="to-widget"]'); await t.wait(80); await noMascot(t, "widget");
+    t.check(/#E2452F/.test(await t.text("#cp-widget")) && !/<[PCF] (dark|light)>/.test(await t.text("#cp-widget")), "the widget request carries the palette's colours");
+    await p.click('[data-act="done"]'); await t.wait(200); await noMascot(t, "home after setup");
+  }
+};
+/* log-only and hold: fewer steps, still numbered without a gap */
+S["setup-steps-numbering-short"] = {
+  sizes: [[390, 844]], db: {},
+  async run(t) {
+    const p = t.page, seen = [];
+    const note = async () => seen.push(await p.evaluate(() => { const f = document.querySelector("#ftux form[data-step]"), b = f.querySelector('[role="progressbar"]'); return [f.getAttribute("data-step"), f.querySelector("#fx-count").textContent, +b.getAttribute("aria-valuenow"), +b.getAttribute("aria-valuemax")]; }));
+    await p.waitForSelector('[data-act="setup"]'); await p.click('[data-act="setup"]'); await at(t, "safety");
+    /* the count on the first step is drawn before its answer is known, so it is read again on the way back */
+    await p.check('input[name="gate"][value="medical"]'); await next(t); await at(t, "logonly"); await note(); await noMascot(t, "log-only");
+    await next(t); await at(t, "units"); await note(); await next(t); await at(t, "height"); await note();
+    await p.click('[data-act="back"]'); await p.click('[data-act="back"]'); await p.click('[data-act="back"]'); await at(t, "safety"); await note();
+    t.equal(seen.map(s => s.slice(0, 2)), [["logonly", "Step 2 of 12"], ["units", "Step 3 of 12"], ["height", "Step 4 of 12"], ["safety", "Step 1 of 12"]], "log-only: 12 steps (the log-only note, no goal and no pace), numbered without a gap");
+    t.check(seen.every(s => s[2] === +s[1].match(/\d+/)[0] && s[3] === 12), "and the bar agrees");
+    /* under 18: setup stops, on a plain screen */
+    await p.uncheck('input[name="gate"][value="medical"]'); await p.check('input[name="gate"][value="minor"]'); await next(t); await t.wait(100);
+    t.check(/Chonk is for adults/.test(await t.text("#fx-h")), "under 18 stops setup"); await noMascot(t, "under-18 stop");
+    t.equal(await p.evaluate(() => document.querySelectorAll("#ftux svg").length), 0, "with no drawing");
+    await t.shot("stop");
+  }
+};
+
+/* the ring: three segments with gaps, a wide faint track and a narrow fill whose length is eaten over target */
+const RING_L = 78 * 104 * Math.PI / 180;      /* one whole segment: radius 78, 104 degrees */
+const ringCfg = targets => gCfg({ targets, slots: [], supplements: [] });
+const ringRead = t => t.page.evaluate(() => {
+  const pt = (el, at) => { const q = el.getPointAtLength(at); return [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]; };
+  const o = { viewBox: document.querySelector("#totals .ring svg").getAttribute("viewBox"), svgs: document.querySelectorAll("#totals .ring svg").length, tracks: {}, fills: {} };
+  document.querySelectorAll("#totals .ring .rt").forEach(e => { const L = e.getTotalLength(); o.tracks[e.getAttribute("data-k")] = { len: L, w: e.getAttribute("stroke-width"), op: e.getAttribute("stroke-opacity"), cap: e.getAttribute("stroke-linecap"), from: pt(e, 0), to: pt(e, L) }; });
+  document.querySelectorAll("#totals .ring .rf").forEach(e => { const L = e.getTotalLength(); o.fills[e.getAttribute("data-k")] = { len: L, w: e.getAttribute("stroke-width"), op: e.getAttribute("stroke-opacity"), cap: e.getAttribute("stroke-linecap"), from: pt(e, 0) }; });
+  o.centre = document.querySelector("#totals .ring-c").innerText.replace(/\s+/g, " ").trim();
+  o.legend = [...document.querySelectorAll("#totals .lg")].map(e => e.innerText.replace(/\s+/g, " ").trim());
+  o.over = [...document.querySelectorAll("#totals .lg")].map(e => e.classList.contains("over") && !!e.querySelector(".ov") && e.querySelector(".ov").textContent === "over");
+  o.label = document.querySelector("#totals .ring").getAttribute("aria-label");
+  o.html = document.getElementById("totals").innerHTML;
+  return o;
+});
+const ringAt = deg => { const q = (deg - 90) * Math.PI / 180; return [Math.round((100 + 78 * Math.cos(q)) * 10) / 10, Math.round((100 + 78 * Math.sin(q)) * 10) / 10]; };
+const close = (a, b, tol) => Math.abs(a - b) <= (tol || 0.6);
+const samePt = (a, b) => close(a[0], b[0], 0.3) && close(a[1], b[1], 0.3);
+S["ring-arcs"] = {
+  db: { docs: { "config/main": ringCfg({ kcal: 2000, p: 100, c: 200, f: 50 }) } },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    const td = await p.evaluate(() => window.__fake.ymd(0));
+    const eat = async (kcal, pr, c, f) => { await p.evaluate(([d, m]) => window.__fake.externalSet("meals/" + d + "-1200", Object.assign({ date: d, time: "12:00", type: "meal", name: "Lunch" }, m)), [td, { kcal, p: pr, c, f }]); await t.wait(300); return ringRead(t); };
+    /* nothing eaten: three tracks, no fill at all */
+    let r = await ringRead(t);
+    t.equal([r.svgs, r.viewBox], [1, "0 0 200 200"], "one SVG with a 200 viewBox");
+    t.equal(Object.keys(r.tracks), ["p", "c", "f"], "three segments: protein, carbs, fats");
+    const SEG = { p: [8, 112], c: [128, 232], f: [248, 352] };
+    for (const k of ["p", "c", "f"]) {
+      const q = r.tracks[k];
+      t.check(close(q.len, RING_L) && samePt(q.from, ringAt(SEG[k][0])) && samePt(q.to, ringAt(SEG[k][1])), k + " track runs from " + SEG[k][0] + " to " + SEG[k][1] + " degrees at radius 78: " + JSON.stringify(q));
+      t.equal([q.w, q.op, q.cap], ["30", ".28", "round"], k + " track: width 30, 28% opacity, round caps");
+    }
+    t.equal(Object.keys(r.fills), [], "0 eaten: no fill is drawn");
+    t.equal([r.centre, r.over], ["2,000 kcal left", [false, false, false]], "centre shows the calories left");
+    t.equal(r.legend, ["Protein 0/100 g", "Carbs 0/200 g", "Fats 0/50 g"], "legend: name and eaten/target g");
+    /* protein 0, carbs half way, fats exactly on target */
+    r = await eat(850, 0, 100, 50);
+    t.check(!r.fills.p, "protein at 0 still has no fill");
+    t.check(close(r.fills.c.len, RING_L * 0.5), "carbs at half the target fill half the segment (" + r.fills.c.len.toFixed(1) + " of " + RING_L.toFixed(1) + ")");
+    t.check(close(r.fills.f.len, RING_L), "fats exactly on target fill the whole segment (" + r.fills.f.len.toFixed(1) + ")");
+    t.equal([r.fills.c.w, r.fills.c.op, r.fills.c.cap], ["14", null, "round"], "a fill: width 14, full colour, round caps");
+    t.check(samePt(r.fills.c.from, ringAt(128)) && samePt(r.fills.f.from, ringAt(248)), "each fill starts where its segment starts");
+    t.equal([r.centre, r.over], ["1,150 kcal left", [false, false, false]], "on target is not over: no 'over' word");
+    t.equal(r.legend, ["Protein 0/100 g", "Carbs 100/200 g", "Fats 50/50 g"], "legend follows");
+    await t.shot("partial");
+    /* a trace of protein shows as a small stub, not as nothing */
+    r = await eat(850, 1, 100, 50);
+    t.check(r.fills.p && close(r.fills.p.len, RING_L * 0.04, 0.3) && r.fills.p.len > 3, "1 g of 100 shows a small stub (" + (r.fills.p ? r.fills.p.len.toFixed(1) : "none") + ")");
+    /* over on everything: fills stop at the segment, the word over appears, the centre shows the amount over */
+    r = await eat(2400, 150, 300, 60);
+    for (const k of ["p", "c", "f"]) t.check(close(r.fills[k].len, RING_L), k + " over target fills the whole segment and no more (" + r.fills[k].len.toFixed(1) + ")");
+    t.equal([r.centre, r.over], ["400 kcal over", [true, true, true]], "centre shows the amount over, and each legend row says over");
+    t.equal(r.legend, ["Protein 150/100 g · over", "Carbs 300/200 g · over", "Fats 60/50 g · over"], "legend with the word over");
+    t.check(/^400 kcal over\. Calories: 2,400 of 2,000 kcal\. Protein: 150 of 100 g\. Carbs: 300 of 200 g\. Fats: 60 of 50 g\.$/.test(r.label), "the ring is read out with its numbers: " + r.label);
+    await t.noOverflow("ring, over", "#main"); await t.shot("over");
+    /* one gram over is over; half a gram is not (figures are shown whole) */
+    r = await eat(1000, 101, 200.4, 50);
+    t.equal(r.over, [true, false, false], "101 of 100 is over, 200.4 of 200 shows as 200/200 and is not");
+    /* the legend and ring sit inside their card, beside each other on a phone */
+    const box = await p.evaluate(() => { const c = document.querySelector("#totals .card").getBoundingClientRect(), g = document.querySelector("#totals .ring").getBoundingClientRect(), l = document.querySelector("#totals .leg").getBoundingClientRect(), n = document.querySelector("#totals .ring-c b"), nb = n.getBoundingClientRect(), tb = document.querySelector(".tabbar").getBoundingClientRect();
+      return { in: g.left >= c.left && g.right <= c.right + 0.5 && l.left >= c.left, side: l.right <= g.left + 0.5, square: Math.abs(g.width - g.height) < 1.5, numIn: nb.left >= g.left + g.width * 0.18 && nb.right <= g.right - g.width * 0.18 && n.scrollWidth <= n.clientWidth + 1, tab: tb.height ? c.bottom <= tb.top || document.getElementById("main").scrollHeight > document.getElementById("main").clientHeight : true }; });
+    t.equal(box, { in: true, side: true, square: true, numIn: true, tab: true }, "the ring is round, inside the card beside the legend, and its number fits in the hole");
+  }
+};
+/* ed: the ring shows what was logged against the target with no left or over, and never the word over */
+S["ring-ed-wording"] = {
+  sizes: [[390, 844]],
+  db: { docs: { "config/main": gCfg({ targets: { kcal: 2000, p: 100, c: 200, f: 50 }, setup: { by: "chat", at: "2026-11-01T08:00:00.000Z", version: 1, gate: ["ed"], mode: "log-only" } }), ["meals/" + dz(0) + "-1200"]: { date: dz(0), time: "12:00", type: "meal", name: "Lunch", kcal: 2400, p: 150, c: 300, f: 60 } } },
+  async run(t) {
+    await ready(t);
+    const r = await ringRead(t);
+    t.equal(r.centre, "2,400 of 2,000 kcal", "centre: logged of target");
+    t.equal([r.over, r.legend], [[false, false, false], ["Protein 150/100 g", "Carbs 300/200 g", "Fats 60/50 g"]], "no row says over");
+    t.check(!/\bleft\b|\bover\b|short|to go/i.test((await t.text("#totals")) + " " + r.label), "no left, over or to-go wording on Fuel: " + (await t.text("#totals")).replace(/\s+/g, " "));
+  }
+};
+/* a target that is not set (0, or unreadable): what was logged, an empty ring, never a division by zero */
+S["ring-target-not-set"] = {
+  db: { docs: { "config/main": gCfg({ targets: { kcal: "plenty", p: 0, c: 0, f: 0 } }), ["meals/" + dz(0) + "-1200"]: { date: dz(0), time: "12:00", type: "meal", name: "Lunch", kcal: 700, p: 40, c: 80, f: 20 } } },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    let r = await ringRead(t);
+    t.equal(await state(t), "ready", "an unreadable calorie target still opens the app");
+    t.equal([r.centre, Object.keys(r.fills), Object.keys(r.tracks)], ["700 kcal logged", [], ["p", "c", "f"]], "calorie target not set: the centre shows what was logged, the tracks are drawn and nothing is filled");
+    t.equal([r.legend, r.over], [["Protein 40 g logged", "Carbs 80 g logged", "Fats 20 g logged"], [false, false, false]], "the legend shows what was logged, with no target and no over");
+    t.check(!/NaN|Infinity|undefined|null/.test(r.html) && !/NaN|Infinity/.test(r.label) && !/\/0 g| of 0\b/.test(r.legend.join(" ") + r.label), "no division by zero anywhere on Fuel: " + r.label);
+    t.check(/targets can't be read/.test(await t.text("#totals .coach .line")), "and the status line says the targets need fixing");
+    t.equal(await p.evaluate(() => [...document.querySelectorAll("#week .meter i")].map(e => e.style.width).filter(w => /NaN|Infinity/.test(w) || w === "")), [], "the week strip has plain widths too");
+    await t.shot("no-calorie-target");
+    for (const v of ["stack", "trends", "profile"]) { await view(t, v); await t.wait(250); t.check(!/NaN|Infinity/.test(await p.evaluate(() => document.getElementById("main").innerText + document.getElementById("main").innerHTML.replace(/<[^>]*>/g, m => /NaN|Infinity/.test(m) ? m : ""))), v + ": no NaN with the target not set"); }
+    /* the calories are set but one macro target is 0: that segment stays empty and says logged; the others work */
+    await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.targets = { kcal: 2000, p: 0, c: 200, f: 50 }; window.__fake.externalSet("config/main", c); });
+    await view(t, "today"); await t.wait(300);
+    r = await ringRead(t);
+    t.equal([r.centre, Object.keys(r.fills)], ["1,300 kcal left", ["c", "f"]], "protein target 0: no protein fill, the rest as usual");
+    t.equal(r.legend, ["Protein 40 g logged", "Carbs 80/200 g", "Fats 20/50 g"], "and its legend row says logged");
+    t.check(!/NaN|Infinity/.test(r.html), "still no NaN");
+    await view(t, "profile"); await t.wait(250);
+    t.check(!/NaN|Infinity/.test(await p.evaluate(() => document.getElementById("profile-top").innerHTML)), "the targets bar copes with a 0 too");
+    /* every target 0 on a finished setup */
+    await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); c.targets = { kcal: 2000, p: 0, c: 0, f: 0 }; window.__fake.externalSet("config/main", c); });
+    await t.wait(300);
+    t.check(!/NaN|Infinity/.test(await p.evaluate(() => document.getElementById("profile-top").innerHTML)) && !(await t.visible("#profile-top .mbar")), "with no macro targets the bar is left out, not drawn from 0 / 0");
+  }
+};
+/* phones: nothing important hides behind the floating tab bar, and every screen can be scrolled clear of it */
+S["tabbar-clear"] = {
+  sizes: [[320, 568], [390, 844], [430, 932]],
+  db: { seed: "existing" },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    const bar = await p.evaluate(() => { const b = document.querySelector(".tabbar"), s = getComputedStyle(b), r = b.getBoundingClientRect(); return { radius: parseFloat(s.borderRadius), floats: r.left > 0 && r.right < window.innerWidth && r.bottom < window.innerHeight, h: r.height, icons: b.querySelectorAll("svg").length }; });
+    t.check(bar.floats && bar.radius >= 28 && bar.h >= 56 && bar.icons === 0, "the tab bar is a floating pill of words: " + JSON.stringify(bar));
+    for (const v of ["today", "stack", "trends", "profile"]) {
+      await view(t, v); await t.wait(250);
+      const r = await p.evaluate(() => { const m = document.getElementById("main"); m.scrollTop = m.scrollHeight; const tb = document.querySelector(".tabbar").getBoundingClientRect();
+        const last = [...document.querySelectorAll(".view:not([hidden]) .card, .view:not([hidden]) .group-note, .view:not([hidden]) .btn-primary")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().bottom);
+        return { lowest: Math.round(Math.max.apply(null, last)), tabTop: Math.round(tb.top) }; });
+      t.check(r.lowest <= r.tabTop, v + ": scrolled to the end, the last content is above the tab bar " + JSON.stringify(r));
+      await t.noOverflow(v, "#shell");
+    }
+  }
+};
+
+/* ---------- Sunset review fixes ---------- */
+/* the number in the ring sits inside the round hole, also with five digits (kJ, or a large target) */
+const ringHole = t => t.page.evaluate(() => {
+  const g = document.querySelector("#totals .ring").getBoundingClientRect(), n = document.querySelector("#totals .ring-c b"), sp = document.querySelector("#totals .ring-c span");
+  const box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const a = box(n), b = box(sp), cx = g.left + g.width / 2, cy = g.top + g.height / 2;
+  /* the digits and letters themselves: a line box is about a fifth taller than its glyphs at each end */
+  const far = Math.max(...[[a.left, a.top + a.height * 0.2], [a.right, a.top + a.height * 0.2], [b.left, b.bottom - b.height * 0.2], [b.right, b.bottom - b.height * 0.2]].map(q => Math.hypot(q[0] - cx, q[1] - cy)));
+  return { text: n.textContent + " " + sp.textContent, far: Math.round(far * 10) / 10, hole: Math.round(g.width * 0.315 * 10) / 10, px: parseFloat(getComputedStyle(n).fontSize), oneLine: n.scrollWidth <= n.clientWidth + 1 };
+});
+for (const [label, units, targets, eat, want] of [
+  ["kj-left", { weight: "kg", height: "cm", energy: "kJ" }, { kcal: 4000, p: 300, c: 500, f: 150 }, [100, 10, 10, 5], "16,320 kJ left"],
+  ["kcal-left", { weight: "kg", height: "cm", energy: "kcal" }, { kcal: 15000, p: 999, c: 1500, f: 500 }, [2345, 150, 300, 60], "12,655 kcal left"],
+  ["kj-over", { weight: "kg", height: "cm", energy: "kJ" }, { kcal: 2000, p: 100, c: 200, f: 50 }, [9000, 1234, 1234, 1234], "29,290 kJ over"],
+  ["four-digits", { weight: "kg", height: "cm", energy: "kcal" }, { kcal: 2000, p: 100, c: 200, f: 50 }, [600, 30, 60, 10], "1,400 kcal left"]]) {
+  S["fix-ring-number-in-hole-" + label] = {
+    sizes: [[320, 568], [390, 844], [430, 932], [1280, 800]],
+    db: { docs: { "config/main": gCfg({ units, targets }), ["meals/" + dz(0) + "-1200"]: { date: dz(0), time: "12:00", type: "meal", name: "Lunch", kcal: eat[0], p: eat[1], c: eat[2], f: eat[3] } } },
+    async run(t) {
+      await ready(t);
+      const r = await ringHole(t);
+      t.equal(r.text, want, "centre text");
+      t.check(r.far <= r.hole && r.oneLine, "the number and its unit are inside the hole of the ring (farthest corner " + r.far + " px from the centre, tracks begin at " + r.hole + "): " + JSON.stringify(r));
+      t.check(r.px >= 18, "and the number is still large (" + r.px + " px)");
+      await t.shot("ring");
+    }
+  };
+}
+/* tab bar: names at the 12-character limit stay whole and one size; with 200% text the default names are one size too */
+const tabLook = t => t.page.evaluate(() => [...document.querySelectorAll(".tab")].map(b => {
+  const sp = b.querySelector("span"), n = sp.firstChild, bad = [];
+  sp.textContent.split(/\s+/).filter(Boolean).forEach(word => { const i = n.nodeValue.indexOf(word), r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + word.length); if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) bad.push(word); });
+  const a = b.getBoundingClientRect(), l = sp.getBoundingClientRect();
+  return { text: sp.textContent, broken: bad, inside: l.left >= a.left - 1 && l.right <= a.right + 1, px: parseFloat(getComputedStyle(sp).fontSize), w: Math.round(a.width), h: Math.round(a.height) };
+}));
+S["fix-tab-names-at-the-limit"] = {
+  sizes: [[320, 568], [360, 740], [390, 844], [430, 932]],
+  db: { seed: "existing", seedConfig: { theme: { sections: { today: "Nourishment", stack: "Supplements", trends: "Progress cha", profile: "Myself" } } } },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    let r = await tabLook(t);
+    t.check(r.every(x => !x.broken.length && x.inside && x.w >= 44 && x.h >= 44), "no name is broken inside a word, each stays inside its tab, tabs keep 44 px: " + JSON.stringify(r));
+    t.check(new Set(r.map(x => x.px)).size === 1 && r[0].px >= 11, "the four names are one size, 11 px or more: " + JSON.stringify(r.map(x => x.px)));
+    await t.noOverflow("tab bar", "#shell"); await t.shot("names");
+    for (const v of ["stack", "trends", "profile"]) { await view(t, v); r = await tabLook(t); t.check(r.every(x => !x.broken.length && x.inside) && new Set(r.map(x => x.px)).size === 1, v + " selected: still whole and one size " + JSON.stringify(r.map(x => x.px))); }
+    /* the default names again: full size, the usual roomy tabs */
+    await p.evaluate(() => { const c = JSON.parse(JSON.stringify(window.__store["config/main"])); delete c.theme.sections; window.__fake.externalSet("config/main", c); }); await t.wait(300);
+    r = await tabLook(t);
+    t.check(r.every(x => x.px === 13) && !(await p.evaluate(() => document.querySelector(".tabbar").classList.contains("packed"))), "default names: 13 px, not packed " + JSON.stringify(r.map(x => x.px)));
+  }
+};
+S["fix-tab-names-one-size-large-text"] = {
+  sizes: [[320, 568], [390, 844]],
+  db: { seed: "existing" },
+  before: bigText,
+  async run(t) {
+    await ready(t);
+    for (const v of ["today", "stack", "trends", "profile"]) {
+      await view(t, v);
+      const r = await tabLook(t);
+      t.check(new Set(r.map(x => x.px)).size === 1 && r[0].px >= 18 && r.every(x => !x.broken.length && x.inside), v + ": 200% text, the four names are one size and whole: " + JSON.stringify(r.map(x => x.px)));
+    }
+    await t.noOverflow("tab bar 200%", "#shell"); await t.shot("tabs");
+  }
+};
+/* keyboard: a control that takes focus is scrolled clear of the floating tab bar */
+S["fix-focus-clear-of-tab-bar"] = {
+  sizes: [[320, 568], [390, 844], [568, 320]],
+  db: { seed: "existing" },
+  context: { hasTouch: false, isMobile: false },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    for (const v of ["today", "stack", "trends", "profile"]) {
+      await view(t, v);
+      if (v === "stack") { await p.click("#supps button.ck"); await t.wait(200); }
+      await p.evaluate(() => { document.getElementById("title").focus(); document.getElementById("main").scrollTop = 0; });
+      const hid = []; let seen = 0;
+      for (let i = 0; i < 80; i++) {
+        await p.keyboard.press("Tab"); await t.wait(30);
+        const r = await p.evaluate(() => { const a = document.activeElement; if (!a || !document.getElementById("main").contains(a)) return null; const b = a.getBoundingClientRect(), tb = document.querySelector(".tabbar").getBoundingClientRect();
+          return { n: (a.id || a.getAttribute("aria-label") || a.textContent || "").trim().slice(0, 40), cov: Math.round(Math.max(0, Math.min(b.bottom, tb.bottom) - Math.max(b.top, tb.top)) / b.height * 100) }; });
+        if (!r) { if (seen) break; continue; }
+        seen++; if (r.cov > 0) hid.push(r.n + " " + r.cov + "%");
+      }
+      t.check(seen >= 3, v + ": Tab reaches the controls (" + seen + ")");
+      t.equal(hid, [], v + ": no focused control is under the tab bar");
+    }
+  }
+};
+/* Trends: the target's label is clear of the data line (year) and is not drawn in an empty chart */
+S["fix-target-label-clear"] = {
+  sizes: [[320, 568], [390, 844], [1280, 800]],
+  db: { seed: "existing" },
+  async run(t) {
+    const p = t.page;
+    await ready(t); await view(t, "trends");
+    const read = () => p.evaluate(() => { const svg = document.querySelector("#ch-main svg"), tl = svg.querySelector("text.tl"); if (!tl) return null; const b = tl.getBoundingClientRect(), sb = svg.getBoundingClientRect(); let line = 0, dots = 0;
+      svg.querySelectorAll("path").forEach(pa => { if (pa.getAttribute("fill") !== "none") return; const n = pa.getTotalLength(), m = pa.getScreenCTM(); for (let i = 0; i <= 200; i++) { const q = pa.getPointAtLength(n * i / 200), x = q.x * m.a + m.e, y = q.y * m.d + m.f; if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) line++; } });
+      svg.querySelectorAll("circle").forEach(c => { const q = c.getBoundingClientRect(); if (q.right > b.left && q.left < b.right && q.bottom > b.top && q.top < b.bottom) dots++; });
+      return { text: tl.textContent, line, dots, inside: b.left >= sb.left - 1 && b.right <= sb.right + 1 && b.top >= sb.top - 1 && b.bottom <= sb.bottom + 1, dashed: svg.querySelectorAll(".ref").length }; });
+    for (const d of ["kcal", "p"]) {
+      await p.click('[data-range="week"]'); await t.wait(200);
+      await p.click('[data-detail-go="' + d + '"]'); await t.wait(400);
+      await p.click('[data-range="year"]'); await t.wait(600);
+      const r = await read();
+      t.check(r && / target$/.test(r.text) && r.dashed === 1 && r.inside, "year, " + d + ": the target line has its label, inside the chart " + JSON.stringify(r));
+      t.check(r && r.line === 0 && r.dots === 0, "year, " + d + ": the data line and its end dot do not cross the label " + JSON.stringify(r));
+      await t.shot("year-" + d);
+      await p.click('[data-range="month"]'); await t.wait(500);
+      const m = await read();
+      t.check(m && m.dashed === 1 && m.inside, "month, " + d + ": label inside the chart " + JSON.stringify(m));
+    }
+  }
+};
+S["fix-empty-chart-no-target-line"] = {
+  sizes: [[390, 844]],
+  db: { docs: { "config/main": gCfg({}) } },
+  before: bigText,
+  async run(t) {
+    const p = t.page;
+    await ready(t); await view(t, "trends"); await t.wait(300);
+    const r = await p.evaluate(() => ({ msg: (document.querySelector("#ch-main .none") || {}).textContent || "", ref: document.querySelectorAll("#ch-main .ref, #ch-main text.tl").length, px: parseFloat(getComputedStyle(document.querySelector("#ch-main svg text")).fontSize) }));
+    t.check(/Nothing logged/.test(r.msg) && r.ref === 0, "nothing in the range: the message stands alone, no target line or label under it " + JSON.stringify(r));
+    t.check(r.px > 11 && r.px <= 16, "chart labels grow with the text size, within a limit (" + r.px + " px at 200%)");
+    await t.noOverflow("trends empty 200%", "#detail"); await t.shot("empty");
+  }
+};
+/* card headings are ink, not secondary grey; the unticked circle can be seen (3:1 against its card) */
+S["fix-heading-ink-and-circle-edge"] = {
+  db: { seed: "existing" },
+  async run(t) {
+    const p = t.page;
+    for (const mode of ["light", "dark"]) {
+      await p.evaluate(m => { document.documentElement.setAttribute("data-theme", m); }, mode);
+      await ready(t); await view(t, "stack");
+      const r = await p.evaluate(() => {
+        const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const rgba = v => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = v; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+        const lum = c => { const v = c.map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const s = getComputedStyle(document.body), ink = rgba(s.getPropertyValue("--label").trim()), cell = rgba(s.getPropertyValue("--cell").trim()).slice(0, 3);
+        const h = rgba(getComputedStyle(document.querySelector("#stack-hero .card-head .h")).color);
+        const sh = getComputedStyle(document.querySelector("#supps button.ck i")).boxShadow, e = rgba(/rgba?\([^)]+\)/.exec(sh)[0]);
+        const edge = e.slice(0, 3).map((x, i) => e[3] * x + (1 - e[3]) * cell[i]), a = lum(edge), b = lum(cell);
+        return { head: h.slice(0, 3).join(), ink: ink.slice(0, 3).join(), edge: Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 100) / 100 };
+      });
+      t.equal(r.head, r.ink, mode + ": the heading of the stack card is ink");
+      t.check(r.edge >= 3, mode + ": the unticked circle stands out 3:1 against its card (" + r.edge + ")");
+    }
+  }
+};
+S["fix-getting-started-heading-ink"] = {
+  sizes: [[390, 844]],
+  db: { seed: "setup" },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    const r = await p.evaluate(() => { const b = document.querySelector(".chk-head b"); if (!b) return null; const cv = document.createElement("canvas").getContext("2d"); cv.fillStyle = getComputedStyle(document.body).getPropertyValue("--label").trim(); return [b.textContent, getComputedStyle(b).color, cv.fillStyle]; });
+    if (!t.check(!!r, "the getting-started card is shown")) return;
+    const hex = "#" + r[1].match(/\d+/g).slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join("");
+    t.equal([r[0], hex], ["Getting started", r[2]], "its heading is ink");
+  }
+};
+/* a short screen or large text: the header is the same on every screen, so the title does not jump on a tab change */
+for (const [label, size, big] of [["landscape", [568, 320], false], ["large-text", [320, 568], true], ["phone", [390, 844], false]]) {
+  S["fix-header-same-on-every-screen-" + label] = {
+    sizes: [size],
+    db: { seed: "existing" },
+    before: big ? bigText : undefined,
+    async run(t) {
+      const p = t.page;
+      await ready(t);
+      const o = [];
+      for (const v of ["today", "stack", "trends", "profile", "today"]) {
+        await view(t, v);
+        o.push(await p.evaluate(() => { const h = document.getElementById("title"), b = h.getBoundingClientRect(), top = document.querySelector(".topbar"); return [parseFloat(getComputedStyle(h).fontSize), Math.round(b.top), top.classList.contains("tight")].join(" "); }));
+      }
+      t.check(new Set(o).size === 1, "title size, title place and header kind are the same on Fuel, Stack, Trends and Me: " + JSON.stringify(o));
+      if (label === "landscape") {
+        const r = await p.evaluate(() => { const tb = document.querySelector(".tabbar").getBoundingClientRect(), tabs = [...document.querySelectorAll(".tab")].map(e => Math.round(e.getBoundingClientRect().height)); return { bar: Math.round(tb.height), gap: Math.round(innerHeight - tb.bottom), tabs, room: Math.round(tb.top - Math.max(0, document.querySelector(".topbar").getBoundingClientRect().bottom)) }; });
+        t.check(r.bar <= 56 && r.gap <= 8 && r.tabs.every(h => h >= 44), "a phone on its side: a slimmer tab bar near the edge, tabs still 44 px high " + JSON.stringify(r));
+        t.check(r.room >= 155, "and at least 155 of the 320 px show content on Fuel before scrolling (" + r.room + ")");
+        for (const v of ["today", "stack", "trends", "profile"]) {
+          await view(t, v);
+          const e = await p.evaluate(() => { const m = document.getElementById("main"); m.scrollTop = m.scrollHeight; const top = document.querySelector(".tabbar").getBoundingClientRect().top;
+            const last = [...document.querySelectorAll(".view:not([hidden]) .card, .view:not([hidden]) .group-note, .view:not([hidden]) .btn-primary")].filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().bottom);
+            return { lowest: Math.round(Math.max.apply(null, last)), tabTop: Math.round(top) }; });
+          t.check(e.lowest <= e.tabTop, v + ": scrolled to the end, the last content is above the tab bar " + JSON.stringify(e));
+        }
+      }
+      await t.noOverflow(label, "#shell"); await t.shot("header");
+    }
+  };
+}
+/* the document is one viewport tall whatever is ticked: only the main area scrolls, so the tab bar cannot be scrolled away */
+S["fix-document-one-viewport-tall"] = {
+  sizes: [[320, 568], [390, 844]],
+  db: { seed: "existing" },
+  async run(t) {
+    const p = t.page;
+    await ready(t); await view(t, "stack");
+    for (let i = 0; i < 12; i++) { if (!(await p.$("#supps button.ck"))) break; await p.click("#supps button.ck"); await t.wait(120); }
+    t.check((await p.$$("#supps .supp.taken")).length >= 4 && (await p.$$("#supps .supp.taken .vh")).length >= 4, "supplements are ticked, each with its words for screen readers");
+    for (const v of ["stack", "profile", "trends", "today"]) {
+      await view(t, v);
+      const r = await p.evaluate(() => { const o = { tall: document.documentElement.scrollHeight - window.innerHeight, wide: document.documentElement.scrollWidth - window.innerWidth }; window.scrollTo(0, 1e6); o.y = window.scrollY; const tb = document.querySelector(".tabbar").getBoundingClientRect(); o.tabBottom = Math.round(window.innerHeight - tb.bottom); window.scrollTo(0, 0); return o; });
+      t.check(r.tall <= 0 && r.wide <= 0 && r.y === 0 && r.tabBottom >= 0, v + ": the document is not taller than the screen and cannot be scrolled; the tab bar stays put " + JSON.stringify(r));
+    }
+  }
+};
+/* ed, with supplements: no left, over or to-go wording on Fuel or Stack */
+S["fix-ed-wording-with-supplements"] = {
+  sizes: [[390, 844]],
+  db: { docs: { "config/main": gCfg({ targets: { kcal: 2000, p: 100, c: 200, f: 50 }, slots: [{ id: "am", label: "Morning", time: "08:00" }],
+    supplements: [{ id: "creatine", name: "Creatine", dose: "1 scoop (3 g)", slot: "am", kcal: 0, p: 0, c: 0, f: 0 }, { id: "zinc", name: "Zinc", dose: "1 tablet", slot: "am", kcal: 0, p: 0, c: 0, f: 0 }],
+    setup: { by: "chat", at: "2026-11-01T08:00:00.000Z", version: 1, gate: ["ed"], mode: "log-only" } }), ["meals/" + dz(0) + "-1200"]: { date: dz(0), time: "12:00", type: "meal", name: "Lunch", kcal: 2400, p: 150, c: 300, f: 60 } } },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    const BAN = /\bleft\b|\bover\b|short|to go|remaining/i;
+    let fuel = (await t.text("#totals")).replace(/\s+/g, " ");
+    t.check(!BAN.test(fuel) && /0 of 2 in the stack taken/.test(fuel), "Fuel: the stack is told as what was taken: " + fuel);
+    await view(t, "stack");
+    let stack = (await t.text("#stack-hero")).replace(/\s+/g, " ");
+    t.check(!BAN.test(stack) && /0 of 2 taken today/.test(stack), "Stack: no to-go count: " + stack);
+    await p.click("#supps button.ck"); await t.wait(200);
+    stack = (await t.text("#stack-hero")).replace(/\s+/g, " ");
+    t.check(!BAN.test(stack) && /1 of 2 taken today/.test(stack), "Stack, one ticked: " + stack);
+    await p.click("#supps button.ck"); await t.wait(200);
+    stack = (await t.text("#stack-hero")).replace(/\s+/g, " ");
+    await view(t, "today"); fuel = (await t.text("#totals")).replace(/\s+/g, " ");
+    t.check(!BAN.test(stack + fuel) && /Stack done/.test(stack) && /Stack done/.test(fuel), "all ticked: Stack done on both screens: " + stack + " | " + fuel);
+  }
+};
+/* outside that mode the count to go is still told */
+S["fix-stack-to-go-kept-outside-ed"] = {
+  sizes: [[390, 844]],
+  db: { seed: "existing" },
+  async run(t) {
+    await ready(t);
+    t.check(/\d of \d in the stack to go/.test(await t.text("#totals")), "Fuel: N of M in the stack to go");
+    await view(t, "stack");
+    t.check(/\d to go · 0 of \d taken today/.test(await t.text("#stack-hero")), "Stack: N to go · 0 of M taken today: " + (await t.text("#stack-hero")).replace(/\s+/g, " "));
+  }
+};
+/* the weigh-in ruler: a mouse drags it, and Home, End, Page Up and Page Down work as on any slider */
+S["fix-ruler-mouse-and-keys"] = {
+  sizes: [[1280, 800]],
+  db: { seed: "existing" },
+  async run(t) {
+    const p = t.page;
+    await ready(t); await view(t, "profile"); await t.wait(300);
+    const v = () => p.evaluate(() => [+document.getElementById("ruler").getAttribute("aria-valuenow"), +document.getElementById("w-val").value]);
+    const box = await p.evaluate(() => { const e = document.getElementById("ruler"); e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, cur: getComputedStyle(e).cursor }; });
+    const a = (await v())[0];
+    t.equal(box.cur, "grab", "the ruler shows a grab cursor");
+    await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x - 80, box.y, { steps: 8 });
+    t.equal(await p.evaluate(() => getComputedStyle(document.getElementById("ruler")).cursor), "grabbing", "while dragging: grabbing");
+    await p.mouse.up(); await t.wait(500);
+    let b = await v();
+    t.check(Math.abs(b[0] - (a + 0.8)) < 0.051 && b[0] === b[1], "dragging 80 px to the left raises the value by 0.8 (" + a + " -> " + b[0] + "), the field follows");
+    await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 150, box.y, { steps: 8 }); await p.mouse.up(); await t.wait(500);
+    const c = await v();
+    t.check(Math.abs(c[0] - (b[0] - 1.5)) < 0.051, "dragging 150 px to the right lowers it by 1.5 (" + b[0] + " -> " + c[0] + ")");
+    await p.mouse.move(box.x + 300, box.y + 200); await t.wait(200);
+    t.equal((await v())[0], c[0], "after the button is released the mouse no longer moves the scale");
+    await p.focus("#ruler");
+    const press = async k => { await p.keyboard.press(k); await t.wait(150); return (await v())[0]; };
+    t.check(Math.abs((await press("PageUp")) - (c[0] + 1)) < 0.001, "Page Up: one whole unit up");
+    t.check(Math.abs((await press("PageDown")) - c[0]) < 0.001, "Page Down: one whole unit down");
+    t.check(Math.abs((await press("ArrowRight")) - (c[0] + 0.1)) < 0.001, "an arrow still moves a tenth");
+    t.equal(await press("Home"), 20, "Home: the low end of the scale");
+    t.equal(await press("End"), 350, "End: the high end");
+    t.equal(await p.evaluate(() => document.getElementById("ruler").getAttribute("aria-valuetext")), "350.0 kilograms", "and the slider says its value");
+    t.equal((await ownWrites(t)).filter(w => /^weights\//.test(w.path)).length, 0, "moving the ruler saves nothing by itself");
+  }
+};
+/* a ticked supplement with a very long name on a narrow phone: the stepper moves under the text */
+S["fix-long-ticked-supplement"] = {
+  sizes: [[320, 568], [390, 844]],
+  db: { docs: { "config/main": gCfg({ slots: [{ id: "am", label: "Morning", time: "08:00" }], supplements: [
+    { id: "a", name: "Magnesium glycinate with zinc and vitamin B6 extended release formula", dose: "2 capsules with a large glass of water after the evening meal, not on an empty stomach", slot: "am", kcal: 0, p: 0, c: 0, f: 0 },
+    { id: "b", name: "Creatine", dose: "1 scoop (3 g)", slot: "am", kcal: 0, p: 0, c: 0, f: 0 }] }) } },
+  async run(t) {
+    const p = t.page;
+    await ready(t); await view(t, "stack");
+    await p.click("#supps button.ck"); await t.wait(200); await p.click("#supps button.ck"); await t.wait(300);
+    const r = await p.evaluate(() => [...document.querySelectorAll("#supps .supp")].map(e => { const i = e.querySelector(".info").getBoundingClientRect(), s = e.querySelector(".stepper").getBoundingClientRect(), b = e.getBoundingClientRect();
+      return { drop: e.classList.contains("drop"), info: Math.round(i.width), under: s.top >= i.bottom - 1, beside: s.left >= i.right - 1 && s.top < i.bottom, inside: s.right <= b.right + 0.5 && s.bottom <= b.bottom + 0.5 && s.left >= b.left, h: Math.round(b.height), buttons: [...e.querySelectorAll(".stepper button")].map(x => Math.round(x.getBoundingClientRect().width)) }; }));
+    if (t.size.width < 360) t.check(r[0].drop && r[0].under && r[0].info >= 180 && r[0].inside, "320 wide: the long row's stepper sits under the text, which keeps a workable width " + JSON.stringify(r[0]));
+    else t.check(r[0].inside && (r[0].under || r[0].info >= 150), "the long row keeps a workable text width " + JSON.stringify(r[0]));
+    t.check(!r[1].drop && r[1].beside && r[1].h <= 72, "a short row keeps its stepper beside the name " + JSON.stringify(r[1]));
+    t.check(r.every(x => x.buttons.every(w => w >= 44)), "stepper buttons stay 44 px");
+    await t.noOverflow("stack", "#main"); await t.shot("long");
+    /* remove one: the row goes back to a single check circle */
+    await p.click('#supps .supp.drop [data-delta="-1"]'); await t.wait(250);
+    t.equal(await p.evaluate(() => [document.querySelectorAll("#supps .supp.drop").length, document.querySelectorAll("#supps .supp.taken").length]), [0, 1], "unticked again: no dropped stepper left behind");
+  }
+};
+/* the widget request tells the same status line as the page */
+S["fix-widget-status-line-matches-page"] = {
+  sizes: [[390, 844]],
+  db: { docs: { "config/main": gCfg({ targets: { kcal: 1500, p: 100, c: 150, f: 50 } }) } },
+  async run(t) {
+    const p = t.page;
+    await ready(t);
+    const md = require("fs").readFileSync(require("path").resolve(__dirname, "../skills/chonk/references/widget-setup.md"), "utf8");
+    const line = () => p.evaluate(() => document.querySelector("#totals .coach .line").textContent);
+    const eat = async (kcal, pr) => { await p.evaluate(([d, k, q]) => window.__fake.externalSet("meals/" + d + "-1200", { date: d, time: "12:00", type: "meal", name: "Lunch", kcal: k, p: q, c: 10, f: 10 }), [dz(0), kcal, pr]); await t.wait(250); return line(); };
+    const shape = s => s.replace(/\d[\d,]*/g, "N");
+    const seen = [await line(), await eat(1800, 80), await eat(600, 80), await eat(600, 100), await eat(1500, 100)];
+    t.equal(seen, ["Nothing logged yet today.", "300 kcal over the calorie target.", "Protein has 20 g to go.", "Protein target reached. 900 kcal left.", "Calorie and protein targets reached."], "the page's status line, case by case");
+    seen.forEach(s => t.check(md.indexOf('"' + shape(s) + '"') >= 0, "the widget request names the same line: " + shape(s)));
+    const order = seen.map(s => md.indexOf('"' + shape(s) + '"'));
+    t.check(order.every((x, i) => !i || x > order[i - 1]), "and in the same order of precedence " + JSON.stringify(order));
+  }
+};
+/* the plugin's brand pictures: the Sunset mark on the neutral ground, no purple gradient and no character */
+S["fix-brand-pictures"] = {
+  sizes: [[390, 844]],
+  noHarness: true,
+  async run(t) {
+    const fs = require("fs"), path = require("path");
+    const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../plugin.json"), "utf8"));
+    const refs = JSON.stringify(manifest).match(/\.\/assets\/[a-z-]+\.png/g) || [];
+    t.equal(refs.slice().sort(), ["./assets/icon.png", "./assets/logo.png"], "plugin.json names the two pictures");
+    for (const [name, px] of [["logo.png", 512], ["icon.png", 128]]) {
+      const b = fs.readFileSync(path.resolve(__dirname, "../assets", name));
+      const r = await t.page.evaluate(async src => { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+        const at = (px, py) => { const i = (py * c.width + px) * 4; return [d[i], d[i + 1], d[i + 2]].join(); };
+        let violet = 0, ground = 0, warm = 0; for (let i = 0; i < d.length; i += 4) { const R = d[i], G = d[i + 1], B = d[i + 2]; if (B > R + 30 && B > G + 30) violet++; if (R === 11 && G === 11 && B === 13) ground++; if (R > 200 && R > B + 30) warm++; }
+        return { w: c.width, h: c.height, corners: [at(0, 0), at(c.width - 1, 0), at(0, c.height - 1), at(c.width - 1, c.height - 1), at(c.width >> 1, c.height >> 1)], violet, ground: ground / (c.width * c.height), warm: warm / (c.width * c.height) }; }, "data:image/png;base64," + b.toString("base64"));
+      t.equal([r.w, r.h], [px, px], name + ": size");
+      t.equal(r.corners, ["11,11,13", "11,11,13", "11,11,13", "11,11,13", "11,11,13"], name + ": the neutral dark ground at the corners and in the middle of the ring");
+      t.check(r.violet === 0 && r.ground > 0.5 && r.warm > 0.03, name + ": no violet anywhere, flat ground, the sunset colours of the ring " + JSON.stringify(r));
+    }
   }
 };
 

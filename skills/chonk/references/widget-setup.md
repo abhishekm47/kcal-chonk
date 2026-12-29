@@ -1,6 +1,6 @@
 # Home Screen widget
 
-The widget ("Chonk Fuel") shows the day at a glance on the user's phone: calories and protein against target, supplements taken, and the week. It is optional, it exists only in Claude, and it cannot be shared or installed. Each person asks their own Claude to build one. This skill then feeds it.
+The widget ("Chonk Fuel") shows the day at a glance on the user's phone, in the look of the app: a neutral card, a three-part ring for protein, carbs and fats with the calories left in the centre, a macro legend, and one plain status line. It is optional, it exists only in Claude, and it cannot be shared or installed. Each person asks their own Claude to build one. This skill then feeds it.
 
 ## Who can have one
 
@@ -18,12 +18,25 @@ If any of these is missing, say which one, and say that the app page shows the s
 
 Give the user this text and tell them they can change the wording, the name or the look:
 
-> Make me a Home Screen widget called Chonk Fuel for my Chonk nutrition tracker. Show today's calories eaten against my target as a ring, protein eaten against my protein target, a tick for each supplement, and a small bar chart of the week. It should read everything from a data.json file inside the widget, which my Chonk skill will update. The file has exactly these keys: at, day, dayStartHour, target {kcal, p, c, f}, eaten {kcal, p, c, f}, mealCount, supps [{name, done}], week [{day, kcal, p}]. Show "as of" and the time from at. If day is not today, show an empty ring and "Nothing logged yet today". Use the look of my Chonk app.
+> Make me a Home Screen widget called Chonk Fuel for my Chonk nutrition tracker. The card is neutral: card #1C1C1E, text #FFFFFF, secondary text #9A9AA0 in dark appearance; card #FFFFFF, text #17171A, secondary text #6B6B70 in light appearance. No gradient, no glow, no character or animal. Draw one ring with three segments and gaps between them, clockwise from the top: protein, carbs, fats. Each segment is a wide track in its macro colour at 28% opacity with round ends, and on it a thinner line in the full colour whose length is eaten divided by target, at most the whole segment, and nothing at 0. In the centre show the calories left as a large number with "kcal left" under it; when eaten is above the target show the amount over and "kcal over". Beside the ring put a legend: a colour dot, the macro name, and "eaten/target g" for each of the three, with the word "over" when eaten is above target. Under it put one plain status line, the first of these that is true: nothing eaten yet, "Nothing logged yet today."; calories eaten above the target, "N kcal over the calorie target."; protein below its target, "Protein has N g to go."; calories still left, "Protein target reached. N kcal left."; otherwise "Calorie and protein targets reached." Where the size has room, add "N of M supplements taken" and a small bar chart of the week's calories in the protein colour. Macro colours in dark appearance: protein <P dark>, carbs <C dark>, fats <F dark>; in light appearance: protein <P light>, carbs <C light>, fats <F light>. Read everything from a data.json file inside the widget, which my Chonk skill will update. The file has exactly these keys: at, day, dayStartHour, target {kcal, p, c, f}, eaten {kcal, p, c, f}, mealCount, supps [{name, done}], week [{day, kcal, p}]. Show "as of" and the time from at. If day is not today, show empty tracks and "Nothing logged yet today". If a target is 0, show "not set" for it and never divide by it.
+
+Before you give the text, put the six colours of the user's palette (`config/main.theme.palette`) in place of the `<...>` marks. A missing name or one not in this table is `sunset`.
+
+| Palette | Dark: protein, carbs, fats | Light: protein, carbs, fats |
+|---|---|---|
+| `sunset` | `#FF6B57` `#FFC24D` `#F3D9C2` | `#E2452F` `#D9960A` `#B98F6B` |
+| `orchard` | `#86D162` `#EDB94A` `#EFE2AE` | `#3E9A2B` `#C98A0C` `#B09A4A` |
+| `matcha` | `#A8D672` `#C99A6B` `#EFE6D2` | `#5C8F2A` `#9A6A3A` `#B3A27A` |
+| `berry` | `#F0568C` `#FFB27A` `#F6D6DC` | `#D42E6B` `#D9772E` `#C28A98` |
+| `grape` | `#9B7BFF` `#F28BD0` `#D9CFFA` | `#6B45E0` `#D94FA6` `#9C8CD9` |
+| `lagoon` | `#3DD6C3` `#6AA8FF` `#CDE6F5` | `#0E9E8C` `#2F73D9` `#7FA6BF` |
+
+These are fill colours for the ring, the dots and the bars. Text on the card stays in the text colours above, because some of the light fills are too pale to read as small text.
 
 Add one sentence for the user's settings when they apply:
 
-- Energy in kJ: "Show energy in kJ: multiply the kcal values by 4.184."
-- Another pet name or colour: "Call it <pet name> and use <colour>."
+- Energy in kJ: "Show energy in kJ: multiply the kcal values by 4.184 and write kJ in place of kcal."
+- Another app name: "Call it <app name>."
 
 If the user asks you for the widget in their own words, in the Claude app on their phone, that message is the request. Let Claude's widget builder make it, and give it the `data.json` keys below.
 
@@ -81,5 +94,5 @@ The phone decides when a widget redraws, not Claude and not this skill. After a 
 |---|---|
 | Publishing `data.json` fails | The log still stands. Say in one line that the widget was not sent and why. Try again at the next change. |
 | The widget artifact no longer exists | Tell the user. Ask whether to remove `widget` from `config/main` or wait for a new one. |
-| The widget shows yesterday's numbers in the morning | Expected until the first log of the day, unless the widget empties itself when `day` is old. The request above asks for that. |
-| The user wants a different look or layout | That is a new request from them to Claude's widget builder. This skill changes only `data.json`. |
+| The widget shows yesterday's numbers in the morning | Expected until the first log of the day, unless the widget empties its ring when `day` is old. The request above asks for that. |
+| The user wants a different look or layout, or changed their palette | That is a new request from them to Claude's widget builder; for a new palette, give them the six colours from the table above. This skill changes only `data.json`. |

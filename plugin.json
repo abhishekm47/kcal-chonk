@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "chonk",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Chonk: Calorie & Macro Tracker. Log meals by photo or chat, track calories, protein, supplements and weight, and get a weekly check-in on your targets.",
   "author": {
     "name": "Chonk contributors",
@@ -20,7 +20,19 @@
     "food diary",
     "meal logging",
     "weight",
-    "widget"
+    "widget",
+    "agent skill",
+    "claude skill",
+    "claude",
+    "chatgpt",
+    "codex",
+    "gemini",
+    "calories",
+    "macros",
+    "nutrition",
+    "meal tracker",
+    "weight tracker",
+    "fitness"
   ],
   "extensions": {
     "com.openai": {
@@ -40,7 +52,7 @@
           "Log this: 2 eggs, toast and a coffee.",
           "How much protein do I have left today?"
         ],
-        "brandColor": "#6D4AE8",
+        "brandColor": "#E2452F",
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png"
       }

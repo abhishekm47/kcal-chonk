@@ -51,7 +51,8 @@ jobs:
       - name: Scan the tree, the zips and the history against the deny list
         env:
           CHONK_DENY: ${{ secrets.CHONK_DENY }}
-        run: .github/scan.sh
+        # A private repository keeps its own history, so only the tree and the zips are checked there.
+        run: .github/scan.sh ${{ github.event.repository.private && '--no-history' || '' }}
       - name: Create the release
         if: steps.check.outputs.exists == 'no'
         env:

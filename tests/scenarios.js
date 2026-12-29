@@ -506,13 +506,102 @@ S["floor"] = {
   }
 };
 
+/* ---------- first page demo and the tour ---------- */
+S["ftux-demo-plays"] = {
+  db: {}, motion: true, sizes: [[390, 844], [320, 568], [1280, 800]],
+  async run(t) {
+    const p = t.page, ph = () => p.evaluate(() => document.getElementById("demo").getAttribute("data-phase"));
+    await p.waitForSelector("#demo");
+    t.equal(await ph(), "0", "the demo starts before the meal");
+    t.equal(await t.text("#demo-left"), "1,350", "kcal left before the meal");
+    await p.waitForFunction(() => document.getElementById("demo").getAttribute("data-phase") === "2", null, { timeout: 4000 }); await t.wait(1300);
+    t.equal(await t.text("#demo-left"), "930", "the meal takes 420 kcal off what is left");
+    t.equal(await p.evaluate(() => [...document.querySelectorAll(".demo-leg b")].map(b => b.textContent).join(",")), "81,184,46", "the legend counts up to the day after the meal");
+    t.check(await p.evaluate(() => getComputedStyle(document.querySelector(".demo-meal")).opacity === "1" && getComputedStyle(document.querySelector(".demo-bub")).opacity === "1"), "the chat line and the entry are shown");
+    await t.noOverflow("welcome with the demo", "#ftux"); await t.shot("day");
+    await p.click("#demo-pp"); const held = await ph(); await t.wait(4500);
+    t.equal(await ph(), held, "Pause holds the demo where it is");
+    t.equal(await p.getAttribute("#demo-pp", "aria-pressed"), "true", "Pause says it is pressed"); t.equal(await t.text("#demo-pp"), "Play", "and offers Play");
+    await p.click("#demo-pp");
+    await p.waitForFunction(() => document.getElementById("demo").getAttribute("data-phase") === "3", null, { timeout: 8000 }); await t.wait(1700);
+    t.check(await p.evaluate(() => getComputedStyle(document.querySelector(".demo-s.s-trend")).opacity === "1" && getComputedStyle(document.querySelector(".demo-s.s-day")).opacity === "0"), "the week takes the place of the day");
+    t.check(await p.evaluate(() => [...document.querySelectorAll(".demo-bars rect")].every(r => r.getBoundingClientRect().height > 20)), "the week bars are grown");
+    await t.shot("week");
+    await p.waitForFunction(() => document.getElementById("demo").getAttribute("data-phase") === "0", null, { timeout: 8000 });
+    t.equal(await t.text("#demo-left"), "1,350", "the loop starts again from the first state");
+    await p.click('[data-act="setup"]'); await at(t, "safety"); await t.wait(6500);
+    t.equal(await p.evaluate(() => !!document.getElementById("demo")), false, "the demo is gone in setup, and its timers raise no error");
+    t.equal((await t.writes()).filter(w => !/^probe|_probe/.test(w.path || "")).filter(w => /meals|days/.test(w.path || "")).length, 0, "the demo writes no meal");
+  }
+};
+S["ftux-demo-still"] = {
+  db: {}, sizes: [[390, 844], [320, 568]],
+  async run(t) {
+    const p = t.page; await p.waitForSelector("#demo"); await t.wait(2500);
+    t.equal(await p.evaluate(() => document.getElementById("demo").getAttribute("data-phase")), "2", "with reduced motion the demo shows the result");
+    t.equal(await t.text("#demo-left"), "930", "with the day after the meal");
+    t.equal(await t.visible("#demo-pp"), false, "and no Pause control, because nothing moves");
+    t.check(/2 eggs, toast and a coffee/.test(await p.getAttribute(".demo-stage", "aria-label")), "the demo has a text alternative");
+    t.equal(await t.text('[data-act="sample"]'), "Take a tour", "the second button is the tour");
+    t.check(!/sample data/i.test(await t.text("#ftux")), "the first page does not say sample data");
+    await t.noOverflow("welcome, still demo", "#ftux");
+  }
+};
+S["tour"] = {
+  db: {}, sizes: [[390, 844], [320, 568], [1280, 800]],
+  async run(t) {
+    const p = t.page, cur = () => p.evaluate(() => document.querySelector(".shell").getAttribute("data-cur"));
+    await p.waitForSelector('[data-act="sample"]'); await p.click('[data-act="sample"]'); await t.wait(300);
+    t.equal(await t.visible("#tour"), true, "the tour note is up");
+    t.equal(await t.visible("#sample-bar"), true, "the line under the app is up");
+    t.check(!/sample/i.test(await t.text("#sample-bar")) && !/sample/i.test(await t.text("#tour")), "neither says sample");
+    t.check(await p.evaluate(() => { const b = document.getElementById("sample-bar").getBoundingClientRect(), s = document.getElementById("shell").getBoundingClientRect(); return b.top >= s.bottom - 1 && b.bottom <= innerHeight + 1; }), "the line sits under the app, on screen");
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      seen.push(await cur());
+      t.check((await t.text("#tour-p")).length > 20, "screen " + (i + 1) + " has its sentence");
+      t.equal(await p.evaluate(() => [...document.querySelectorAll("#tour-dots i")].findIndex(d => d.classList.contains("on"))), i, "dot " + (i + 1) + " is on");
+      t.check(await p.evaluate(() => { const a = document.getElementById("tour").getBoundingClientRect(), tb = document.querySelector(".tabbar"), b = tb.getBoundingClientRect(); return getComputedStyle(tb).display === "none" || a.bottom <= b.top + 1; }), "the note does not cover the tab bar");
+      await t.noOverflow("tour, screen " + (i + 1), "#shell");
+      if (i === 0) await t.shot("note");
+      if (i < 3) { t.equal(await t.text("#tour-next"), "Next", "Next"); await p.click("#tour-next"); await t.wait(300); }
+    }
+    t.equal(seen.join(","), "today,stack,trends,profile", "Next walks the four screens in order");
+    t.equal(await t.text("#tour-next"), "Set up", "the last step offers Set up where setup is possible");
+    await view(t, "stack");
+    t.equal(await p.evaluate(() => [...document.querySelectorAll("#tour-dots i")].findIndex(d => d.classList.contains("on"))), 1, "the note follows a tab the visitor opens");
+    await p.click("#tour-x"); await t.wait(200);
+    t.equal(await t.visible("#tour"), false, "the note can be closed");
+    t.equal(await t.visible("#sample-bar"), true, "and the way out stays"); await t.shot("closed");
+    await p.click("#sample-exit"); await t.wait(300);
+    t.check(await t.visible("#demo"), "Exit tour goes back to the first page");
+    await p.click('[data-act="sample"]'); await t.wait(300);
+    t.equal(await t.visible("#tour"), true, "a new tour shows the note again");
+    for (let i = 0; i < 3; i++) { await p.click("#tour-next"); await t.wait(200); }
+    await p.click("#tour-next"); await at(t, "safety");
+    t.equal(await t.visible("#sample-bar"), false, "Set up leaves the tour and opens setup");
+    t.equal((await t.writes()).filter(w => /meals|days|weights|config\/main/.test(JSON.stringify(w))).length, 0, "the tour wrote no record");
+  }
+};
+S["tour-preview"] = {
+  db: { mode: "null" }, sizes: [[390, 844]],
+  async run(t) {
+    const p = t.page; await p.waitForSelector('[data-act="sample"]'); await p.click('[data-act="sample"]'); await t.wait(300);
+    for (let i = 0; i < 3; i++) { await p.click("#tour-next"); await t.wait(200); }
+    t.equal(await t.text("#tour-next"), "Done", "where nothing can be saved the last step says Done");
+    await p.click("#tour-next"); await t.wait(200);
+    t.equal(await t.visible("#tour"), false, "Done closes the note"); t.equal(await t.visible("#sample-bar"), true, "the tour goes on");
+    t.equal((await t.writes()).length, 0, "no writes");
+  }
+};
+
 /* ---------- 9. sample preview writes nothing ---------- */
 S["sample"] = {
   db: {},
   async run(t) {
     const p = t.page;
     await p.waitForSelector('[data-act="sample"]'); await p.click('[data-act="sample"]'); await t.wait(300);
-    t.equal(await t.text("#sample-msg"), "Sample data. Nothing here is saved.", "banner text");
+    t.equal(await t.text("#sample-msg"), "Example numbers. Nothing is saved.", "the line under the tour");
     t.equal(await t.visible("#sample-bar"), true, "banner is up");
     t.check((await p.evaluate(() => document.querySelectorAll("#meals .meal").length)) >= 2, "today has sample meals");
     await t.noOverflow("sample fuel", "#main");
@@ -1159,7 +1248,7 @@ for (const dark of [false, true]) {
     async run(t) {
       const p = t.page, tag = "first run, " + (dark ? "dark" : "light");
       await p.waitForSelector('[data-act="setup"]'); await tools(t);
-      await readable(t, tag + ", welcome", ["#fx-h", ".fx-lead", ".fx-steps .t", ".fx-steps .s", ".fx-steps .nb", '[data-act="setup"]', '[data-act="sample"]', ".fx-legal"]);
+      await readable(t, tag + ", welcome", ["#fx-h", ".fx-lead", ".demo-cap", ".demo-leg .v", ".demo-rc span", ".demo-meal .k", '[data-act="setup"]', '[data-act="sample"]', ".fx-legal"]);
       await p.click('[data-act="setup"]'); await at(t, "safety");
       await p.check('input[name="gate"][value="none"]');
       const mk = await p.evaluate(() => { const e = document.querySelector('.opt input:checked ~ .mk'), s = getComputedStyle(e); return [window.__look.rgba(s.backgroundColor).slice(0, 3), window.__look.rgba(s.color).slice(0, 3), window.__look.rgba(window.__look.tok("p")).slice(0, 3)]; });
@@ -2732,7 +2821,7 @@ S["setup-steps-numbering"] = {
   async run(t) {
     const p = t.page;
     await p.waitForSelector('[data-act="setup"]'); await noMascot(t, "welcome");
-    t.equal(await p.evaluate(() => document.querySelectorAll("#ftux svg:not(.t-chev)").length), 0, "no drawing on the welcome screen");
+    t.equal(await p.evaluate(() => document.querySelectorAll("#ftux svg:not(.t-chev)").length - document.querySelectorAll("#demo svg").length), 0, "no drawing on the welcome screen but the demo's ring and charts");
     await setup(t, A.gain, { stopAt: "review" });
     let seen = await p.evaluate(() => window.__steps);
     const want = ["safety", "units", "height", "weight", "born", "sex", "goal", "pace", "train", "job", "daystart", "zone", "review"];

@@ -3,7 +3,7 @@ name: chonk
 license: MIT
 description: Personal nutrition tracker. Logs meals from photos or descriptions, supplements, and weigh-ins; keeps calorie and macro targets; runs a weekly check-in; and sets a new user up. Use this whenever the user sends a food photo, describes something they ate or drank, says they took a supplement, reports a body weight, asks about calories, protein or macros for a day or week, asks what is left to eat today, corrects or removes something they logged, wants to change targets, units or their supplement list, asks for a meal or supplement reminder or the Home Screen widget, or says "set up Chonk". Trigger even if they do not say "Chonk", for example "had 2 eggs and toast", "a chicken sandwich and a coffee", "70.4 this morning", "that was 2, not 4", "log this", or a bare food photo.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Chonk

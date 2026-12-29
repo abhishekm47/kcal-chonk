@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0
+
+- New first page: one card plays a meal being logged, the ring filling and the week with its weight trend. It has a Pause button and stands still when the device asks for reduced motion.
+- "Take a tour" replaces "See it with sample data". The tour opens the app with example numbers, with one note for each screen, Next, and Set up on the last step.
+- The bar above the app is gone. One line under the app says "Example numbers. Nothing is saved." and holds "Exit tour".
+- In the tour the ring fills and the chart bars grow when a screen opens.
+
 ## 2.1.0
 
 - New look for the app page ("Sunset"): neutral dark and light grounds, a three-part ring for protein, carbs and fats with the calories left in the centre, a floating tab bar.

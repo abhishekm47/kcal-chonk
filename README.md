@@ -25,6 +25,10 @@ npx skills add abhishekm47/kcal-chonk --skill chonk
 Then start a new chat and say **set up Chonk**.
 
 <p align="center">
+  <img src="docs/media/first-page.gif" alt="The first page of the Chonk app page: a chat line, 2 eggs, toast and a coffee, becomes an entry, the calorie ring fills, then the week's calories and the weight trend draw" width="300">
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/screens-dark.png">
     <img src="docs/media/screens-light.png" alt="Chonk app page: Fuel screen with a calorie and macro ring, Stack screen for supplements, Trends screen with weekly calories and protein, Me screen with weight and daily targets" width="100%">
@@ -43,7 +47,7 @@ Then start a new chat and say **set up Chonk**.
 
 </details>
 
-All pictures show the page's built-in sample data.
+All pictures show the page's built-in example numbers, the same ones the page's tour uses.
 
 ## What it tracks
 
@@ -177,7 +181,7 @@ Yes. MIT license.
 | `plugin.json`, `.claude-plugin/` | Plugin manifests (Agent Plugins format, and Claude's) |
 | `chonk-portable.md` | The one-page version |
 | `tests/` | Browser tests for the app page |
-| `docs/media/` | The pictures in this file. `tests/make-media.js` draws them from the page's sample data |
+| `docs/media/` | The pictures in this file. `tests/make-media.js` draws them from the page's example numbers |
 | `llms.txt` | A short summary of this repository for language models |
 
 - **Run the tests:** `node tests/run.js --no-shots`. Takes about 10 minutes. Needs Node.js 18 or newer and Playwright with Chromium. Get them once, from the repository root: `npm install --no-save playwright`, then `npx playwright install chromium`.

@@ -42,7 +42,7 @@ function ring(g, size) { // the three-part ring: protein, carbs, fats, clockwise
     await p.clock.install({ time: new Date("2026-06-10T12:30:00") });
     await p.goto("file://" + APP);
     await p.click('#ftux:not([hidden]) [data-act="sample"]');
-    await p.waitForSelector("#sample-bar:not([hidden])");
+    await p.waitForSelector("#sample-bar:not([hidden])"); await p.click("#tour-x");
     shots[mode] = [];
     for (const [go] of SCREENS) {
       await p.click('.tabbar [data-go="' + go + '"]');
@@ -55,7 +55,7 @@ function ring(g, size) { // the three-part ring: protein, carbs, fats, clockwise
     await w.clock.install({ time: new Date("2026-06-10T12:30:00") });
     await w.goto("file://" + APP);
     await w.click('#ftux:not([hidden]) [data-act="sample"]');
-    await w.waitForSelector("#sample-bar:not([hidden])");
+    await w.waitForSelector("#sample-bar:not([hidden])"); await w.click("#tour-x");
     await w.waitForTimeout(400);
     await w.screenshot({ path: path.join(OUT, "desktop-" + mode + ".png"), type: "png" });
     await wide.close();

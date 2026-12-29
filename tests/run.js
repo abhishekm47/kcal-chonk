@@ -62,7 +62,7 @@ function pageUrl(sc) {
         viewport: size, deviceScaleFactor: size.width < 700 ? 2 : 1,
         isMobile: size.width < 700, hasTouch: size.width < 700,
         locale: sc.locale || "en-GB", timezoneId: sc.tz || "Europe/Berlin",
-        colorScheme: sc.dark ? "dark" : "light", reducedMotion: "reduce"
+        colorScheme: sc.dark ? "dark" : "light", reducedMotion: sc.motion ? "no-preference" : "reduce"
       }, sc.context || {}));
       if (sc.clipboard !== false) await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
       const page = await ctx.newPage();

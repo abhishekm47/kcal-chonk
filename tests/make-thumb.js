@@ -26,7 +26,7 @@ const OUT = path.resolve(arg ? arg.slice(6) : path.join(path.dirname(APP), "thum
   await p.goto("file://" + APP);
   await p.waitForSelector('#ftux:not([hidden]) [data-act="sample"]');
   await p.click('[data-act="sample"]');
-  await p.waitForSelector("#sample-bar:not([hidden])");
+  await p.waitForSelector("#sample-bar:not([hidden])"); await p.click("#tour-x");
   await p.waitForTimeout(400);
   const css = await p.evaluate(() => { const s = getComputedStyle(document.body), g = n => s.getPropertyValue(n).trim();
     return { bg: g("--bg"), cell: g("--cell"), label: g("--label"), label2: g("--label-2"), sep: g("--sep"), p: g("--p"), c: g("--c"), f: g("--f"), font: s.fontFamily }; });

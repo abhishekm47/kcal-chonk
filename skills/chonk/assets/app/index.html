@@ -18,7 +18,7 @@
   --p:#E2452F; --c:#D9960A; --f:#B98F6B; --p-text:#C23E2C; --c-text:#8F6610; --f-text:#82664F; --on-p:#F3F2ED;
   --brand:var(--label); --on-brand:var(--bg); --over:#B3261E;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
-  --r:16px; --r-lg:24px; --r-xl:28px; --ease:cubic-bezier(.32,.72,0,1);
+  --r:16px; --r-lg:24px; --r-xl:28px; --ease:cubic-bezier(.32,.72,0,1); --out:cubic-bezier(.16,1,.3,1);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -57,13 +57,11 @@ button:disabled{cursor:default;opacity:.3}
 
 /* header: controls on the first line, then the large title with one secondary line to its right, then the week */
 .topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
-body.sample .topbar{padding-top:8px}
 /* set by barFit() where the header would leave only a slit for the content (a short screen with large text): it scrolls away with the page */
 .topbar.flow{position:static}
 /* set together with .flow: a compact header, so the first view still shows the day and not only the header. The big
    title becomes a small one, the secondary line stays for screen readers only, and the day buttons lose their bars. */
 .topbar.tight{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
-body.sample .topbar.tight{padding-top:4px}
 .topbar.tight .top h1{font-size:1.25rem}
 .topbar.tight .week{margin-top:4px}
 .topbar.tight .day{gap:2px;padding:2px 0}
@@ -71,7 +69,6 @@ body.sample .topbar.tight{padding-top:4px}
 /* on a wide, short screen the weekday letter sits beside the date: one line for the whole strip */
 @media (min-width:560px){.topbar.tight .week{max-width:none}.topbar.tight .day{flex-direction:row;justify-content:center;gap:4px}
   .topbar.tight .day .wd{font-size:0;letter-spacing:0} .topbar.tight .day .wd::after{content:attr(data-s);font-size:min(.8125rem,16px)}}
-body.tight .sample-bar{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;font-size:.8125rem;line-height:1.2}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 8px}
 .top .nav{order:-1;flex:0 0 100%;justify-content:flex-end;min-height:44px}
 .top .ttl{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
@@ -389,11 +386,80 @@ button.chk-row:hover{background:var(--fill)}
 #home-top{display:flex;flex-direction:column;gap:12px}
 #home-top:empty{display:none}
 
-/* sample preview: a bar that stays above the app */
-.sample-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--label);color:var(--bg);font-size:.9375rem;font-weight:600;z-index:8}
-.sample-bar button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--bg);color:var(--label);font-size:.9375rem;font-weight:600}
+/* the tour: the real app with example numbers. One quiet line under the app says so and holds the way out. */
+.sample-bar{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 8px;min-height:44px;padding:0 max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));background:var(--bg);color:var(--label-2);font-size:.8125rem;line-height:1.3;box-shadow:0 -1px 0 var(--sep);z-index:8}
+.sample-bar button{flex:none;min-height:44px;padding:0 8px;color:var(--label);font-size:.8125rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .sample-bar span:focus{outline:none}
-.sample-bar button:focus-visible{outline-color:var(--bg);box-shadow:0 0 0 2px var(--label)}
+@media (max-width:359px){.sample-bar{padding-left:8px;padding-right:8px;gap:0 4px}}
+body.sample .tabbar{bottom:8px}
+body.sample .views{padding-bottom:104px}
+/* the note that goes with the tour: one sentence for the screen that is open, above the tab bar */
+.tour{position:absolute;left:16px;right:16px;bottom:80px;margin:0 auto;max-width:528px;z-index:6;padding:12px 12px 12px 16px;border-radius:var(--r-lg);background:var(--label);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.18);animation:tourin .45s var(--out) both}
+.tour[hidden]{display:none}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.tour-t{display:contents}
+.tour-t b{font-size:.9375rem;font-weight:600}
+.tour-t b:focus{outline:none}
+.tour-x{flex:none;justify-self:end;width:44px;height:44px;margin:-8px -4px -4px 0;border-radius:50%;display:grid;place-items:center;color:var(--bg)}
+.tour-x svg{width:16px;height:16px}
+.tour p{grid-column:1;margin:0;font-size:.8125rem;line-height:1.4;opacity:.8}
+.tour-b{display:contents}
+.tour-dots{grid-column:1;grid-row:3;display:flex;gap:6px;margin-top:8px}
+.tour-dots i{width:6px;height:6px;border-radius:50%;background:var(--bg);opacity:.3}
+.tour-dots i.on{opacity:1}
+.tour-next{grid-column:2;grid-row:2 / span 2;align-self:end;min-height:44px;padding:0 20px;border-radius:22px;background:var(--bg);color:var(--label);font-size:.9375rem;font-weight:600}
+.tour button:focus-visible{outline-color:var(--bg)}
+body.touring .views{padding-bottom:224px}
+@keyframes tourin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* in the tour the ring fills and the chart columns grow each time a screen is drawn */
+body.sample .ring .rf{stroke-dasharray:1 1;animation:rdraw .9s var(--out) .15s both}
+body.sample svg rect.col{transform-box:fill-box;transform-origin:50% 100%;animation:cgrow .6s var(--out) .1s both}
+@keyframes rdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes cgrow{from{transform:scaleY(0)}to{transform:none}}
+/* first page: one card that plays the product. A chat line, the meal in the day, the ring, then the week. */
+.demo{border-radius:var(--r-lg);background:var(--cell);padding:12px 16px 16px}
+.demo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.demo-cap{font-size:.9375rem;font-weight:600}
+.demo-pp{flex:none;min-height:44px;margin-right:-8px;padding:0 8px;font-size:.8125rem;font-weight:600;color:var(--label-2)}
+.demo-stage{position:relative;height:244px}
+.demo-s{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;transition:opacity .2s linear,transform .2s linear}
+.demo-chat{display:flex;justify-content:flex-end;height:36px}
+.demo-bub{max-width:100%;padding:8px 14px;border-radius:18px 18px 4px 18px;background:var(--label);color:var(--bg);font-size:.8125rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .3s linear,transform .45s var(--out)}
+.demo-day{display:flex;align-items:center;justify-content:space-between;gap:12px;height:132px}
+.demo-leg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.demo-leg div{display:grid;grid-template-columns:8px auto;gap:0 8px;align-items:center;font-size:.8125rem;line-height:1.25;color:var(--label-2);white-space:nowrap}
+.demo-leg i{width:8px;height:8px;border-radius:50%}
+.demo-leg .v{grid-column:2}
+.demo-leg b{color:var(--label);font-size:.9375rem;font-weight:600}
+.demo-ring{position:relative;flex:none;width:132px;height:132px}
+.demo-ring svg{display:block;width:100%;height:100%}
+.demo-ring .df{stroke-dasharray:1 1;transition:stroke-dashoffset .9s var(--out)}
+.demo-rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.demo-rc b{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+.demo-rc span{font-size:.8125rem;color:var(--label-2)}
+.demo-meal{display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;padding:0 14px;border-radius:var(--r);background:var(--fill);font-size:.8125rem;opacity:0;transform:translateY(12px);transition:opacity .3s linear,transform .5s var(--out)}
+.demo-meal .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.demo-meal .k{flex:none;color:var(--label-2)}
+.demo-meal .k b{color:var(--label);font-weight:600}
+.demo-th{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.8125rem;color:var(--label-2)}
+.demo-th b{color:var(--label);font-size:.9375rem;font-weight:600}
+.demo-bars{display:block;width:100%;height:112px}
+.demo-bars rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .5s var(--out)}
+.demo-line{display:block;width:100%;height:56px}
+.demo-line path{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--out) .35s}
+.demo-line circle{opacity:0;transition:opacity .2s linear 1.1s}
+.demo[data-phase="1"] .demo-bub,.demo[data-phase="2"] .demo-bub{opacity:1;transform:none}
+.demo[data-phase="2"] .demo-meal{opacity:1;transform:none}
+.demo .demo-s.s-trend{opacity:0;transform:translateY(8px)}
+.demo[data-phase="3"] .demo-s.s-day{opacity:0;transform:translateY(-8px)}
+.demo[data-phase="3"] .demo-s.s-trend{opacity:1;transform:none;transition:opacity .3s linear .15s,transform .45s var(--out) .15s}
+.demo[data-phase="3"] .demo-bars rect{transform:none}
+.demo[data-phase="3"] .demo-line path{stroke-dashoffset:0}
+.demo[data-phase="3"] .demo-line circle{opacity:1}
+.demo-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.demo-dots i{width:6px;height:6px;border-radius:3px;background:var(--fill-strong);transition:width .3s var(--out),background .2s linear}
+.demo-dots i.on{width:18px;background:var(--label)}
+.demo.still .demo-pp,.demo.still .demo-dots{display:none}
 
 /* first run: a full-page layer over the app, with its own markup. render() never touches it. */
 .ftux{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -542,7 +608,14 @@ button.chk-row:hover{background:var(--fill)}
   .views{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .main{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 }
-@media (min-width:900px){.main{scroll-padding-bottom:16px}}
+@media (max-height:420px) and (max-width:899px){.tour{bottom:68px} body.sample .views{padding-bottom:84px} body.touring .views{padding-bottom:210px}}
+@media (min-width:900px){.main{scroll-padding-bottom:16px}
+  .tour{left:calc(16px + env(safe-area-inset-left,0px));right:auto;bottom:16px;width:200px;margin:0}
+  .tour{grid-template-columns:minmax(0,1fr) auto}
+  .tour p{grid-column:1 / -1}
+  .tour-dots{grid-column:1 / -1;grid-row:3;justify-content:center;margin:12px 0}
+  .tour-next{grid-column:1 / -1;grid-row:4}
+  body.sample .views,body.touring .views{padding-bottom:40px}}
 @media (max-width:319px){
   /* a side panel narrower than a phone: the four tabs share the width */
   .tabbar{left:2px;right:2px}
@@ -551,7 +624,6 @@ button.chk-row:hover{background:var(--fill)}
 </style>
 </head>
 <body>
-<div class="sample-bar" id="sample-bar" role="region" aria-label="Sample preview" hidden><span id="sample-msg" tabindex="-1">Sample data. Nothing here is saved.</span><button type="button" id="sample-exit">Exit</button></div>
 <div class="shell" id="shell">
   <aside class="sidebar" aria-label="Sections">
     <button class="side-item" type="button" data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 0 16 0z"/><path d="M12 4v3M8 5.5l1 2M16 5.5l-1 2"/></svg><span>Fuel</span></button>
@@ -679,9 +751,15 @@ button.chk-row:hover{background:var(--fill)}
     <button class="tab" type="button" data-go="trends"><span>Trends</span></button>
     <button class="tab" type="button" data-go="profile"><span>Me</span></button>
   </nav>
+  <div class="tour" id="tour" role="region" aria-label="Tour notes" hidden>
+    <div class="tour-t"><b id="tour-h" tabindex="-1"></b><button type="button" class="tour-x" id="tour-x" aria-label="Close the tour notes"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+    <p id="tour-p"></p>
+    <div class="tour-b"><span class="tour-dots" id="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button type="button" class="tour-next" id="tour-next">Next</button></div>
+  </div>
 </div>
 
 <!-- First run. Shown from the first paint, so nobody sees an empty app while saved data loads. -->
+<div class="sample-bar" id="sample-bar" role="region" aria-label="Tour" hidden><span id="sample-msg" tabindex="-1">Example numbers. Nothing is saved.</span><button type="button" id="sample-exit">Exit tour</button></div>
 <div class="ftux" id="ftux"><div class="fx-wrap" id="ftux-body"><div class="fx-skel" aria-hidden="true"><i style="height:44px;width:40%"></i><i style="height:64px"></i><i style="height:260px"></i><i style="height:120px"></i></div><p class="vh" role="status">Loading saved data</p></div></div>
 
 <script id="chonk-data" type="application/json"></script>
@@ -871,7 +949,7 @@ function ringSvg(fr){
   return '<svg viewBox="0 0 200 200" aria-hidden="true">'+RING.map(function(q,i){
     var k=q[0], a=q[1], b=q[2], f=fr[i];
     return '<path class="rt" data-k="'+k+'" d="'+ringArc(a,b)+'" fill="none" stroke="var(--'+k+')" stroke-opacity=".28" stroke-width="30" stroke-linecap="round"/>'+
-      (f>0?'<path class="rf" data-k="'+k+'" data-frac="'+(Math.round(f*1000)/1000)+'" d="'+ringArc(a,a+(b-a)*f)+'" fill="none" stroke="var(--'+k+')" stroke-width="14" stroke-linecap="round"/>':'');
+      (f>0?'<path class="rf" pathLength="1" data-k="'+k+'" data-frac="'+(Math.round(f*1000)/1000)+'" d="'+ringArc(a,a+(b-a)*f)+'" fill="none" stroke="var(--'+k+')" stroke-width="14" stroke-linecap="round"/>':'');
   }).join("")+'</svg>';
 }
 
@@ -1646,7 +1724,7 @@ $("w-save").addEventListener("click",function(){
   wAsk=null;
   weights[d]=kg; wCache=null; R.touched=false; render();
   var ws1=weightSeries(), far=(ws1&&ws1.out[d])?" It is more than 10% away from your trend, so it is not counted until two more weigh-ins agree with it.":"";
-  if(sampleOn){$("w-note").textContent="Sample data. "+shown+" is shown here only and is not saved.";return}
+  if(sampleOn){$("w-note").textContent="Example numbers. "+shown+" is shown here only and is not saved.";return}
   if(snapshotAt!==null){$("w-note").textContent="Shown here only. A snapshot does not save changes. Log through your AI assistant.";return}
   if(!live()){$("w-note").textContent="Shown here only. Saved data is not available in this view.";return}
   $("w-note").textContent="Saving…";
@@ -2264,6 +2342,7 @@ function showView(v){
   if(v==="trends"){ensureYear();renderTrends()}
   if(v==="stack"||v==="profile"||v==="today")ensureYear();
   if(v==="profile"){R.touched=false;setTimeout(rulerInit,0)}
+  tourPaint();
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;var v=b.getAttribute("data-go");showView(v);try{history.replaceState(null,"","#"+v)}catch(_){try{location.hash=v}catch(__){}}});
 window.addEventListener("hashchange",function(){showView(location.hash.slice(1))});
@@ -2368,9 +2447,10 @@ function sampleStart(){
   sel=today();week=monday(sel);
   Y={year:yearOf(sel),days:S.days,meals:S.byDate,loading:false,at:Date.now()};
   RC={days:S.days,meals:S.byDate,from:addDays(sel,-62),to:sel,loading:false,at:Date.now(),failed:false};   /* the sample's three weeks can span a new year */
+  tourShut=false;
   ftuxPaint(false);
   showView("today");render();
-  try{$("sample-msg").focus({preventScroll:true})}catch(_){}
+  try{$("tour-h").focus({preventScroll:true})}catch(_){}
 }
 function sampleExit(){
   if(!sampleOn)return;
@@ -2384,6 +2464,87 @@ function sampleExit(){
   if(state==="ready"||state==="snapshot")go(null);else go(screen||"welcome");
 }
 $("sample-exit").addEventListener("click",sampleExit);
+
+
+/* ---------- first page demo: one card that plays a meal being logged, the day, then the week. Example numbers. ---------- */
+var DEMO={T:{kcal:2500,p:140,c:330,f:70},a:{kcal:1150,p:57,c:146,f:28},b:{kcal:1570,p:81,c:184,f:46},
+  week:[2450,2610,2200,2380,2520,2490,1570],wt:[70.0,70.1,70.0,70.2,70.3,70.3,70.4],
+  cap:["Tell Claude what you ate","Tell Claude what you ate","It lands in your day","Follow your week"]};
+var demo={timers:[],phase:0,paused:false,raf:0};
+function demoHtml(){
+  var seg=[[8,112,"p"],[128,232,"c"],[248,352,"f"]], ring="", D=DEMO, still=noMotion();
+  seg.forEach(function(q){ring+='<path d="'+ringArc(q[0],q[1])+'" fill="none" stroke="var(--'+q[2]+')" stroke-opacity=".28" stroke-width="30" stroke-linecap="round"/>'});
+  seg.forEach(function(q){ring+='<path class="df" data-k="'+q[2]+'" pathLength="1" d="'+ringArc(q[0],q[1])+'" fill="none" stroke="var(--'+q[2]+')" stroke-width="14" stroke-linecap="round" style="stroke-dashoffset:'+(1-D.a[q[2]]/D.T[q[2]])+'"/>'});
+  var leg=[["p","Protein"],["c","Carbs"],["f","Fats"]].map(function(q){return '<div><i style="background:var(--'+q[0]+')"></i><span>'+q[1]+'</span><span class="v"><b data-k="'+q[0]+'">'+D.a[q[0]]+'</b>/'+D.T[q[0]]+' g</span></div>'}).join("");
+  var bars="", W=280, H=112, band=W/7, top=2800, ty=H-18-(H-22)*D.T.kcal/top;
+  D.week.forEach(function(v,i){var h=(H-22)*v/top, cx=band*i+band/2;
+    bars+='<rect x="'+(cx-9)+'" y="'+(H-18-h)+'" width="18" height="'+h+'" rx="9" fill="var(--p)" fill-opacity="'+(i===6?1:.7)+'" style="transition-delay:'+(i*60)+'ms"/>'+
+      '<text x="'+cx+'" y="'+(H-3)+'" text-anchor="middle" font-size="11" fill="var(--label-2)">'+"MTWTFSS".charAt(i)+'</text>'});
+  bars+='<path d="M0 '+ty+'H'+W+'" stroke="var(--label-2)" stroke-width="1" stroke-dasharray="3 4" fill="none"/>';
+  var pts=D.wt.map(function(v,i){return (band*i+band/2).toFixed(1)+" "+(44-(v-69.9)*68).toFixed(1)}), last=pts[6].split(" ");
+  return '<div class="demo'+(still?" still":"")+'" id="demo" data-phase="'+(still?2:0)+'">'+
+    '<div class="demo-top"><span class="demo-cap" id="demo-cap">'+(still?"Tell Claude what you ate. It lands in your day.":D.cap[0])+'</span><button type="button" class="demo-pp" id="demo-pp" aria-pressed="false">Pause</button></div>'+
+    '<div class="demo-stage" role="img" aria-label="Example: a chat message, 2 eggs, toast and a coffee, becomes a 420 kcal entry. The day then shows 930 kcal left, and the week shows calories for each day with a weight trend.">'+
+      '<div class="demo-s s-day" aria-hidden="true"><div class="demo-chat"><span class="demo-bub">2 eggs, toast and a coffee</span></div>'+
+        '<div class="demo-day"><div class="demo-leg">'+leg+'</div><div class="demo-ring"><svg viewBox="0 0 200 200">'+ring+'</svg><div class="demo-rc"><b id="demo-left">'+nf(D.T.kcal-(still?D.b:D.a).kcal)+'</b><span>kcal left</span></div></div></div>'+
+        '<div class="demo-meal"><span class="n">Eggs, toast and coffee</span><span class="k"><b>420</b> kcal</span></div></div>'+
+      '<div class="demo-s s-trend" aria-hidden="true"><div class="demo-th"><b>This week</b><span>2,500 kcal target</span></div>'+
+        '<svg class="demo-bars" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+bars+'</svg>'+
+        '<div class="demo-th"><b>Weight trend</b><span>70.4 kg</span></div>'+
+        '<svg class="demo-line" viewBox="0 0 '+W+' 56"><path pathLength="1" d="M'+pts.join("L")+'" fill="none" stroke="var(--label)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="4.5" fill="var(--p)"/></svg></div>'+
+    '</div><div class="demo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>';
+}
+function noMotion(){try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(_){return false}}
+function demoSet(ph){
+  var el=$("demo"); if(!el)return;
+  demo.phase=ph; el.setAttribute("data-phase",ph);
+  $("demo-cap").textContent=DEMO.cap[ph];
+  var dots=el.querySelectorAll(".demo-dots i"), on=ph<2?0:ph-1; for(var i=0;i<dots.length;i++)dots[i].classList.toggle("on",i===on);
+  var to=ph===2?DEMO.b:ph<2?DEMO.a:null; if(!to)return;
+  el.querySelectorAll(".df").forEach(function(pa){var k=pa.getAttribute("data-k");pa.style.strokeDashoffset=1-to[k]/DEMO.T[k]});
+  var from=ph===2?DEMO.a:to, t0=null, left=$("demo-left"), nums=el.querySelectorAll(".demo-leg b");
+  cancelAnimationFrame(demo.raf);
+  function put(u){left.textContent=nf(Math.round(DEMO.T.kcal-(from.kcal+(to.kcal-from.kcal)*u)));
+    for(var i=0;i<nums.length;i++){var k=nums[i].getAttribute("data-k");nums[i].textContent=Math.round(from[k]+(to[k]-from[k])*u)}}
+  if(ph!==2){put(1);return}
+  (function step(ts){if(t0==null)t0=ts;var u=Math.min(1,(ts-t0)/900);put(1-Math.pow(1-u,4));if(u<1)demo.raf=requestAnimationFrame(step)})(performance.now());
+}
+function demoStop(){demo.timers.forEach(clearTimeout);demo.timers=[];cancelAnimationFrame(demo.raf)}
+function demoPlay(){
+  demoStop();
+  var el=$("demo"); if(!el||el.classList.contains("still")||demo.paused||document.hidden)return;
+  demoSet(0);
+  [[700,1],[2100,2],[5800,3],[10800,-1]].forEach(function(q){demo.timers.push(setTimeout(function(){if(q[1]<0)demoPlay();else demoSet(q[1])},q[0]))});
+}
+function demoPause(on){
+  demo.paused=on; var b=$("demo-pp"); if(b){b.textContent=on?"Play":"Pause";b.setAttribute("aria-pressed",on?"true":"false")}
+  if(on)demoStop();else demoPlay();
+}
+document.addEventListener("visibilitychange",function(){if(!$("demo"))return;if(document.hidden)demoStop();else demoPlay()});
+
+/* ---------- the tour's note: one sentence for the open screen. It can be closed; the tour then goes on without it. ---------- */
+var TOUR={today:"Each meal you tell Claude lands here. The ring shows what is left for today.",
+  stack:"Your supplements, by time of day. Tick one when you take it.",
+  trends:"Calories, protein and weight by week, month or year.",
+  profile:"Your daily targets, worked out from your body data and your goal. Log your weight here."};
+var tourShut=false;
+function tourPaint(){
+  var el=$("tour"), on=sampleOn&&!tourShut;
+  el.hidden=!on; document.body.classList.toggle("touring",on);
+  if(!on)return;
+  var i=VIEWS.indexOf(curView), last=i===VIEWS.length-1;
+  $("tour-h").textContent=SEC[curView]||""; $("tour-p").textContent=TOUR[curView]||"";
+  var d=$("tour-dots").children; for(var k=0;k<d.length;k++)d[k].classList.toggle("on",k===i);
+  $("tour-next").textContent=!last?"Next":state==="first-run"?"Set up":"Done";
+}
+$("tour-x").addEventListener("click",function(){tourShut=true;tourPaint();try{$("sample-msg").focus({preventScroll:true})}catch(_){}});
+$("tour-next").addEventListener("click",function(){
+  var i=VIEWS.indexOf(curView);
+  if(i<VIEWS.length-1){showView(VIEWS[i+1]);render();try{$("main").scrollTop=0;$("tour-h").focus({preventScroll:true})}catch(_){}return}
+  if(state!=="first-run"){tourShut=true;tourPaint();return}
+  sampleExit();
+  var b=document.querySelector('#ftux [data-act="setup"]'); if(b)b.click();
+});
 
 /* ---------- first run: the layer, its screens, and setup ---------- */
 /* Where the skill comes from: the chonk:repo tag in the head. Unset (still OWNER) means no address is shown. */
@@ -2503,19 +2664,16 @@ var SCREENS={
     return '<div class="fx-form"><h1 class="fx-h" id="fx-h" tabindex="-1">Saved data can\'t be reached</h1>'+
       '<p class="fx-lead">This page could not open its saved data. It may be your connection, or saving may not be available on your plan or in this app.</p>'+
       '<div class="fx-note"><p><b>Nothing is lost.</b> Anything already saved is untouched, and you can keep logging in chat. Tap Retry to load it here.</p></div>'+
-      '<div class="fx-foot col"><button type="button" class="btn-primary" data-act="retry">Retry</button><button type="button" class="btn-quiet" data-act="sample">See it with sample data</button></div></div>';
+      '<div class="fx-foot col"><button type="button" class="btn-primary" data-act="retry">Retry</button><button type="button" class="btn-quiet" data-act="sample">Take a tour</button></div></div>';
   },
   welcome:function(){
     var pv=state==="preview-signed-out", vis=state==="preview-visitor";
-    return '<div class="fx-form"><div class="fx-hero"><h1 class="fx-h big" id="fx-h" tabindex="-1">Chonk</h1><p class="fx-lead">You talk, Claude logs, this page shows it.</p></div>'+
-      '<div class="card list"><ol class="fx-steps">'+
-        '<li><span class="nb" aria-hidden="true">1</span><span><span class="t">Set up</span><span class="s">About 2 minutes: units, body, goal and your daily targets.</span></span></li>'+
-        '<li><span class="nb" aria-hidden="true">2</span><span><span class="t">Tell Claude what you ate</span><span class="s">Send a photo or a few words in chat.</span></span></li>'+
-        '<li><span class="nb" aria-hidden="true">3</span><span><span class="t">Watch it fill in</span><span class="s">Calories, protein, supplements and weight, all on this page.</span></span></li></ol></div>'+
+    return '<div class="fx-form"><div class="fx-hero"><h1 class="fx-h big" id="fx-h" tabindex="-1">Chonk</h1><p class="fx-lead">Tell Claude what you ate. This page keeps the count.</p></div>'+
+      demoHtml()+
       (pv?'<div class="fx-note strong"><p><b>This is the shared preview.</b> Nothing can be saved here. Sign in to Claude, then make your own copy to set up.</p></div>':'')+
       (vis?'<div class="fx-note strong" id="fx-preview" tabindex="-1" role="status"><p><b>'+esc(PREVIEW_MSG)+'</b></p><p>Your copy starts empty and private, and setup takes about 2 minutes there.</p></div>':'')+
-      '<div class="fx-foot col pre">'+((pv||vis)?'<button type="button" class="btn-primary" data-act="sample">See it with sample data</button>':
-        '<button type="button" class="btn-primary" data-act="setup">Set up</button><button type="button" class="btn-quiet" data-act="sample">See it with sample data</button>')+
+      '<div class="fx-foot col pre">'+((pv||vis)?'<button type="button" class="btn-primary" data-act="sample">Take a tour</button>':
+        '<button type="button" class="btn-primary" data-act="setup">Set up</button><button type="button" class="btn-quiet" data-act="sample">Take a tour</button>')+
       '</div><p class="fx-legal">'+esc(DISCLAIMER)+'</p></div>';
   },
   stop:function(){
@@ -2728,9 +2886,10 @@ function ftuxPaint(focus){
   var el=$("ftux"), on=!!screen&&!sampleOn, sh=$("shell"), had=el.contains(document.activeElement);
   el.hidden=!on;
   if(on){sh.setAttribute("inert","");sh.setAttribute("aria-hidden","true")}else{sh.removeAttribute("inert");sh.removeAttribute("aria-hidden")}
-  $("sample-bar").hidden=!sampleOn; document.body.classList.toggle("sample",sampleOn);
+  $("sample-bar").hidden=!sampleOn; document.body.classList.toggle("sample",sampleOn); tourPaint(); demoStop();
   if(!on){if(had&&!sampleOn){try{$("title").focus({preventScroll:true})}catch(_){}}return}
   $("ftux-body").innerHTML=SCREENS[screen]();
+  if(screen==="welcome"){var pp=$("demo-pp");if(pp)pp.addEventListener("click",function(){demoPause(!demo.paused)});demoPause(false)}
   footFit();
   el.scrollTop=0;
   if(focus&&(screen!=="loading"||stillLoading)){var h=$("fx-h");if(h){try{h.focus({preventScroll:true})}catch(_){try{h.focus()}catch(__){}}}}

@@ -583,6 +583,25 @@ S["tour"] = {
     t.equal((await t.writes()).filter(w => /meals|days|weights|config\/main/.test(JSON.stringify(w))).length, 0, "the tour wrote no record");
   }
 };
+S["tour-lines-draw"] = {
+  db: {}, motion: true, sizes: [[390, 844], [1280, 800]],
+  async run(t) {
+    const p = t.page; await p.waitForSelector('[data-act="sample"]'); await p.click('[data-act="sample"]'); await t.wait(300);
+    await view(t, "trends");
+    await p.evaluate(() => { const b = [...document.querySelectorAll("button.tile")].find(x => /weight/i.test(x.textContent)); if (b) b.click(); }); await t.wait(150);
+    const read = () => p.evaluate(() => { const w = document.querySelector(".chart .wline"); if (!w) return null; const c = getComputedStyle(w); return { name: c.animationName, off: parseFloat(c.strokeDashoffset), len: w.getAttribute("pathLength") }; });
+    const a = await read();
+    t.check(!!a, "the weight chart has its trend line");
+    t.equal(a && a.name, "rdraw", "in the tour the weight line is drawn in");
+    t.equal(a && a.len, "1", "over its whole length");
+    t.check(a && a.off > 0.2, "it starts undrawn (offset " + (a && a.off) + ")");
+    await t.wait(1700);
+    const b = await read();
+    t.check(b && b.off < 0.01, "and ends fully drawn (offset " + (b && b.off) + ")");
+    t.check(await p.evaluate(() => [...document.querySelectorAll(".chart .wline ~ circle")].every(c => getComputedStyle(c).opacity === "1")), "its points are shown at the end");
+    await p.click("#sample-exit"); await t.wait(200);
+  }
+};
 S["tour-preview"] = {
   db: { mode: "null" }, sizes: [[390, 844]],
   async run(t) {

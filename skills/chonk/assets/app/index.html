@@ -411,9 +411,12 @@ body.sample .views{padding-bottom:104px}
 .tour button:focus-visible{outline-color:var(--bg)}
 body.touring .views{padding-bottom:224px}
 @keyframes tourin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-/* in the tour the ring fills and the chart columns grow each time a screen is drawn */
+/* in the tour the ring fills, the chart columns grow and the lines draw each time a screen is drawn */
 body.sample .ring .rf{stroke-dasharray:1 1;animation:rdraw .9s var(--out) .15s both}
 body.sample svg rect.col{transform-box:fill-box;transform-origin:50% 100%;animation:cgrow .6s var(--out) .1s both}
+body.sample .wline,body.sample .cline{stroke-dasharray:1 1;animation:rdraw 1.1s var(--out) .25s both}
+body.sample .wline ~ circle{animation:dotin .25s linear 1s both}
+@keyframes dotin{from{opacity:0}to{opacity:1}}
 @keyframes rdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes cgrow{from{transform:scaleY(0)}to{transform:none}}
 /* first page: one card that plays the product. A chat line, the meal in the day, the ring, then the week. */
@@ -1853,7 +1856,7 @@ function drawCurve(id,pts,target,color,months,empty){
     if(r.length===1){out+='<circle cx="'+r[0].x+'" cy="'+r[0].y+'" r="4" fill="'+color+'"/>';return}
     var m=r.map(function(p,i){var a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)];return (b.y-a.y)/((b.x-a.x)||1)}), d="M"+r[0].x+" "+r[0].y;
     for(var i=0;i<r.length-1;i++){var dx=(r[i+1].x-r[i].x)/3;d+="C"+(r[i].x+dx)+" "+(r[i].y+m[i]*dx)+" "+(r[i+1].x-dx)+" "+(r[i+1].y-m[i+1]*dx)+" "+r[i+1].x+" "+r[i+1].y}
-    out+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    out+='<path class="cline" pathLength="1" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   });
   if(P.length){var last=P[P.length-1];out+='<circle cx="'+last.x+'" cy="'+last.y+'" r="4" fill="'+color+'" stroke="var(--cell)" stroke-width="2"/>'}
   P.forEach(function(p,i){var l=i?(P[i-1].x+p.x)/2:PL, r=i<P.length-1?(p.x+P[i+1].x)/2:W-PR;
@@ -1889,7 +1892,7 @@ function miniLine(v,color){
   if(!v.length)return '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+(H/2)+'" y2="'+(H/2)+'" stroke="var(--fill-strong)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/></svg>';
   var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),sp=(mx-mn)||1;
   var pt=v.map(function(x,i){return [v.length===1?W-P:P+(W-2*P)*i/(v.length-1),H-P-(H-2*P)*((x-mn)/sp)*(mx===mn?0:1)-(mx===mn?(H-2*P)/2:0)]});
-  var o=pt.length>1?'<polyline points="'+pt.map(function(q){return q[0]+","+q[1]}).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':"";
+  var o=pt.length>1?'<polyline class="cline" pathLength="1" points="'+pt.map(function(q){return q[0]+","+q[1]}).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':"";
   var lastPt=pt[pt.length-1];
   o+='<circle cx="'+lastPt[0]+'" cy="'+lastPt[1]+'" r="5" fill="'+color+'"/>';
   return '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+o+'</svg>';
@@ -1923,7 +1926,7 @@ function drawWeight(id,dates,range,label){
   for(var v=lo;v<=hi+1e-6;v+=step)g+='<line class="grid" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Yv(v)+'" y2="'+Yv(v)+'"/><text x="'+(PL-6)+'" y="'+(Yv(v)+4*k)+'" text-anchor="end">'+(step<1?nf(v,1):r0(v))+'</text>';
   dates.forEach(function(d,i){var dt=parse(d),dn=dt.getDate(),l=range==="week"?WD[i]:range==="month"?((dn===1||dn%5===0)?String(dn):""):(dn===15?MON[dt.getMonth()].charAt(0):"");if(l)g+='<text x="'+X(i)+'" y="'+(H-6*k)+'" text-anchor="middle">'+l+'</text>'});
   var line=pts.filter(function(p){return p.tr!=null});
-  if(line.length>1)o+='<path class="wline" d="'+line.map(function(p,j){return (j?"L":"M")+X(p.i)+" "+Yv(p.tr)}).join("")+'"/>';
+  if(line.length>1)o+='<path class="wline" pathLength="1" d="'+line.map(function(p,j){return (j?"L":"M")+X(p.i)+" "+Yv(p.tr)}).join("")+'"/>';
   pts.forEach(function(p){if(p.kg!=null)o+='<circle cx="'+X(p.i)+'" cy="'+Yv(p.kg)+'" r="3.5" fill="var(--label-2)" stroke="var(--cell)" stroke-width="1.5"/>'});
   if(line.length){var lp=line[line.length-1];o+='<circle cx="'+X(lp.i)+'" cy="'+Yv(lp.tr)+'" r="4.5" fill="var(--c)" stroke="var(--cell)" stroke-width="2"/>'}
   var rows="";

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1
+
+- In the tour the weight trend line and the other chart lines draw in when a screen opens.
+- New thumbnail: the Fuel and Trends screens on the dark ground.
+
 ## 2.2.0
 
 - New first page: one card plays a meal being logged, the ring filling and the week with its weight trend. It has a Pause button and stands still when the device asks for reduced motion.
